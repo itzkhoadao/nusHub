@@ -34,6 +34,7 @@ export type ChatAttachment = {
 };
 
 export type ChatMessage = {
+  sequence: string;
   id: string;
   conversation_id: string;
   sender_id: string | null;
@@ -132,8 +133,9 @@ export async function startDirectConversation(userId: string) {
 }
 
 // get messages of current conversation
-export async function getMessages(conversationId: string) {
-  const response = await fetch(`${CONVERSATIONS_URL}/${conversationId}/messages`, {
+export async function getMessages(conversationId: string, cursor?: { before?: string; after?: string }) {
+  const search = new URLSearchParams(cursor?.before ? { before: cursor.before } : cursor?.after ? { after: cursor.after } : {});
+  const response = await fetch(`${CONVERSATIONS_URL}/${conversationId}/messages?${search}`, {
     headers: getAuthHeaders(),
   });
 

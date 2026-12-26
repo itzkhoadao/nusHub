@@ -405,6 +405,29 @@ router.post("/:id/posts", authenticate, async (req, res) => {
 });
 
 // PATCH /api/groups/:id/members/:userId/admin — promote or demote a member.
+router.put("/:id/members/me", authenticate, async (req, res) => {
+  try {
+    const group = await pool.query("SELECT id FROM study_groups WHERE id = $1", [req.params.id]);
+    if (!group.rowCount) return res.status(404).json({ error: "Group not found" });
+    await pool.query("INSERT INTO group_members (group_id, user_id, role) VALUES ($1, $2, 'member') ON CONFLICT (group_id, user_id) DO NOTHING", [req.params.id, req.user.id]);
+    res.json({ joined: true });
+  } catch (err) {
+    respondWithCaughtError(req, res, err);
+  }
+});
+
+router.delete("/:id/members/me", authenticate, async (req, res) => {
+  try {
+    const group = await pool.query("SELECT creator_id FROM study_groups WHERE id = $1", [req.params.id]);
+    if (!group.rowCount) return res.status(404).json({ error: "Group not found" });
+    if (String(group.rows[0].creator_id) === String(req.user.id)) return res.status(400).json({ error: "The group creator cannot leave the group" });
+    await pool.query("DELETE FROM group_members WHERE group_id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    res.json({ joined: false });
+  } catch (err) {
+    respondWithCaughtError(req, res, err);
+  }
+});
+
 router.patch("/:id/members/:userId/admin", authenticate, async (req, res) => {
   try {
     const groupId = req.params.id as string;

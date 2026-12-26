@@ -1,0 +1,108 @@
+# NUSHub | SWE portfolio and student beta plan
+
+Based on main at 8c682a1. This is a proposed roadmap. Measurements below are targets until a benchmark report exists.
+
+## Product goal
+
+A student finds a module for a particular academic year, reads its prerequisites, asks a question, joins a study group and continues the discussion across devices. A second student can respond, leave and control unwanted contact. The core journey works with Gemini switched off.
+
+Start with an invite-only student pilot and a public demo using synthetic accounts and content. Keep the TypeScript modular monolith. Run the same API twice behind a reverse proxy and add one independently restartable worker. This gives a solo maintainer realistic concurrency and failure modes with a modest deployment footprint.
+
+## Evidence from the checkout
+
+| Existing behavior | Why it matters |
+| --- | --- |
+| server/routes/conversations.ts orders messages ascending with LIMIT 100 and commits before emitting message:new | Long threads can lose sight of their newest messages. A crash can interrupt delivery after persistence. |
+| server/middleware/idempotency.ts already stores request keys and response leases | Keep this for HTTP retries. A committed message also needs a durable identity if a process dies before recording the response. |
+| server/routes/groups.ts toggles membership on POST /:id/join | A repeated intent with a different request key can undo a join. Separate desired states make concurrency easier to reason about. |
+| server/routes/reports.ts accepts reports. Migration 008 already has status and snapshot fields | Complete the review and resolution workflow with authorized staff access. |
+| server/routes/auth.ts registers and signs in. ProfilePage.tsx advertises unfinished topic following | Add recovery for password accounts. Ship working follows or remove the unfinished control. |
+| server/ai/conversation/AiRequestCoordinator.ts counts requests in a process-local Map | Two replicas can each admit the same user independently. |
+| server/ai/conversation/sse.ts returns the write result but its delivery loop ignores it | Slow readers need explicit flow control. Yielding the event loop does not wait for a drained buffer. |
+| Phase 5 recorded 32/32 cases, including 14 positive retrieval cases, 12 factual answers and 24 agent-reviewed claims | A useful regression baseline. Only ten chunks were indexed, so ranking gains need a harder benchmark. |
+
+## Delivery sequence
+
+Each row is a reviewable change with code, tests and a short demo. The week numbers assume part-time solo development and are planning estimates.
+
+| Order | Deliverable | Acceptance test |
+| --- | --- | --- |
+| 1 · week 1 | Add a disposable Postgres/pgvector test service, run migrations 001–012 plus new migrations, seed three students, two groups and 250 messages. Add Playwright to CI. | Two isolated browser sessions exchange a message. A third account cannot read the conversation or private group attachment. CI runs without paid API calls. [Playwright contexts](https://playwright.dev/docs/browser-contexts) |
+| 2 · week 1 | Fix message history first. Fetch newest 50 in descending order, reverse for display and load older pages by cursor. Add bounded feed pagination. | Latest message 250 is visible immediately. Scrolling back returns all 250 exactly once even with equal timestamps and concurrent inserts. |
+| 3 · week 2 | Build /modules/:year/:code from the existing NUSMods client, module groups and tagged public posts. Add follow/unfollow and a personalized feed. Keep module facts clearly separate from student posts. | Following CS2103T survives sign-in. A student finds a group and posts a question. An unavailable module provider leaves community features usable. |
+| 4 · week 2 | Replace join toggling with PUT and DELETE on /groups/:id/members/me. Migrate the client. Enforce unique membership and creator rules in the database transaction. | 50 concurrent join intents with distinct keys leave one membership and one join notification. Repeated leave succeeds. A creator cannot abandon a group without transfer or closure. |
+| 5 · weeks 3–4 | Implement durable messaging and cross-replica delivery as specified below. | Kill a process after commit, replay a send, disconnect the receiver, and show ordered catch-up with zero duplicate messages displayed. |
+| 6 · week 5 | Add cross-replica AI admission control, cancellation, slow-reader handling and provider failure tests. | Requests split between two APIs respect a shared limit. Simulated Gemini overload leaves normal chat usable. |
+| 7 · week 6 | Run a retrieval experiment and ship a source availability view. | Publish a comparison report with failing examples and show an expired source returning an official link without a stale factual claim. |
+| 8 · week 7 | Finish account recovery, moderation, blocking and privacy controls before inviting students. | A reset link works once. A moderator can resolve a report. Regular users cannot inspect the queue. Blocking prevents new direct messages and socket delivery. |
+| 9 · week 8 | Deploy a reproducible demo, run stress and recovery drills, then recruit a small pilot. | A second person can start the stack from the README, complete the journey on mobile and desktop, and reproduce the benchmark from a pinned commit. |
+
+## Flagship 1 — reliable messaging
+
+Browser → reverse proxy → API A or B → PostgreSQL messages and outbox in one transaction → worker → Redis pub/sub → Socket.IO on both replicas → browser. PostgreSQL owns history. Redis carries live notifications.
+
+1. Generate a client message UUID once per send and retain it across retries. Enforce uniqueness on conversation, sender and client UUID. Reject reuse with different content. Check membership before replaying results.
+2. Allocate a per-conversation sequence by updating a counter row within the send transaction. Index (conversation_id, sequence) uniquely. Backfill existing messages deterministically by creation time and ID during a controlled migration. Reuse the sequence for paging, catch-up and read receipts. A hot conversation serializes writers, so benchmark one busy room separately from many small rooms.
+3. Insert the message and outbox row together. Workers claim batches using short transactions and FOR UPDATE SKIP LOCKED, record a lease, then publish outside the transaction. Acknowledge with the lease owner token. Retry failed claims with capped backoff and quarantine repeated failures. Monitor the oldest unpublished event. [PostgreSQL locking](https://www.postgresql.org/docs/current/sql-select.html) and [AWS transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
+4. Emit IDs and sequence numbers. Fetch authorized message content through the API. Deduplicate by message ID, buffer gaps, and fetch after the highest contiguous sequence on reconnect, focus and periodic reconciliation. Publishing can repeat and clients can miss events. Test both. [Socket.IO delivery semantics](https://socket.io/docs/v4/delivery-guarantees/)
+5. Use the Socket.IO Redis adapter and a compatible emitter for the worker. Configure proxy affinity when long polling is enabled. Recheck access when serving attachment URLs. [Socket.IO Redis adapter](https://socket.io/docs/v4/redis-adapter/)
+6. Demonstrate failures before commit, after commit before publish, after publish before acknowledgement and during Redis downtime. Compare committed IDs with each authorized client's final timeline. Document precisely what is durable and when the UI catches up.
+
+## Flagship 2 — AI under load
+
+Keep the existing atomic daily PostgreSQL quota, request replay and cancellation. Add separate controls for different resource problems.
+
+| Problem | Design | Proof |
+| --- | --- | --- |
+| Bursts | Shared per-user Redis token bucket with atomic Lua refill and debit. Preserve IP-based protection on anonymous routes. | A synchronized burst against both replicas spends the available tokens once. Return 429 with Retry-After on a user limit. [Redis rate limiting](https://redis.io/docs/latest/develop/use-cases/rate-limiter/) |
+| Slow upstream | Acquire expiring distributed leases for one active exchange per user and an initially small global provider limit. Renew only with a matching owner token, abort on lease loss, release in finally. | Kill a replica mid-request. Capacity returns after expiry, stale owners cannot release a replacement lease, and abandoned exchanges transition to an explicit interrupted state. Leases cannot guarantee cancellation of work already accepted upstream. |
+| Excess demand | Bound pending work and its waiting time. Reject overload early with 503 and Retry-After. Shed AI traffic if coordination is unavailable. Track embedding and generation demand independently. | At twice measured capacity queue depth stays bounded, other endpoints stay responsive and recovery requires no restart. Size concurrency using measured arrival rate × mean service time, then check tail latency. [Gemini project limits](https://ai.google.dev/gemini-api/docs/rate-limits) |
+| Slow browser | When a stream write returns false, pause until drain, close, abort or timeout. Clean up listeners and avoid sending heartbeats into a full buffer. | A throttled client cannot grow buffered bytes indefinitely. Disconnect releases resources. [Node stream flow control](https://nodejs.org/api/stream.html#event-drain) |
+| Provider failures | Inject deterministic delays, 429, invalid output and timeout in a local fake provider. Preserve the original deadline, avoid retry cascades and keep quota accounting explicit. | Trace one failed exchange end to end, verify no duplicate spend on replay and show chat remaining available. |
+
+## AI engineering experiment
+
+Ask whether hybrid retrieval improves evidence ranking compared with keyword-only and vector-only search.
+
+- Build a versioned benchmark with similar documents, overlapping terminology, old-year distractors, paraphrases, ambiguous requests and unanswerable questions. Aim for 100+ questions with a held-out split by topic or question family. Label relevant passage IDs before tuning. Keep synthetic distractors in the evaluation database only.
+- Fix the source snapshot, query set and filters. Compare keyword, vector and the current weighted rank fusion. Report evidence hit@1/5, passage recall@5, MRR, false answers on unanswerable questions, latency and cost per supported answer. Current recall measures documents. Add passage labels for the new metric. Show denominators and example failures.
+- Test a heading-aware calendar parser or adjacent-passage expansion as one controlled change. Check that the date and heading are both present. Add a reranker only if the measured errors justify its cost.
+- Preserve monthly manual refresh, 24-hour HTML and seven-day calendar expiry. Show last verified time and official links while unavailable. Keep module lookup independently usable. Historical replay should be explicitly dated and isolated from current answers.
+- Inventory the broader E001–E150 product cases before production AI. Map each to an automated test, agent review or documented unsupported behavior. Keep the owner-approved review label. Verify provider data settings, budgets, rollback and a supported production ingestion path before enabling affected sources.
+
+## Beta readiness and evidence
+
+Use expiring single-use recovery links and consistent request responses. Define whether registration is open or restricted before claiming NUS affiliation. Provide account deletion with clear rules for shared posts, chat, files and moderation records. Restrict moderator actions by role, store an audit trail and test access revocation. Use short-lived signed downloads because previously issued links can remain usable until expiry. [OWASP recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [Cloudflare R2 URL behavior](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
+
+Instrument API, worker, database waits and provider calls with OpenTelemetry. Start with a single dashboard showing p95/p99 latency, error and rejection rates, queue age, pool saturation, active leases, delivery lag and AI token usage. Avoid raw prompts, attachments, secrets and user IDs in telemetry.
+
+Use k6 for HTTP workloads and a Socket.IO client harness for delivery checks. Start at 10, 50 and 100 concurrent simulated users. Record hardware, versions, dataset size, request mix, warm-up and duration. Run the same workload three times before and after changes. Separate intentional rejections from unexpected failures. [k6 thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
+
+Proposed first targets at 50 users on a documented test machine are p95 under 300 ms for feed/history reads, under one second for live message delivery, under 1% unexpected HTTP errors, zero duplicate displayed messages and full recovery of committed messages within 10 seconds of restored connectivity in the scripted drill. Report misses honestly. Benchmark real Gemini separately with a capped budget.
+
+## Portfolio deliverables and cut line
+
+Publish an architecture diagram, two short decision records covering outbox versus direct emit and shared leases versus local counters, a benchmark table with raw scripts, an incident write-up and a 90-second demo. Show a student finding a module, joining a group, receiving a missed message after a restart and seeing a cited answer or an explicit availability state.
+
+If time is short, finish steps 1–5 and the messaging benchmark first. Use synthetic accounts for the demo until beta safeguards are ready. Defer Kubernetes, Kafka, a separate vector database and additional microservices until a measured requirement justifies their operating cost.
+
+CV bullet templates after measurement
+
+- Built a TypeScript messaging service across two API replicas using PostgreSQL transactional outbox and Redis, recovering [N] committed messages across [M] failure drills with [D] duplicate renders.
+- Evaluated hybrid RAG on [N] held-out questions, improving passage recall@5 from [A] to [B] at [p95] latency and [cost] per supported answer.
+
+Use the second wording only if measured recall improves. If it does not, explain which simpler method won and why.
+
+## First development milestone implementation contract
+
+- Migration 013 adds per-conversation ordering, durable send identity and a transactional outbox.
+- Existing HTTP clients keep the array response. Cursor parameters select older or newer pages.
+- The browser loads the latest page and can request earlier pages. Reconnection reconciles saved messages through the authenticated API.
+- Explicit PUT/DELETE group membership replaces toggling in the UI. Existing toggle callers remain compatible.
+- A local dispatcher claims committed outbox events with transactional row locks. Multi-replica Redis transport remains the following infrastructure milestone.
+- Integration tests exercise the real database, duplicate requests, concurrent membership, pagination and recovery with synthetic accounts.
+- Completion requires recorded test outcomes and a reproducible test environment.
+
+## Implementation checkpoint
+
+Migration 013, cursor paging, explicit group membership, durable request replay and the local outbox dispatcher are implemented. The PostgreSQL integration scenario verifies 250 messages, unauthorized access, 50 concurrent joins, replay after removal of HTTP idempotency state and recovery through the history API. The browser-based multi-account test, actual process termination drill and Redis cross-replica dispatcher remain open. The local dispatcher currently polls in the API process and holds row locks while publishing local socket notifications. It is an intermediate step toward the independently restartable leased worker described above.

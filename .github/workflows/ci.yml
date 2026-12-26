@@ -59,6 +59,16 @@ jobs:
       - name: Build server
         run: npm run build
 
+      - name: Start isolated community integration database
+        run: docker compose -p nushub-community-integration -f compose.integration.yaml up -d --wait
+      - name: Run real community integration tests
+        env:
+          DATABASE_URL: postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/nushub_integration_test
+          AI_ENABLED: "false"
+        run: npx tsx database/communityIntegrationCli.ts
+      - name: Stop community integration database
+        if: always()
+        run: docker compose -p nushub-community-integration -f compose.integration.yaml down
       - name: Test audit policy
         run: node --test ../.github/scripts/audit-dependencies.test.mjs
 

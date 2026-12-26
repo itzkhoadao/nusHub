@@ -177,7 +177,7 @@ function appendMessage(messages: ChatMessage[] | undefined, message: ChatMessage
     );
   }
 
-  return [...currentMessages, message];
+  return [...currentMessages, message].sort((a, b) => BigInt(a.sequence) < BigInt(b.sequence) ? -1 : BigInt(a.sequence) > BigInt(b.sequence) ? 1 : 0);
 }
 
 // update cache messages (logically) after someone reads a conversation
@@ -299,12 +299,29 @@ export default function ChatPage() {
   });
 
   // replace loadMessages()
+  const [olderPages, setOlderPages] = useState<Record<string, ChatMessage[]>>({});
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const messagesQuery = useQuery({
     queryKey:
       userId && conversationId
         ? messagesKey(userId, conversationId)
         : ["messages", "guest", "idle"],
-    queryFn: () => getMessages(conversationId as string),
+    queryFn: async () => {
+      const id = conversationId as string;
+      const cached = queryClient.getQueryData<ChatMessage[]>(messagesKey(userId!, id));
+      if (!cached?.length) return getMessages(id);
+      let merged: ChatMessage[] = [];
+      let cursor = (BigInt(cached[0].sequence) - 1n).toString();
+      for (;;) {
+        const page = await getMessages(id, { after: cursor });
+        for (const message of page) merged = appendMessage(merged, message);
+        if (page.length < 50) break;
+        cursor = page[page.length - 1].sequence;
+      }
+
+      return merged;
+    },
+    refetchInterval: 5000,
     enabled: Boolean(userId && conversationId),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -313,7 +330,24 @@ export default function ChatPage() {
 
   // getting data from queries
   const conversations = conversationsQuery.data || emptyConversations;
-  const messages = messagesQuery.data || emptyMessages;
+  const messages = useMemo(() => {
+    const all = new Map<string, ChatMessage>();
+    for (const message of [...(olderPages[conversationId ?? ""] ?? []), ...(messagesQuery.data ?? emptyMessages)]) all.set(message.id, message);
+    return [...all.values()].sort((a, b) => BigInt(a.sequence) < BigInt(b.sequence) ? -1 : BigInt(a.sequence) > BigInt(b.sequence) ? 1 : 0);
+  }, [conversationId, messagesQuery.data, olderPages]);
+
+  const loadOlder = async () => {
+    if (!conversationId || !messages.length || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const page = await getMessages(conversationId, { before: messages[0].sequence });
+      setOlderPages(previous => ({ ...previous, [conversationId]: [...page, ...(previous[conversationId] ?? [])] }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load earlier messages");
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
 
   // useMemo: calculates a value and only recalculates it when its dependencies change
   // finds the currently selected conversation
@@ -411,10 +445,13 @@ export default function ChatPage() {
     };
 
     // when backend emits "message:read" or "message:new" events, these functions run
+    const reconcile = () => { if (userId && conversationId) void queryClient.invalidateQueries({queryKey: messagesKey(userId, conversationId)}); };
+    socket.on("connect", reconcile);
     socket.on("message:new", handleNewMessage);
     socket.on("message:read", handleReadReceipt);
 
     return () => {
+      socket.off("connect", reconcile);
       socket.off("message:new", handleNewMessage);
       socket.off("message:read", handleReadReceipt);
     }; // cleanup, remove listener
@@ -799,6 +836,7 @@ export default function ChatPage() {
               )}
 
               <div className="chat-message-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-5">
+                {messages.length > 0 && BigInt(messages[0].sequence) > 1n && <button type="button" disabled={loadingOlder} onClick={() => void loadOlder()} className="mx-auto block text-sm text-primary">{loadingOlder ? "Loading…" : "Load older messages"}</button>}
                 {messagesQuery.isLoading ? (
                   <LoadingState
                     detail="Syncing the latest messages."

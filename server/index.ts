@@ -1,4 +1,5 @@
 import http from "http";
+import { startMessageDispatcher } from "./database/messageDispatcher";
 import { createApp } from "./app";
 import { env } from "./config/env";
 import { runMigrations } from "./database/migrate";
@@ -17,6 +18,8 @@ async function startServer() {
   const app = createApp();
   const server = http.createServer(app);
   configureSocketServer(server);
+  const stopDispatcher = startMessageDispatcher();
+  server.on("close", stopDispatcher);
 
   server.listen(env.PORT, () => {
     console.log("Server running on port", env.PORT);

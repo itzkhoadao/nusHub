@@ -151,8 +151,8 @@ export default function GroupDetailPage() {
     setPageError("");
 
     try {
-      const response = await mutationFetch(apiUrl(`/api/groups/${id}/join`), {
-        method: "POST",
+      const response = await mutationFetch(apiUrl(`/api/groups/${id}/members/me`), {
+        method: viewer.is_member ? "DELETE" : "PUT",
         headers: authHeaders(),
       });
       const data = await response.json();

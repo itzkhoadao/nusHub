@@ -1,4 +1,5 @@
 import express from "express";
+import { createHash } from "node:crypto";
 import type { PoolClient } from "pg";
 import { pool } from "../db";
 import authenticate from "../middleware/authenticate";
@@ -199,10 +200,10 @@ async function getConversationSummary(conversationId: string, userId: string) {
   return addResolvedConversationAvatar(result.rows[0]);
 }
 
-async function getMessageById(messageId: string) {
-  const result = await pool.query(
+export async function getMessageById(messageId: string, database: Pick<PoolClient, "query"> = pool) {
+  const result = await database.query(
     `SELECT
-       m.id,
+       m.id, m.sequence::text AS sequence,
        m.conversation_id,
        m.sender_id,
        u.username AS sender_username,
@@ -414,9 +415,14 @@ router.get("/:id/messages", authenticate, async (req, res) => {
       return res.status(404).json({ error: "Conversation not found" });
     }
 
+    const before = req.query.before;
+    const after = req.query.after;
+    const validCursor = (value: unknown) => typeof value === "string" && /^\d{1,18}$/.test(value);
+    if ((before !== undefined && !validCursor(before)) || (after !== undefined && !validCursor(after)) || (before !== undefined && after !== undefined)) return res.status(400).json({ error: "Invalid cursor" });
+
     const result = await pool.query(
       `SELECT
-         m.id,
+         m.id, m.sequence::text AS sequence,
          m.conversation_id,
          m.sender_id,
          u.username AS sender_username,
@@ -482,12 +488,14 @@ router.get("/:id/messages", authenticate, async (req, res) => {
          WHERE cp.conversation_id = m.conversation_id
        ) read_state ON true
        WHERE m.conversation_id = $1
-       ORDER BY m.created_at ASC
-       LIMIT 100`,
-      [id],
+       AND ($2::bigint IS NULL OR m.sequence < $2)
+       AND ($3::bigint IS NULL OR m.sequence > $3)
+       ORDER BY CASE WHEN $3::bigint IS NOT NULL THEN m.sequence END ASC, m.sequence DESC
+       LIMIT 50`,
+      [id, before ?? null, after ?? null],
     );
 
-    res.json(await addDownloadUrlsToMessages(result.rows));
+    res.json(await addDownloadUrlsToMessages(after === undefined ? result.rows.reverse() : result.rows));
   } catch (err) {
     respondWithCaughtError(req, res, err);
   }
@@ -601,6 +609,8 @@ router.post("/:id/messages", authenticate, async (req, res) => {
 
     // the message that this message is replying to
     const replyToMessageId = req.body.reply_to_message_id || null;
+    const messageKey = req.get("Idempotency-Key")!;
+    const requestHash = createHash("sha256").update(JSON.stringify({ body, attachments, replyToMessageId })).digest("hex");
 
     if (attachments.length > MAX_ATTACHMENTS_PER_MESSAGE) {
       return res.status(400).json({ error: "You can attach up to 5 files" });
@@ -665,11 +675,18 @@ router.post("/:id/messages", authenticate, async (req, res) => {
     try {
       await client.query("BEGIN");
 
+      await client.query("SELECT id FROM conversations WHERE id = $1 FOR UPDATE", [id]);
+      const existing = await client.query("SELECT id, request_hash FROM messages WHERE conversation_id = $1 AND sender_id = $2 AND client_message_key = $3", [id, req.user.id, messageKey]);
+      if (existing.rowCount) {
+        await client.query("COMMIT");
+        if (existing.rows[0].request_hash !== requestHash) return res.status(409).json({ error: "Message key already used" });
+        return res.status(201).json(await getMessageById(existing.rows[0].id, client));
+      }
       const result = await client.query(
-        `INSERT INTO messages (conversation_id, sender_id, body, reply_to_message_id)
-         VALUES ($1, $2, $3, $4)
+        `INSERT INTO messages (conversation_id, sender_id, body, reply_to_message_id, client_message_key, request_hash)
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING id`,
-        [id, req.user.id, body, replyToMessageId],
+        [id, req.user.id, body, replyToMessageId, messageKey, requestHash],
       );
       messageId = result.rows[0].id;
 
@@ -721,18 +738,6 @@ router.post("/:id/messages", authenticate, async (req, res) => {
     }
 
     const message = await getMessageById(messageId); // the message being sent
-
-    const participants = await pool.query(
-      `SELECT user_id
-       FROM conversation_participants
-       WHERE conversation_id = $1`,
-      [id],
-    );
-
-    const io = getSocketServer(); // get current socket server
-    participants.rows.forEach((participant) => {
-      io?.to(`user:${participant.user_id}`).emit("message:new", message);
-    }); // send a message:new event to this user's active socket connections
 
     res.status(201).json(message);
   } catch (err) {
