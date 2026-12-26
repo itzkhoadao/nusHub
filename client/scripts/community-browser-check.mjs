@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+
+const serverRoot = fileURLToPath(new URL("../../server/", import.meta.url));
+const require = createRequire(new URL("../../server/package.json", import.meta.url));
+const { Pool } = require("pg");
+const jwt = require("jsonwebtoken");
+const databaseUrl = "postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/nushub_integration_test";
+const api = "http://127.0.0.1:5501";
+const web = "http://127.0.0.1:5502";
+const secret = "synthetic-browser-integration-fixture-only";
+const env = { ...process.env, NODE_ENV: "test", DATABASE_URL: databaseUrl, JWT_SECRET: secret,
+  JWT_ISSUER: "nushub-api", JWT_AUDIENCE: "nushub-web", CLIENT_URL: web, PORT: "5501", AI_ENABLED: "false",
+  GEMINI_API_KEY: "", R2_ACCOUNT_ID: "", R2_ACCESS_KEY_ID: "", R2_SECRET_ACCESS_KEY: "", R2_BUCKET_NAME: "", R2_PUBLIC_BASE_URL: "" };
+const pool = new Pool({ connectionString: databaseUrl });
+let server, frontend, browser, conversationId, groupId;
+const users = Array.from({ length: 3 }, (_, i) => {
+  const id = randomUUID();
+  const user = { id, username: "fixture" + i + id.slice(0, 8), email: id + "@example.test", onboarding_completed: true };
+  const token = jwt.sign({ id, token_type: "access" }, secret, { subject: id, issuer: "nushub-api", audience: "nushub-web", expiresIn: "1h" });
+  return { user, token };
+});
+
+function launch(args, cwd, extra = {}) {
+  const child = spawn(process.execPath, args, { cwd, env: { ...env, ...extra }, stdio: "inherit" });
+  return child;
+}
+async function stop(child) {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+  const ended = new Promise(resolve => child.once("exit", resolve));
+  child.kill("SIGKILL");
+  await ended;
+}
+async function waitFor(url) {
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(url)).ok) return; } catch { /* startup */ }
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  throw new Error("Server not ready: " + url);
+}
+async function startServer(paused = false) {
+  server = launch(["--import", "tsx", "database/communityBrowserServer.ts"], serverRoot, { TEST_PAUSE_DISPATCH: paused ? "1" : "0" });
+  await waitFor(api + "/health/ready");
+}
+async function request(path, index, method = "GET", body) {
+  return fetch(api + path, { method, headers: { Authorization: "Bearer " + users[index].token, "Idempotency-Key": randomUUID(), "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+}
+
+try {
+  await startServer(true);
+  frontend = launch(["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "5502", "--strictPort"], fileURLToPath(new URL("../", import.meta.url)), { VITE_API_URL: api });
+  await waitFor(web);
+  for (const { user } of users) await pool.query("INSERT INTO users(id,username,email,password_hash,onboarding_completed_at) VALUES($1,$2,$3,'fixture',now())",[user.id,user.username,user.email]);
+  const direct = await request("/api/conversations/direct/" + users[1].user.id,0,"POST");
+  assert.equal(direct.status,200);
+  conversationId = (await direct.json()).conversation.id;
+  const path = "/api/conversations/" + conversationId + "/messages";
+  await pool.query("INSERT INTO messages(conversation_id,sender_id,body) SELECT $1,$2,'history '||n FROM generate_series(1,250) n", [conversationId, users[0].user.id]);
+  // Existing fixtures represent already-delivered history. Only new messages should be pending.
+  await pool.query("UPDATE message_outbox SET published_at=now() WHERE message_id IN (SELECT id FROM messages WHERE conversation_id=$1)",[conversationId]);
+  browser = await chromium.launch({ headless: true });
+  const pages = [];
+  for (const {user,token} of users.slice(0,2)) {
+    const context = await browser.newContext();
+    await context.addInitScript(({user, token}) => {
+      sessionStorage.setItem("token",token);
+      sessionStorage.setItem("user",JSON.stringify(user));
+    }, {user,token});
+    const page = await context.newPage();
+    await page.goto(web + "/chat/" + conversationId);
+    await page.getByText("history 250", { exact: true }).first().waitFor();
+    pages.push(page);
+  }
+  const [sender, recipient] = pages;
+  await sender.getByRole("button",{name:"Load older messages"}).click();
+  await sender.getByText("history 151",{exact:true}).first().waitFor();
+  const message = "crash recovery " + randomUUID();
+  await sender.getByPlaceholder("Write a message...").fill(message);
+  await sender.getByRole("button",{name:"Send",exact:true}).click();
+  await sender.locator(".chat-message-body").filter({hasText:message}).waitFor();
+  const pending = await pool.query("SELECT o.published_at FROM message_outbox o JOIN messages m ON m.id=o.message_id WHERE m.conversation_id=$1 AND m.body=$2",[conversationId,message]);
+  assert.equal(pending.rowCount,1);
+  assert.equal(pending.rows[0].published_at,null);
+  await stop(server);
+  await startServer();
+  await recipient.locator(".chat-message-body").filter({hasText:message}).waitFor({timeout:20000});
+  assert.equal(await recipient.locator(".chat-message-body").filter({hasText:message}).count(),1);
+  for (let i = 0; i < 40; i++) {
+    const result = await pool.query("SELECT published_at FROM message_outbox o JOIN messages m ON m.id=o.message_id WHERE m.conversation_id=$1 AND m.body=$2",[conversationId,message]);
+    if (result.rows[0]?.published_at) break;
+    if (i === 39) throw new Error("Restarted dispatcher failed to publish the pending event");
+    await new Promise(resolve => setTimeout(resolve,250));
+  }
+  const live = "live delivery " + randomUUID();
+  await sender.getByPlaceholder("Write a message...").fill(live);
+  await sender.getByRole("button",{name:"Send",exact:true}).click();
+  await recipient.locator(".chat-message-body").filter({hasText:live}).waitFor({timeout:20000});
+  await new Promise(resolve => setTimeout(resolve,1500));
+  assert.equal(await recipient.locator(".chat-message-body").filter({hasText:live}).count(),1);
+  assert.equal((await request(path,2)).status,404);
+  const group = await pool.query("INSERT INTO study_groups(name,creator_id) VALUES ('browser fixture',$1) RETURNING id",[users[0].user.id]);
+  groupId = group.rows[0].id;
+  await pool.query("INSERT INTO group_members(group_id,user_id,role) VALUES ($1,$2,'admin')",[groupId,users[0].user.id]);
+  const post = await pool.query("INSERT INTO posts(user_id,title,content,group_id,group_privacy) VALUES ($1,'private fixture','secret',$2,'private') RETURNING id",[users[0].user.id,groupId]);
+  await pool.query("INSERT INTO post_attachments(id,post_id,original_name,storage_key,mime_type,file_size) VALUES ($1,$2,'fixture.txt','private/fixture.txt','text/plain',7)",[randomUUID(),post.rows[0].id]);
+  const response = await request("/api/groups/"+groupId+"/posts",2);
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),[]);
+  console.log("Browser acceptance passed: 2 authenticated browser contexts, history paging, actual API kill/restart, live and recovered delivery, duplicate-free UI, outsider denied, private attachment hidden.");
+} finally {
+  await browser?.close();
+  await stop(frontend);
+  await stop(server);
+  if (conversationId) await pool.query("DELETE FROM conversations WHERE id=$1",[conversationId]);
+  if (groupId) await pool.query("DELETE FROM study_groups WHERE id=$1",[groupId]);
+  await pool.query("DELETE FROM users WHERE id=ANY($1::uuid[])",[users.map(({user})=>user.id)]);
+  await pool.end();
+}

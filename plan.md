@@ -106,3 +106,9 @@ Use the second wording only if measured recall improves. If it does not, explain
 ## Implementation checkpoint
 
 Migration 013, cursor paging, explicit group membership, durable request replay and the local outbox dispatcher are implemented. The PostgreSQL integration scenario verifies 250 messages, unauthorized access, 50 concurrent joins, replay after removal of HTTP idempotency state and recovery through the history API. The browser-based multi-account test, actual process termination drill and Redis cross-replica dispatcher remain open. The local dispatcher currently polls in the API process and holds row locks while publishing local socket notifications. It is an intermediate step toward the independently restartable leased worker described above.
+
+## Verified milestone acceptance and dependency remediation
+
+The local first milestone passed real PostgreSQL API checks and a Playwright run with two authenticated browser contexts. The browser harness loaded the newest messages, fetched earlier history, sent a message while dispatch was paused, killed the API process, restarted it, confirmed the pending outbox row was acknowledged, and checked that the recipient rendered each recovered and live message once. An unrelated third account could not read the conversation or see the private group attachment. CI runs the same harness with the isolated Compose database.
+
+Compatible npm security upgrades resolved all client advisories. The server's remaining Cheerio dependency advisories were resolved by replacing it with patched parse5 and bounded iterative text traversal. Both npm audit reports returned zero vulnerabilities. Server lint, 191 tests and build passed. Client lint, eight unit tests and build passed. Real integration and browser checks passed after the upgrade. The multi-replica Redis transport and leased worker remain the next infrastructure milestone.

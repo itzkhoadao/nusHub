@@ -66,6 +66,15 @@ jobs:
           DATABASE_URL: postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/nushub_integration_test
           AI_ENABLED: "false"
         run: npx tsx database/communityIntegrationCli.ts
+      - name: Install browser acceptance dependencies
+        working-directory: client
+        run: npm ci --ignore-scripts
+      - name: Install Chromium for acceptance tests
+        working-directory: client
+        run: npx playwright install --with-deps chromium
+      - name: Run authenticated browser and crash recovery tests
+        working-directory: client
+        run: node scripts/community-browser-check.mjs
       - name: Stop community integration database
         if: always()
         run: docker compose -p nushub-community-integration -f compose.integration.yaml down
