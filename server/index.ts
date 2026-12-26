@@ -4,7 +4,7 @@ import { createApp } from "./app";
 import { env } from "./config/env";
 import { runMigrations } from "./database/migrate";
 import { pool } from "./db";
-import { configureSocketServer } from "./socket";
+import { configureSocketServer, configureRedisSocketAdapter } from "./socket";
 
 async function startServer() {
   await runMigrations();
@@ -17,8 +17,8 @@ async function startServer() {
 
   const app = createApp();
   const server = http.createServer(app);
-  configureSocketServer(server);
-  const stopDispatcher = startMessageDispatcher();
+  await configureRedisSocketAdapter(configureSocketServer(server));
+  const stopDispatcher = env.REDIS_URL ? () => undefined : startMessageDispatcher();
   server.on("close", stopDispatcher);
 
   server.listen(env.PORT, () => {

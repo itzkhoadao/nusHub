@@ -61,6 +61,7 @@ const environmentSchema = z
       )
       .default("7d"),
     CLIENT_URL: z.string().url(),
+    REDIS_URL: optionalUrl,
     REQUEST_BODY_LIMIT: z
       .string()
       .trim()

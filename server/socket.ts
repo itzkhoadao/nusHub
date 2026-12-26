@@ -1,5 +1,7 @@
 import type { Server as HttpServer } from "http";
 import { Server } from "socket.io";
+import { createAdapter } from "@socket.io/redis-adapter";
+import { createClient } from "redis";
 import { verifyAccessToken } from "./auth/tokens";
 import { env } from "./config/env";
 import type { AuthUser } from "./types";
@@ -90,4 +92,14 @@ export function configureSocketServer(httpServer: HttpServer) {
 // export so that other files can later get the socket server by calling this
 export function getSocketServer() {
   return io;
+}
+
+export async function configureRedisSocketAdapter(server: Server) {
+  if (!env.REDIS_URL) return;
+  const publisher = createClient({ url: env.REDIS_URL });
+  const subscriber = publisher.duplicate();
+  publisher.on("error", () => console.error("Socket Redis publisher error"));
+  subscriber.on("error", () => console.error("Socket Redis subscriber error"));
+  await Promise.all([publisher.connect(), subscriber.connect()]);
+  server.adapter(createAdapter(publisher, subscriber));
 }

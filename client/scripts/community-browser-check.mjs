@@ -17,7 +17,7 @@ const env = { ...process.env, NODE_ENV: "test", DATABASE_URL: databaseUrl, JWT_S
   JWT_ISSUER: "nushub-api", JWT_AUDIENCE: "nushub-web", CLIENT_URL: web, PORT: "5501", AI_ENABLED: "false",
   GEMINI_API_KEY: "", R2_ACCOUNT_ID: "", R2_ACCESS_KEY_ID: "", R2_SECRET_ACCESS_KEY: "", R2_BUCKET_NAME: "", R2_PUBLIC_BASE_URL: "" };
 const pool = new Pool({ connectionString: databaseUrl });
-let server, frontend, browser, conversationId, groupId;
+let server, replica, worker, frontend, browser, conversationId, groupId;
 const users = Array.from({ length: 3 }, (_, i) => {
   const id = randomUUID();
   const user = { id, username: "fixture" + i + id.slice(0, 8), email: id + "@example.test", onboarding_completed: true };
@@ -110,10 +110,80 @@ try {
   const response = await request("/api/groups/"+groupId+"/posts",2);
   assert.equal(response.status,200);
   assert.deepEqual(await response.json(),[]);
+  // Redis mode: start two API replicas and a separately restartable worker.
+  await stop(server);
+  const redis = "redis://127.0.0.1:56379";
+  server = launch(["--import","tsx","database/communityBrowserServer.ts"],serverRoot,{REDIS_URL:redis,TEST_PAUSE_DISPATCH:"1"});
+  replica = launch(["--import","tsx","database/communityBrowserServer.ts"],serverRoot,{REDIS_URL:redis,PORT:"5503",TEST_PAUSE_DISPATCH:"1"});
+  await Promise.all([waitFor(api+"/health/ready"),waitFor("http://127.0.0.1:5503/health/ready")]);
+  // Use an actual Socket.IO connection to the second API. The first API accepts the message.
+  const {io} = await import("socket.io-client");
+  const remote = io("http://127.0.0.1:5503",{auth:{token:users[1].token},transports:["websocket"],autoConnect:false});
+  try {
+    await new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(new Error("Second replica socket timeout")),10000);
+      remote.once("connect",()=>{clearTimeout(timeout);resolve();});
+      remote.once("connect_error",error=>{clearTimeout(timeout);reject(error);});
+      remote.connect();
+    });
+    const distributed="worker restart "+randomUUID();
+    const saved=await request(path,0,"POST",{body:distributed});
+    assert.equal(saved.status,201);
+    const item=await saved.json();
+    const leased=await pool.query("SELECT published_at FROM message_outbox WHERE message_id=$1",[item.id]);
+    assert.equal(leased.rows[0].published_at,null);
+    const delivery=new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(new Error("Cross-replica delivery timeout")),15000);
+      remote.on("message:new",message=>{
+        if(message.id===item.id){clearTimeout(timeout);resolve(message);}
+      });
+    });
+    worker = launch(["--import","tsx","messageWorker.ts"],serverRoot,{REDIS_URL:redis});
+    assert.equal((await delivery).body,distributed);
+    for(let i=0;i<40;i++){
+      const row=await pool.query("SELECT published_at FROM message_outbox WHERE message_id=$1",[item.id]);
+      if(row.rows[0].published_at) break;
+      if(i===39) throw new Error("Worker did not acknowledge delivery");
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    await stop(worker);
+    worker=undefined;
+    // Reproduce a worker crash with an outstanding expired claim. A new worker
+    // must reclaim the event and acknowledge it with its own lease token.
+    const abandoned = await request(path,0,"POST",{body:"expired worker lease "+randomUUID()});
+    assert.equal(abandoned.status,201);
+    const abandonedMessage = await abandoned.json();
+    await pool.query("UPDATE message_outbox SET lease_token=$2, lease_until=now()-interval '1 second', attempts=1 WHERE message_id=$1",[abandonedMessage.id, randomUUID()]);
+    const recoveredDelivery = new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(new Error("Lease recovery timeout")),15000);
+      remote.on("message:new",message=>{
+        if(message.id===abandonedMessage.id){clearTimeout(timeout);resolve(message);}
+      });
+    });
+    worker=launch(["--import","tsx","messageWorker.ts"],serverRoot,{REDIS_URL:redis});
+    assert.equal((await recoveredDelivery).id,abandonedMessage.id);
+    for(let i=0;i<40;i++){
+      const row=await pool.query("SELECT published_at,attempts,lease_token FROM message_outbox WHERE message_id=$1",[abandonedMessage.id]);
+      if(row.rows[0].published_at){
+        assert.equal(row.rows[0].attempts,2);
+        assert.equal(row.rows[0].lease_token,null);
+        break;
+      }
+      if(i===39) throw new Error("Expired lease was not acknowledged");
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    await stop(worker);
+    worker=undefined;
+    console.log("Cross-replica acceptance passed: queued send through API A, independent worker published through Redis to API B.");
+  } finally {
+    remote.disconnect();
+  }
   console.log("Browser acceptance passed: 2 authenticated browser contexts, history paging, actual API kill/restart, live and recovered delivery, duplicate-free UI, outsider denied, private attachment hidden.");
 } finally {
   await browser?.close();
   await stop(frontend);
+  await stop(worker);
+  await stop(replica);
   await stop(server);
   if (conversationId) await pool.query("DELETE FROM conversations WHERE id=$1",[conversationId]);
   if (groupId) await pool.query("DELETE FROM study_groups WHERE id=$1",[groupId]);

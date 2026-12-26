@@ -1,47 +1,49 @@
+import { randomUUID } from "node:crypto";
 import { pool } from "../db";
 import { getMessageById } from "../routes/conversations";
 import { getSocketServer } from "../socket";
 
-// Keep the batch small and hold locks only while dispatching local events.
-// Client reconciliation handles lost socket notifications and duplicate delivery.
-export async function dispatchMessageEvents() {
+export type PublishMessage = (userId: string, message: Awaited<ReturnType<typeof getMessageById>>) => Promise<void>;
+
+export async function dispatchMessageEvents(publish?: PublishMessage) {
   const io = getSocketServer();
-  if (!io) return;
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const events = await client.query<{ id: string; message_id: string }>(
-      "SELECT id, message_id FROM message_outbox WHERE published_at IS NULL ORDER BY id LIMIT 20 FOR UPDATE SKIP LOCKED",
-    );
-    for (const event of events.rows) {
-      const message = await getMessageById(event.message_id, client);
+  if (!publish && !io) return;
+  const send = publish ?? (async (userId, message) => { io!.to(`user:${userId}`).emit("message:new", message); });
+  const token = randomUUID();
+  const events = await pool.query<{ id: string; message_id: string; attempts: number }>(
+    `WITH claimed AS (
+       SELECT id FROM message_outbox WHERE published_at IS NULL AND failed_at IS NULL
+         AND available_at <= now() AND (lease_until IS NULL OR lease_until <= now())
+       ORDER BY id LIMIT 20 FOR UPDATE SKIP LOCKED
+     )
+     UPDATE message_outbox o SET lease_token=$1, lease_until=now()+interval '30 seconds', attempts=o.attempts+1
+     FROM claimed WHERE o.id=claimed.id RETURNING o.id,o.message_id,o.attempts`, [token],
+  );
+  for (const event of events.rows) {
+    try {
+      const message = await getMessageById(event.message_id);
       if (message) {
-        const participants = await client.query(
-          "SELECT user_id FROM conversation_participants WHERE conversation_id = $1",
-          [message.conversation_id],
-        );
-        for (const participant of participants.rows) {
-          io.to(`user:${participant.user_id}`).emit("message:new", message);
-        }
+        const participants = await pool.query("SELECT user_id FROM conversation_participants WHERE conversation_id=$1", [message.conversation_id]);
+        for (const participant of participants.rows) await send(participant.user_id, message);
       }
-      await client.query("UPDATE message_outbox SET published_at = now() WHERE id = $1", [event.id]);
+      await pool.query("UPDATE message_outbox SET published_at=now(),lease_token=NULL,lease_until=NULL WHERE id=$1 AND lease_token=$2", [event.id,token]);
+    } catch {
+      await pool.query(
+        `UPDATE message_outbox SET lease_token=NULL,lease_until=NULL,
+          available_at=now()+make_interval(secs => LEAST(60, power(2, LEAST(attempts,6)))::int),
+          failed_at=CASE WHEN attempts>=10 THEN now() ELSE NULL END
+          WHERE id=$1 AND lease_token=$2`, [event.id,token],
+      );
     }
-    await client.query("COMMIT");
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
   }
 }
 
-export function startMessageDispatcher() {
+export function startMessageDispatcher(publish?: PublishMessage) {
   let running = false;
   const timer = setInterval(() => {
     if (running) return;
     running = true;
-    void dispatchMessageEvents().catch(() => console.error("Message dispatch failed")).finally(() => { running = false; });
+    void dispatchMessageEvents(publish).catch(() => console.error("Message dispatch failed")).finally(() => { running = false; });
   }, 500);
-  timer.unref();
   return () => clearInterval(timer);
 }
