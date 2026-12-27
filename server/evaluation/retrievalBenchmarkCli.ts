@@ -84,7 +84,7 @@ async function main() {
     }
     assert.equal((await getSourceAvailability(client as unknown as Pool)).find(s=>s.id===source)?.status,"available");
     await client.query("UPDATE ai_source_versions SET verified_at=NOW()-interval '25 hours' WHERE id=$1",[snapshot]);
-    assert.equal((await repository.hybridSearch({candidateLimit:50,embedding:vector(0),embeddingDimensions:768,embeddingModel:"gemini-embedding-001",filters:{sourceIds:[source]},limit:5,maxSemanticDistance:.55,text:families[0][0]})).length,0);
+    for(const rankingMode of modes) assert.equal((await repository.hybridSearch({candidateLimit:50,embedding:vector(0),embeddingDimensions:768,embeddingModel:"gemini-embedding-001",filters:{sourceIds:[source]},limit:5,maxSemanticDistance:.55,text:families[0][0],rankingMode})).length,0);
     const expired=(await getSourceAvailability(client as unknown as Pool)).find(s=>s.id===source);
     assert.equal(expired?.status,"expired");
     assert.ok(expired?.lastVerifiedAt);

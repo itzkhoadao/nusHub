@@ -1,3 +1,4 @@
+import { getKnowledgeSource } from "./sourceRegistry";
 import type { AiProvider } from "../providers/AiProvider";
 import type { GroundedAnswer } from "../domain/types";
 import type { ModuleQuestionAnswer } from "../orchestration/answerModuleQuestion";
@@ -76,7 +77,9 @@ export async function answerKnowledgeQuestion(
     if (isUrgentKnowledgeQuery(input.text)) {
       return wrap(urgentUnverified());
     }
-    return wrap(notVerified("I could not find current approved evidence for that question."));
+    const links = (route.filters.sourceIds ?? []).map(id => getKnowledgeSource(id).baseUrl);
+    const guidance = links.length ? " Check the official source: " + links.join(" ") : "";
+    return wrap(notVerified("I could not find current approved evidence for that question." + guidance));
   }
 
   const conflicts = findConflicts(evidence);
