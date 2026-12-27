@@ -47,3 +47,17 @@ Memory remained within the sampled peaks; this 15-minute run does not prove unli
 ## Production boundaries
 
 The existing hosted deployment is verified at small synthetic smoke scale. Two production APIs, a separate worker and shared Redis require confirmed available capacity and a deployment topology. No additional paid hosting was provisioned. Queue-age/quarantine/pool-wait signals are exposed by the existing private metrics endpoint; a production alert receiver still requires deployment configuration.
+
+## Mixed HTTP and Socket.IO workload
+
+The [nine-run mixed workload](milestone7-socket-load.json) used two APIs, shared Redis and a standalone worker, with three repetitions each at 10, 50 and 100 concurrent users. At 100 users, feed p95 was 109–120 ms, history p95 143–172 ms, send p95 202–205 ms and notification delivery p95 628–762 ms. All nine runs recorded zero unexpected errors, missing messages or duplicate notices. Worker recovery took 1.60 seconds. The short mixed workload uses closed-loop clients and 50 ms think time.
+
+## Deployment checklist
+
+1. Confirm the database connection budget and available hosting capacity before changing any service. Two API processes with DB_POOL_MAX=10 and one worker with the same limit can allocate up to 30 connections, in addition to migration, administrative and other application connections.
+2. Deploy the same tested revision to two API instances and one independent worker. Build with npm ci --ignore-scripts followed by npm run build from server/. Start APIs with npm start and the worker with node dist/messageWorker.js. Share DATABASE_URL, JWT_SECRET and REDIS_URL through the existing provider secret configuration. Keep AI disabled until its provider is approved.
+3. Use VITE_SOCKET_WEBSOCKET_ONLY=true for the frontend when the production load balancer lacks Engine.IO polling affinity. Otherwise verify sticky sessions before enabling polling across replicas. Keep /health/ready as the API health check.
+4. Set METRICS_TOKEN securely. Scrape API /internal/metrics with an Authorization Bearer token via HTTPS, and use a local worker scraper with WORKER_METRICS_PORT enabled or the optional private OTLP collector. Alert on pending events older than ten seconds, quarantine, sustained pool waiters, and unavailable scrapes. Verify alert recovery using synthetic staging events.
+5. Run synthetic smoke tests across both replicas and the worker before wider admission. Verify history and delivery, then remove synthetic data. Keep production benchmarking within an explicitly approved capacity budget.
+
+Render documents that free web services cannot scale beyond one instance and background workers are excluded from free compute. The hosted multi-instance deployment requires a capacity decision. See [Render scaling limits](https://render.com/docs/scaling) and [free service limits](https://render.com/docs/free).

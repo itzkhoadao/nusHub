@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "platform": "win32",
+  "release": "10.0.26100",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13800H",
+  "logicalCpus": 20,
+  "memoryGiB": 31.616294860839844,
+  "node": "v24.20.0",
+  "dataset": {
+    "users": 100,
+    "conversations": 50,
+    "messages": 12500,
+    "posts": 250
+  },
+  "warmupSeconds": 2,
+  "requestMix": "alternating feed/history, every tenth iteration sends for even-index users; closed loop with 50 ms think time",
+  "reports": [
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 352,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 45.62069999999949,
+      "historyP95": 44.231799999999566,
+      "sendP95": 69.19859999999971,
+      "deliveryP95": 186.58929999999964,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 350,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 36.38769999999931,
+      "historyP95": 43.32560000000012,
+      "sendP95": 62.91330000000016,
+      "deliveryP95": 243.79219999999987,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 355,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 39.18339999999989,
+      "historyP95": 39.73159999999916,
+      "sendP95": 65.02760000000126,
+      "deliveryP95": 167.2391000000007,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1702,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 63.90279999999984,
+      "historyP95": 135.78360000000248,
+      "sendP95": 104.27520000000004,
+      "deliveryP95": 420.6284000000014,
+      "sent": 75,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1751,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 75.36070000000109,
+      "historyP95": 84.0860999999968,
+      "sendP95": 84.21789999999964,
+      "deliveryP95": 367.11239999999816,
+      "sent": 75,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1740,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 58.64210000000094,
+      "historyP95": 94.16100000000006,
+      "sendP95": 178.17329999999856,
+      "deliveryP95": 432.3352999999988,
+      "sent": 75,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 2071,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 120.02960000000166,
+      "historyP95": 171.80569999999716,
+      "sendP95": 204.97090000000026,
+      "deliveryP95": 761.4307999999983,
+      "sent": 96,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 2073,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 113.21950000000288,
+      "historyP95": 149.1389999999992,
+      "sendP95": 202.02330000000075,
+      "deliveryP95": 658.0781999999963,
+      "sent": 100,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 2141,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 109.27379999999539,
+      "historyP95": 143.27000000000407,
+      "sendP95": 202.1906999999992,
+      "deliveryP95": 628.0273000000016,
+      "sent": 100,
+      "missing": 0,
+      "duplicateEvents": 0
+    }
+  ],
+  "recoveryMs": 1603.8049000000028,
+  "metrics": [
+    {
+      "runtime": {
+        "rssBytes": 242192384,
+        "heapUsedBytes": 58902928,
+        "heapTotalBytes": 195825664,
+        "cpuTimeMs": 25220,
+        "uptimeMs": 38708.202999999994,
+        "eventLoopP95Ms": 32.440319,
+        "eventLoopP99Ms": 36.241407
+      },
+      "gauges": {},
+      "counters": {
+        "db.pool.acquisitions": 18689,
+        "http.requests": 6213
+      },
+      "histograms": {
+        "db.pool.acquire": {
+          "count": 18689,
+          "meanMs": 8.792184937663853,
+          "p95Ms": 50,
+          "p99Ms": 50,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            9432,
+            10957,
+            17612,
+            18661,
+            18689,
+            18689,
+            18689,
+            18689,
+            18689,
+            18689,
+            18689,
+            18689,
+            18689
+          ]
+        },
+        "http.other": {
+          "count": 6213,
+          "meanMs": 53.04184202478674,
+          "p95Ms": 200,
+          "p99Ms": 200,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            6,
+            359,
+            2169,
+            3214,
+            5657,
+            6208,
+            6213,
+            6213,
+            6213,
+            6213,
+            6213,
+            6213,
+            6213
+          ]
+        }
+      },
+      "alerts": [],
+      "rates": {
+        "errors": 0,
+        "rejections": 0
+      },
+      "queue": {
+        "pending": 0,
+        "failed": 0,
+        "oldest_ms": 0,
+        "recent_delivery_ms": 422.15166544314445
+      },
+      "pool": {
+        "total": 10,
+        "idle": 10,
+        "waiting": 0
+      }
+    },
+    {
+      "runtime": {
+        "rssBytes": 232706048,
+        "heapUsedBytes": 47414832,
+        "heapTotalBytes": 191369216,
+        "cpuTimeMs": 25828,
+        "uptimeMs": 38694.225699999995,
+        "eventLoopP95Ms": 32.817151,
+        "eventLoopP99Ms": 38.273023
+      },
+      "gauges": {},
+      "counters": {
+        "db.pool.acquisitions": 16638,
+        "http.requests": 6615
+      },
+      "histograms": {
+        "db.pool.acquire": {
+          "count": 16638,
+          "meanMs": 8.342360584204862,
+          "p95Ms": 50,
+          "p99Ms": 50,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            8679,
+            9810,
+            15503,
+            16622,
+            16638,
+            16638,
+            16638,
+            16638,
+            16638,
+            16638,
+            16638,
+            16638,
+            16638
+          ]
+        },
+        "http.other": {
+          "count": 6615,
+          "meanMs": 44.528801375661104,
+          "p95Ms": 100,
+          "p99Ms": 200,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            33,
+            638,
+            2606,
+            3730,
+            6407,
+            6615,
+            6615,
+            6615,
+            6615,
+            6615,
+            6615,
+            6615,
+            6615
+          ]
+        }
+      },
+      "alerts": [],
+      "rates": {
+        "errors": 0,
+        "rejections": 0
+      },
+      "queue": {
+        "pending": 0,
+        "failed": 0,
+        "oldest_ms": 0,
+        "recent_delivery_ms": 422.15166544314445
+      },
+      "pool": {
+        "total": 10,
+        "idle": 10,
+        "waiting": 0
+      }
+    },
+    {
+      "runtime": {
+        "rssBytes": 151527424,
+        "heapUsedBytes": 60904872,
+        "heapTotalBytes": 106201088,
+        "cpuTimeMs": 813,
+        "uptimeMs": 1075.9687000000001,
+        "eventLoopP95Ms": 33.325055,
+        "eventLoopP99Ms": 48.889855
+      },
+      "gauges": {},
+      "counters": {
+        "db.pool.acquisitions": 7,
+        "worker.published": 1
+      },
+      "histograms": {
+        "db.pool.acquire": {
+          "count": 7,
+          "meanMs": 19.374714285714326,
+          "p95Ms": 200,
+          "p99Ms": 200,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        "worker.dispatch": {
+          "count": 1,
+          "meanMs": 42.88979999999992,
+          "p95Ms": 50,
+          "p99Ms": 50,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "alerts": [],
+      "rates": {
+        "errors": 0,
+        "rejections": 0
+      },
+      "queue": {
+        "pending": 0,
+        "failed": 0,
+        "oldest_ms": 0,
+        "recent_delivery_ms": 422.15166544314445
+      },
+      "pool": {
+        "total": 1,
+        "idle": 1,
+        "waiting": 0
+      }
+    }
+  ]
+}
