@@ -1,0 +1,84 @@
+{
+  "version": "k6 1.2.3",
+  "duration": "5s",
+  "dataset": {
+    "users": 100,
+    "conversations": 50,
+    "messages": 12500,
+    "posts": 250
+  },
+  "results": [
+    {
+      "users": 10,
+      "repetition": 1,
+      "exitCode": 0,
+      "requests": 1118,
+      "p95": 40.25483499999999,
+      "failedRate": 0
+    },
+    {
+      "users": 10,
+      "repetition": 2,
+      "exitCode": 0,
+      "requests": 1122,
+      "p95": 37.614495,
+      "failedRate": 0
+    },
+    {
+      "users": 10,
+      "repetition": 3,
+      "exitCode": 0,
+      "requests": 1108,
+      "p95": 36.498939999999976,
+      "failedRate": 0
+    },
+    {
+      "users": 50,
+      "repetition": 1,
+      "exitCode": 0,
+      "requests": 1506,
+      "p95": 231.81455,
+      "failedRate": 0
+    },
+    {
+      "users": 50,
+      "repetition": 2,
+      "exitCode": 0,
+      "requests": 1476,
+      "p95": 222.28435000000002,
+      "failedRate": 0
+    },
+    {
+      "users": 50,
+      "repetition": 3,
+      "exitCode": 0,
+      "requests": 1310,
+      "p95": 252.57999999999998,
+      "failedRate": 0
+    },
+    {
+      "users": 100,
+      "repetition": 1,
+      "exitCode": 99,
+      "requests": 1400,
+      "p95": 503.49257,
+      "failedRate": 0
+    },
+    {
+      "users": 100,
+      "repetition": 2,
+      "exitCode": 99,
+      "requests": 1400,
+      "p95": 479.71234499999997,
+      "failedRate": 0
+    },
+    {
+      "users": 100,
+      "repetition": 3,
+      "exitCode": 99,
+      "requests": 1400,
+      "p95": 487.09927500000003,
+      "failedRate": 0
+    }
+  ]
+}

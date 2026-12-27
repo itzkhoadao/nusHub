@@ -1,3 +1,4 @@
+import { startOpenTelemetry, stopOpenTelemetry } from "./observability/openTelemetry";
 import express from "express";
 import { createMetricsRouter } from "./observability/metricsRouter";
 import { createClient } from "redis";
@@ -8,6 +9,7 @@ import { env } from "./config/env";
 import { pool } from "./db";
 
 async function main() {
+  startOpenTelemetry();
   if (!env.REDIS_URL) throw new Error("REDIS_URL required for message worker");
   const client = createClient({ url: env.REDIS_URL, disableOfflineQueue: true });
   client.on("error", () => console.error("Worker Redis connection error"));
@@ -29,6 +31,7 @@ async function main() {
     stop();
     await client.quit();
     await pool.end();
+    await stopOpenTelemetry();
   };
   process.once("SIGINT", () => void shutdown());
   process.once("SIGTERM", () => void shutdown());

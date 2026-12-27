@@ -10,7 +10,7 @@ const children=[];
 const origin="http://127.0.0.1:5510";
 const shared={...process.env,NODE_ENV:"test",DATABASE_URL:"postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/nushub_integration_test",
   REDIS_URL:"redis://127.0.0.1:56379",JWT_SECRET:fixtureSecret,CLIENT_URL:origin,TRUST_PROXY_HOPS:"0",AI_ENABLED:"false",
-  METRICS_TOKEN:metricsToken,GEMINI_API_KEY:"",RECOVERY_MAIL_URL:"",RECOVERY_MAIL_TOKEN:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false",
+  METRICS_TOKEN:metricsToken,OTEL_METRICS_URL:process.env.LOCAL_OTEL_METRICS_URL??"",GEMINI_API_KEY:"",RECOVERY_MAIL_URL:"",RECOVERY_MAIL_TOKEN:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false",
   R2_ACCOUNT_ID:"",R2_ACCESS_KEY_ID:"",R2_SECRET_ACCESS_KEY:"",R2_BUCKET_NAME:"",R2_PUBLIC_BASE_URL:""};
 function launch(cwd,args,extra={}){
   const child=spawn(process.execPath,args,{cwd:root+cwd,env:{...shared,...extra},stdio:"inherit"});

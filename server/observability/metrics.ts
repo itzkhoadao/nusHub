@@ -1,3 +1,4 @@
+import { otelCount, otelObserve, otelAdjust } from "./openTelemetry";
 import { performance } from "node:perf_hooks";
 import type { RequestHandler } from "express";
 
@@ -6,9 +7,10 @@ type Histogram={count:number;sum:number;buckets:number[]};
 const histograms=new Map<string,Histogram>();
 const counters=new Map<string,number>();
 const gauges=new Map<string,number>();
-export function adjust(name:string,delta:number){gauges.set(name,(gauges.get(name)??0)+delta);}
-export function count(name:string,value=1){counters.set(name,(counters.get(name)??0)+value);}
+export function adjust(name:string,delta:number){gauges.set(name,(gauges.get(name)??0)+delta);otelAdjust(name,delta);}
+export function count(name:string,value=1){counters.set(name,(counters.get(name)??0)+value);otelCount(name,value);}
 export function observe(name:string,ms:number){
+  otelObserve(name,ms);
   const metric=histograms.get(name)??{count:0,sum:0,buckets:bounds.map(()=>0)};
   metric.count++;metric.sum+=ms;
   for(let i=0;i<bounds.length;i++)if(ms<=bounds[i])metric.buckets[i]++;

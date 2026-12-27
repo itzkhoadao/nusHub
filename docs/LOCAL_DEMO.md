@@ -20,7 +20,7 @@ node scripts/load-benchmark.mjs
 
 The load harness uses 100 synthetic users, 50 direct conversations, 12,500 history messages and 250 posts. It performs a two-second warmup and three three-second runs at 10, 50 and 100 simulated users, alternating feed/history reads and periodically sending messages. It measures per-operation p95, intentional rejections, unexpected failures, Socket.IO delivery lag and duplicate events. It terminates the worker and verifies recovery after restart. Results are saved to `docs/local-load-report.json`.
 
-The k6-compatible HTTP script is available under `scripts/http-load.k6.js`. It requires a separately installed k6 executable and a JSON file containing synthetic tokens and conversation IDs. It is not used for the recorded report, which uses Node's fetch and Socket.IO client. No hosted load-testing service is required.
+The k6-compatible HTTP script is available under `scripts/http-load.k6.js`. It requires a separately installed k6 executable and a JSON file containing synthetic tokens and conversation IDs. It was run separately at 10, 50 and 100 users; see [k6 evidence](k6-load-report.json). Execute with K6_BINARY set to the k6 executable path and K6_ONLY=true before launching scripts/load-benchmark.mjs. The script seeds and removes its own fixture credentials. No hosted load-testing service is required.
 
 ## 90-second demo storyboard
 

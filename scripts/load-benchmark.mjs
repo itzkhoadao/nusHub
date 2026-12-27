@@ -4,8 +4,9 @@ import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
-import { cpus,totalmem,platform,release } from "node:os";
-import { writeFile } from "node:fs/promises";
+import { cpus,totalmem,platform,release,tmpdir } from "node:os";
+import { writeFile, readFile, mkdtemp, rm } from "node:fs/promises";
+import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const require=createRequire(new URL("../server/package.json",import.meta.url));
@@ -23,7 +24,7 @@ const conversations=[];
 const children=[];
 const metricsToken=randomUUID()+randomUUID();
 const env={...process.env,NODE_ENV:"test",DATABASE_URL:database,REDIS_URL:redis,JWT_SECRET:secret,CLIENT_URL:"http://127.0.0.1:5520",
-  METRICS_TOKEN:metricsToken,API_RATE_LIMIT_MAX:"100000",AI_ENABLED:"false",GEMINI_API_KEY:"",R2_ACCOUNT_ID:"",R2_ACCESS_KEY_ID:"",R2_SECRET_ACCESS_KEY:"",R2_BUCKET_NAME:"",R2_PUBLIC_BASE_URL:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false"};
+  METRICS_TOKEN:metricsToken,OTEL_METRICS_URL:"",API_RATE_LIMIT_MAX:"100000",AI_ENABLED:"false",GEMINI_API_KEY:"",R2_ACCOUNT_ID:"",R2_ACCESS_KEY_ID:"",R2_SECRET_ACCESS_KEY:"",R2_BUCKET_NAME:"",R2_PUBLIC_BASE_URL:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false"};
 const bases=["http://127.0.0.1:5521","http://127.0.0.1:5522"];
 function launch(file,extra={}){
   const child=spawn(process.execPath,["--import","tsx",file],{cwd:serverRoot,env:{...env,...extra},stdio:["ignore","ignore","inherit"]});children.push(child);return child;
@@ -36,6 +37,7 @@ const percentile=(values,p)=>{const sorted=[...values].sort((a,b)=>a-b);return s
 const sockets=[];
 const reports=[];
 let worker;
+async function main(){
 try{
   for(let i=0;i<2;i++)launch("database/communityBrowserServer.ts",{PORT:String(5521+i)});
   await Promise.all(bases.map(ready));
@@ -47,6 +49,23 @@ try{
   await pool.query("INSERT INTO posts(user_id,title,content,topic) SELECT $1,'Benchmark post '||n,'Synthetic fixture','General' FROM generate_series(1,250) n",[users[0]]);
   for(const conversation of conversations)await pool.query("INSERT INTO messages(conversation_id,sender_id,body) SELECT $1,$2,'History '||n FROM generate_series(1,250) n",[conversation,users[conversations.indexOf(conversation)*2]]);
   await pool.query("UPDATE message_outbox SET published_at=NOW() WHERE message_id IN (SELECT id FROM messages WHERE conversation_id=ANY($1::uuid[]))",[conversations]);
+  if(process.env.K6_BINARY){
+    const temporary=await mkdtemp(join(tmpdir(),"nushub-k6-"));
+    const fixtures=join(temporary,"fixtures.json");
+    try{
+      await writeFile(fixtures,JSON.stringify(users.map((id,index)=>({token:token(id),conversationId:conversations[Math.floor(index/2)]}))));
+      const results=[];
+      for(const count of [10,50,100])for(let run=0;run<3;run++){
+        const output=join(temporary,"summary.json");
+        const processHandle=spawn(process.env.K6_BINARY,["run","--quiet","--summary-export",output,"scripts/http-load.k6.js"],{cwd:fileURLToPath(new URL("../",import.meta.url)),env:{...process.env,K6_NO_USAGE_REPORT:"true",FIXTURES_FILE:fixtures,VUS:String(count),DURATION:"5s",BASE_URL:bases[0]},stdio:"inherit"});
+        const [code]=await once(processHandle,"exit");
+        const metrics=JSON.parse(await readFile(output,"utf8")).metrics;
+        results.push({users:count,repetition:run+1,exitCode:code,requests:metrics.http_reqs.count,p95:metrics.http_req_duration["p(95)"],failedRate:metrics.http_req_failed.value});
+      }
+      await writeFile(new URL("../docs/k6-load-report.json",import.meta.url),JSON.stringify({version:"k6 1.2.3",duration:"5s",dataset:{users:100,conversations:50,messages:12500,posts:250},results},null,2)+"\n");
+    }finally{await rm(temporary,{recursive:true,force:true});}
+    if(process.env.K6_ONLY==="true")return;
+  }
   worker=launch("messageWorker.ts",{WORKER_METRICS_PORT:"5523"});
   for(let i=0;i<100;i++){
     const socket=io(bases[i%2],{auth:{token:token(users[i])},transports:["websocket"],reconnection:false,autoConnect:false});
@@ -114,3 +133,6 @@ try{
   await pool.query("DELETE FROM users WHERE id=ANY($1::uuid[])",[users]);
   await pool.end();
 }
+
+}
+await main();

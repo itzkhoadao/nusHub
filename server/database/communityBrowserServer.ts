@@ -1,3 +1,4 @@
+import { startOpenTelemetry } from "../observability/openTelemetry";
 import http from "node:http";
 import { createApp } from "../app";
 import { configureSocketServer, configureRedisSocketAdapter } from "../socket";
@@ -7,6 +8,7 @@ import { env } from "../config/env";
 
 async function main() {
   if (env.NODE_ENV !== "test" || new URL(env.DATABASE_URL).pathname !== "/nushub_integration_test") throw new Error("Fixture database required");
+  startOpenTelemetry();
   await runMigrations();
   const server = http.createServer(createApp());
   await configureRedisSocketAdapter(configureSocketServer(server));
