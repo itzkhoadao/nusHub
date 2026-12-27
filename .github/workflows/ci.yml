@@ -71,6 +71,7 @@ jobs:
           npx tsx database/aiAdmissionIntegrationCli.ts
           npx tsx evaluation/retrievalBenchmarkCli.ts
           npx tsx database/accountSafetyIntegrationCli.ts
+          npx tsx database/pilotIntegrationCli.ts
       - name: Install browser acceptance dependencies
         working-directory: client
         run: npm ci --ignore-scripts
@@ -79,6 +80,11 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run authenticated browser and crash recovery tests
         working-directory: client
+        run: node scripts/community-browser-check.mjs
+      - name: Run mobile browser acceptance
+        working-directory: client
+        env:
+          MOBILE_ACCEPTANCE: "true"
         run: node scripts/community-browser-check.mjs
       - name: Stop community integration database
         if: always()

@@ -1,0 +1,26 @@
+# Pilot operations and release readiness
+
+The local demo is independent of the private pilot. The pilot should use a separate database and Redis instance, a separate HTTPS origin, and REGISTRATION_MODE=invite_only. Existing open-demo accounts do not receive pilot admission automatically. All requests bearing a session token and socket handshakes check admission in that mode.
+
+## Local rehearsal
+
+1. Apply the numbered migrations through 018 using a disposable database.
+2. Set REGISTRATION_MODE=invite_only. Issue a seven-day, email-bound single-use invitation with `npx tsx database/pilotInviteCli.ts student@example.test` from server/. Convey the printed link privately only when the recipient has agreed to participate.
+3. Register using the invitation and test group participation, messaging, reporting, account recovery and deletion.
+4. Run the desktop and mobile acceptance tests and the pilot invitation integration test.
+5. Confirm recovery delivery, moderator coverage, privacy policy and file cleanup before inviting real participants.
+
+## Release gate
+
+| Requirement | Evidence |
+| --- | --- |
+| Desktop and mobile journey | Local Chromium acceptance |
+| Invitation-only access | Local database integration, concurrent redemption and expiry |
+| AI cost and privacy | AI remains disabled pending approval |
+| Recovery delivery | Local fake relay verified; configured production mail relay pending |
+| Object storage deletion | Local fake remover verified; approved production storage configuration pending |
+| Existing Google-only account deletion | Pending production reauthentication verification |
+| Deployment | Loopback demo verified; public deployment and HTTPS verification pending |
+| Student pilot | Pending owner approval, participant consent and delivery of private invitations |
+
+Do not claim an official university affiliation or a public production pilot until the applicable gates are met. Recruitment must be voluntary. Invite a small cohort only after the owner confirms approved infrastructure, support contact and consent process. Collect only the minimum necessary feedback, keep reports private, and define a time-boxed pilot with a clear exit/deletion path.

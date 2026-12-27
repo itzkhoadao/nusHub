@@ -1,3 +1,5 @@
+import { redeemPilotInvite } from "../auth/pilotInvites";
+import { z } from "zod";
 import express from "express";
 const router = express.Router();
 import bcrypt from "bcryptjs";
@@ -45,38 +47,28 @@ async function createUniqueUsername(
 
 // POST /api/auth/register
 router.post("/register", async (req, res) => {
-  try {
-    const { username, email, password } = req.body;
-
-    // Check if the user already exists
-    const existing = await pool.query(
-      "SELECT id FROM users WHERE email=$1 OR username=$2",
-      [email, username], // provide values for placeholders $1 and $2
-    );
-
-    if (existing.rows.length > 0) {
-      return res.status(400).json({ error: "Email or username already taken" });
+  const input=z.object({username:z.string().trim().min(3).max(50),email:z.string().email().max(254),password:z.string().min(8).max(72).refine(value=>Buffer.byteLength(value)<=72),inviteToken:z.string().optional()}).strict().safeParse(req.body);
+  if(!input.success){res.status(400).json({error:"Invalid registration details"});return;}
+  const {username,password,inviteToken}=input.data;
+  const email=input.data.email.toLowerCase();
+  const client=await pool.connect();
+  try{
+    const hash=await bcrypt.hash(password,10);
+    await client.query("BEGIN");
+    const admitted=env.REGISTRATION_MODE==="invite_only";
+    if(admitted&&!await redeemPilotInvite(client,email,inviteToken)){
+      await client.query("ROLLBACK");res.status(403).json({error:"A valid pilot invitation is required"});return;
     }
-
-    // Hash the password
-    const hash = await bcrypt.hash(password, 10);
-
-    // Save user to database
-    const result = await pool.query(
-      `INSERT INTO users (username, email, password_hash) VALUES ($1,$2,$3)
-       RETURNING id, username, email, (onboarding_completed_at IS NOT NULL) AS onboarding_completed`,
-      [username, email, hash],
-    );
-
-    // Create a token (indicate the user is signed in)
-    const token = createAccessToken(result.rows[0].id); // result is the id, username, email returned by pool query
-
-    res.json({ user: result.rows[0], token }); // sends a success response to the frontend
-  } catch (err) {
-    respondWithCaughtError(req, res, err);
-  }
+    const result=await client.query(
+      `INSERT INTO users(username,email,password_hash,pilot_admitted_at) VALUES($1,$2,$3,CASE WHEN $4::boolean THEN NOW() ELSE NULL END)
+       ON CONFLICT DO NOTHING RETURNING id,username,email,(onboarding_completed_at IS NOT NULL) AS onboarding_completed`,
+       [username,email,hash,admitted]);
+    if(!result.rowCount){await client.query("ROLLBACK");res.status(400).json({error:"Email or username already taken"});return;}
+    await client.query("COMMIT");
+    res.json({user:result.rows[0],token:createAccessToken(result.rows[0].id)});
+  }catch(error){await client.query("ROLLBACK");respondWithCaughtError(req,res,error);}
+  finally{client.release();}
 });
-
 // POST /api/auth/login
 router.post("/login", async (req, res) => {
   try {
@@ -144,13 +136,14 @@ router.post("/google", async (req, res) => {
     const email = payload?.email;
     const avatarUrl = payload?.picture || null;
     let result = await pool.query(
-      `SELECT id, username, email, session_version,
+      `SELECT id, username, email, session_version, pilot_admitted_at,
               (onboarding_completed_at IS NOT NULL) AS onboarding_completed
        FROM users WHERE google_id = $1 OR (email = $2 AND google_id IS NULL)`,
       [googleId, email],
     );
 
     if (result.rows.length === 0) {
+      if(env.REGISTRATION_MODE==="invite_only"){res.status(403).json({error:"A valid pilot invitation is required. Register with your invitation first."});return;}
       // user does not exist, create new Google user
       const username = await createUniqueUsername(
         payload?.name,
@@ -166,6 +159,7 @@ router.post("/google", async (req, res) => {
         [username, email, "", googleId, avatarUrl],
       ); 
     } else {
+      if(env.REGISTRATION_MODE==="invite_only"&&!result.rows[0].pilot_admitted_at){res.status(403).json({error:"Pilot access requires an invitation"});return;}
       await pool.query(
         `UPDATE users
          SET google_id = COALESCE(google_id, $1),
@@ -182,7 +176,7 @@ router.post("/google", async (req, res) => {
     const user = result.rows[0];
     const token = createAccessToken(user.id,user.session_version);
 
-    const {session_version: _version, ...publicUser}=user;
+    const {session_version: _version, pilot_admitted_at: _admitted, ...publicUser}=user;
     res.json({ user: publicUser, token }); // send user info to front-end
   } catch {
     res.status(401).json({ error: "Google sign-in failed" });

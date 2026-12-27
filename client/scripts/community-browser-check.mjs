@@ -13,6 +13,7 @@ const databaseUrl = "postgresql://nushub_test:local_fixture_only@127.0.0.1:55433
 const api = "http://127.0.0.1:5501";
 const web = "http://127.0.0.1:5502";
 const recording=process.env.RECORD_DEMO==="true";
+const mobile=process.env.MOBILE_ACCEPTANCE==="true";
 const secret = "synthetic-browser-integration-fixture-only";
 const env = { ...process.env, NODE_ENV: "test", DATABASE_URL: databaseUrl, JWT_SECRET: secret,
   JWT_ISSUER: "nushub-api", JWT_AUDIENCE: "nushub-web", CLIENT_URL: web, PORT: "5501", AI_ENABLED: "false",
@@ -66,7 +67,7 @@ try {
   browser = await chromium.launch({ headless: true });
   const pages = [];
   for (const {user,token} of users.slice(0,2)) {
-    const context = await browser.newContext(recording?{viewport:{width:1280,height:720},recordVideo:{dir:fileURLToPath(new URL("../../docs/demo-recordings/",import.meta.url)),size:{width:1280,height:720}}}:{});
+    const context = await browser.newContext(mobile?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:recording?{viewport:{width:1280,height:720},recordVideo:{dir:fileURLToPath(new URL("../../docs/demo-recordings/",import.meta.url)),size:{width:1280,height:720}}}:{});
     await context.addInitScript(({user, token}) => {
       sessionStorage.setItem("token",token);
       sessionStorage.setItem("user",JSON.stringify(user));
@@ -74,6 +75,7 @@ try {
     const page = await context.newPage();
     await page.goto(web + "/chat/" + conversationId);
     await page.getByText("history 250", { exact: true }).first().waitFor();
+    if(mobile)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile chat viewport overflows");
     pages.push(page);
   }
   const [sender, recipient] = pages;
@@ -84,6 +86,7 @@ try {
   await sender.route("**/api/modules/"+moduleYear+"/"+moduleCode,route=>route.fulfill({json:{status:"unavailable"}}));
   await sender.goto(moduleUrl);
   await sender.getByText("Course facts are currently unavailable.",{exact:false}).waitFor();
+  if(mobile)assert.ok(await sender.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile module viewport overflows");
   await sender.getByRole("button",{name:"Follow module",exact:true}).click();
   await sender.getByRole("button",{name:"Unfollow module",exact:true}).waitFor();
   await sender.reload();
@@ -240,10 +243,13 @@ try {
   } finally {
     remote.disconnect();
   }
-  if(recording){
+  if(recording||mobile){
     await sender.goto(web+"/assistant");
     await sender.getByText("Official source availability",{exact:true}).click();
     await sender.getByText("NUS Registrar Academic Calendar",{exact:true}).waitFor();
+    if(mobile)assert.ok(await sender.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile assistant viewport overflows");
+  }
+  if(recording){
     await sender.waitForTimeout(5000);
     const video=sender.video();
     const recipientVideo=recipient.video();

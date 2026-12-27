@@ -10,6 +10,7 @@ export default function RegisterPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteToken,setInviteToken]=useState(()=>new URLSearchParams(window.location.hash.slice(1)).get("invite")??"");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -27,7 +28,7 @@ export default function RegisterPage() {
       const res = await mutationFetch(apiUrl("/api/auth/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password }),
+        body: JSON.stringify({ username, email, password, ...(inviteToken ? {inviteToken} : {}) }),
       });
 
       const data = await res.json();
@@ -192,6 +193,10 @@ export default function RegisterPage() {
           </label>
         </div>
 
+        <label className="mt-4 block text-sm font-bold text-app-text">
+          Pilot invitation (if required)
+          <input className="app-input mt-2" autoComplete="off" value={inviteToken} onChange={event=>setInviteToken(event.target.value.trim())}/>
+        </label>
         <button
           className="app-button-secondary mt-5 h-11 w-full text-sm font-black"
           disabled={loading}

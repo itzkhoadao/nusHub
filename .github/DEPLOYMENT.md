@@ -120,10 +120,12 @@ frontend URL and confirm both smoke checks pass.
 
 ## Account safety and AI deployment settings
 
-- Apply migrations through 017 before serving traffic. Session validation depends on the persisted session version.
+- Apply migrations through 018 before serving traffic. Session validation depends on the persisted session version.
 - Use one shared Redis deployment for cross-replica messaging and AI admission. Run the standalone message worker when Redis is configured.
 - Keep `AI_ENABLED=false` until the release policy and provider budget are approved. Redis coordination is required for production AI admission.
 - Configure the recovery mail endpoint and bearer token only for a trusted private HTTPS relay. The expected request contains recipient, subject and plain-text link; reset tokens must not appear in logs. The reset link places the token in a URL fragment. Local CI uses an injected fake relay.
 - Enable `ACCOUNT_FILE_CLEANUP_ENABLED` only after configuring and reviewing the storage deletion integration. Account deletion removes attachment records and queues storage keys. Pending cleanup requires monitoring and a retry path.
 - Signed downloads expire after five minutes. Review public object URLs, existing links and access policies before enabling uploads.
 - The student pilot remains gated on production recovery delivery, Google-only account deletion, release verification and operational testing.
+
+For a private student pilot, use a segregated database, set REGISTRATION_MODE=invite_only, and follow [pilot readiness](../docs/PILOT_READINESS.md). Do not activate an existing open-demo database as the private pilot.

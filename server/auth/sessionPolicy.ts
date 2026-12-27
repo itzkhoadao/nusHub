@@ -1,10 +1,11 @@
+import { env } from "../config/env";
 import type { NextFunction, Request, Response } from "express";
 import { pool } from "../db";
 import { getOptionalAuthenticatedUser } from "./tokens";
 import type { AuthUser } from "../types";
 
 export async function isSessionCurrent(user: AuthUser) {
-  const result=await pool.query("SELECT 1 FROM users WHERE id::text=$1 AND session_version=$2",[user.id,user.session_version??0]);
+  const result=await pool.query("SELECT 1 FROM users WHERE id::text=$1 AND session_version=$2 AND ($3::boolean=false OR pilot_admitted_at IS NOT NULL)",[user.id,user.session_version??0,env.REGISTRATION_MODE==="invite_only"]);
   return Boolean(result.rowCount);
 }
 

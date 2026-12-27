@@ -6,7 +6,7 @@ A student community platform for discovering NUS modules, finding study groups, 
 
 NUSHub combines a React/TypeScript application with a modular Express backend, reliable distributed messaging, PostgreSQL/Redis coordination and a retrieval-augmented AI assistant. It began as a two-person project and is now maintained primarily by [Dao Anh Khoa](https://github.com/itzkhoadao).
 
-This is an independent student project. Registration is currently open, and NUS affiliation is not verified.
+This is an independent student project. The local demo supports open registration; an optional private-pilot mode requires email-bound invitations. NUS affiliation is not verified.
 
 ## Product features
 
@@ -192,7 +192,7 @@ The integration suite covers concurrent membership, 250-message paging, module f
 | 3. Distributed AI admission and backpressure | Implemented and integration-tested |
 | 4. Retrieval evaluation and freshness visibility | Offline benchmark and source status implemented |
 | 5. Account safety | Core implementation and local tests passed; external delivery and Google-only deletion remain pending |
-| 6. Deployment, observability, stress tests and student pilot | Local demo and benchmark implemented; production deployment and pilot pending |
+| 6. Deployment, observability, stress tests and student pilot | Local demo, benchmark and mobile acceptance verified; private pilot gates remain |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
 
