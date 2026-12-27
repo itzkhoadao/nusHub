@@ -61,3 +61,7 @@ The [nine-run mixed workload](milestone7-socket-load.json) used two APIs, shared
 5. Run synthetic smoke tests across both replicas and the worker before wider admission. Verify history and delivery, then remove synthetic data. Keep production benchmarking within an explicitly approved capacity budget.
 
 Render documents that free web services cannot scale beyond one instance and background workers are excluded from free compute. The hosted multi-instance deployment requires a capacity decision. See [Render scaling limits](https://render.com/docs/scaling) and [free service limits](https://render.com/docs/free).
+
+## No-cost distributed deployment acceptance
+
+The approved local distributed environment includes two compiled API containers, an external worker process, shared PostgreSQL and Redis, an NGINX gateway, OTLP exporter and collector, Prometheus, Grafana and Alertmanager with a local webhook receiver. [Acceptance results](distributed-lab-report.json) verify two gateway upstreams, authorization, four scrape targets, OTLP metrics, eight dashboard panels, firing and resolution webhooks, worker recovery and gateway failover. Promtool validated quarantine and pool-wait rule timing. See the [distributed lab guide](DISTRIBUTED_LAB.md). The public hosting topology remains a separately deferred upgrade under the no-additional-cost decision.

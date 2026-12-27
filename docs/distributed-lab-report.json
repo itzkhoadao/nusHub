@@ -1,0 +1,13 @@
+{
+  "gatewayReplicas": 2,
+  "authorizedIdentifierOnlyDelivery": true,
+  "prometheusTargets": 4,
+  "otelApiSeries": 6,
+  "grafanaPanels": 8,
+  "alerts": [
+    "NushubOutboxDelayed firing/resolved",
+    "NushubScrapeUnavailable firing/resolved"
+  ],
+  "workerRecovery": true,
+  "gatewayFailover": true
+}

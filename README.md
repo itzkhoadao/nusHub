@@ -197,8 +197,13 @@ The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/m
 | 4. Retrieval evaluation and freshness visibility | Offline benchmark and source status implemented |
 | 5. Account safety | Core implementation and local tests passed; external delivery and Google-only deletion remain pending |
 | 6. Deployment, observability, stress tests and student pilot | Local and production smoke, benchmark and mobile acceptance verified; real pilot deferred |
+| 7. Distributed messaging and performance | Local distributed implementation, load tests, monitoring and recovery verified |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
+
+## Distributed architecture lab
+
+Run two compiled API replicas, an independent worker, PostgreSQL, Redis, NGINX, OpenTelemetry, Prometheus, Grafana and Alertmanager locally with Docker Compose. See the [distributed lab guide](docs/DISTRIBUTED_LAB.md) for setup, acceptance checks and operational instructions.
 
 ## Reliability benchmark
 
