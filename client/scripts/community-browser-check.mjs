@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 
 const serverRoot = fileURLToPath(new URL("../../server/", import.meta.url));
 const require = createRequire(new URL("../../server/package.json", import.meta.url));
@@ -136,11 +136,13 @@ try {
   console.log("Module browser acceptance passed: follow persisted across reload, isolated users, question creation during provider outage and personalized feed.");
   await sender.getByRole("button",{name:"Load older messages"}).click();
   await sender.getByText("history 151",{exact:true}).first().waitFor();
+  await expect(sender.locator(".chat-message-body")).toHaveCount(100);
   for (const oldest of [101,51,1]) {
     await sender.getByRole("button",{name:"Load older messages"}).click();
     await sender.getByText("history "+oldest,{exact:true}).first().waitFor();
+    await expect(sender.locator(".chat-message-body")).toHaveCount(251-oldest);
   }
-  assert.equal(await sender.locator(".chat-message-body").count(),250);
+  await expect(sender.locator(".chat-message-body")).toHaveCount(250,{timeout:10000});
   const uniqueHistory = new Set(await sender.locator(".chat-message-body").allTextContents());
   assert.equal(uniqueHistory.size,250);
   const message = "crash recovery " + randomUUID();
