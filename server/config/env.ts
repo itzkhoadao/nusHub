@@ -65,6 +65,7 @@ const environmentSchema = z
     DB_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
     METRICS_TOKEN: z.string().min(32).optional(),
     OTEL_METRICS_URL: optionalUrl,
+    WORKER_METRICS_HOST: z.enum(["127.0.0.1", "0.0.0.0"]).default("127.0.0.1"),
     WORKER_METRICS_PORT: z.coerce.number().int().min(1).max(65535).optional(),
     REQUEST_BODY_LIMIT: z
       .string()

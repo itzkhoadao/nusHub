@@ -25,7 +25,7 @@ async function main() {
   });
   const metricsApp=express();
   metricsApp.use("/internal/metrics",createMetricsRouter());
-  const metricsServer=env.METRICS_TOKEN && env.WORKER_METRICS_PORT ? metricsApp.listen(env.WORKER_METRICS_PORT,"127.0.0.1") : undefined;
+  const metricsServer=env.METRICS_TOKEN && env.WORKER_METRICS_PORT ? metricsApp.listen(env.WORKER_METRICS_PORT,env.WORKER_METRICS_HOST) : undefined;
   const shutdown = async () => {
     metricsServer?.close();
     stop();

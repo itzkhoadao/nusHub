@@ -1,0 +1,16 @@
+**
+!server/
+!server/**
+!client/
+!client/**
+!infra/
+!infra/distributed/
+!infra/distributed/Dockerfile
+!infra/distributed/nginx.conf
+**/node_modules
+**/dist
+**/.env*
+**/.git
+**/evaluation-results
+**/test-results
+**/playwright-report

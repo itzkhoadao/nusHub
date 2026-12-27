@@ -1,0 +1,113 @@
+name: nushub-distributed
+x-api: &api
+  build:
+    context: ../..
+    dockerfile: infra/distributed/Dockerfile
+    target: api
+  environment: &app-env
+    NODE_ENV: test
+    PORT: 5000
+    DATABASE_URL: postgresql://lab:local_fixture_only@postgres:5432/nushub_lab
+    REDIS_URL: redis://redis:6379
+    JWT_SECRET: local-distributed-fixture-secret-never-use-externally
+    METRICS_TOKEN: local-distributed-metrics-token-never-use-externally
+    CLIENT_URL: http://127.0.0.1:5580
+    AI_ENABLED: "false"
+    TRUST_PROXY_HOPS: 1
+    OTEL_METRICS_URL: http://collector:4318/v1/metrics
+    DB_POOL_MAX: 10
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://localhost:5000/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.2-pg18-bookworm
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: local_fixture_only
+      POSTGRES_DB: nushub_lab
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d nushub_lab"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api-a:
+    <<: *api
+  api-b:
+    <<: *api
+  worker:
+    <<: *api
+    command: ["node", "dist/messageWorker.js"]
+    environment:
+      <<: *app-env
+      WORKER_METRICS_HOST: 0.0.0.0
+      WORKER_METRICS_PORT: 5514
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5514/internal/metrics',{headers:{Authorization:'Bearer '+process.env.METRICS_TOKEN}}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  gateway:
+    build:
+      context: ../..
+      dockerfile: infra/distributed/Dockerfile
+      target: gateway
+    ports:
+      - "127.0.0.1:5580:80"
+    depends_on:
+      api-a:
+        condition: service_healthy
+      api-b:
+        condition: service_healthy
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.133.0
+    volumes:
+      - ./collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yaml:/etc/prometheus/alerts.yaml:ro
+    ports:
+      - "127.0.0.1:5581:9090"
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    volumes:
+      - ./alertmanager.yaml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "127.0.0.1:5582:9093"
+  alert-receiver:
+    image: node:22-bookworm-slim
+    command: ["node", "/app/alert-receiver.mjs"]
+    volumes:
+      - ./alert-receiver.mjs:/app/alert-receiver.mjs:ro
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_USER: lab
+      GF_SECURITY_ADMIN_PASSWORD: local_fixture_only
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    volumes:
+      - ./grafana:/etc/grafana/provisioning:ro
+    ports:
+      - "127.0.0.1:5583:3000"
+volumes:
+  postgres-data:

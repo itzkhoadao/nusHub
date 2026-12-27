@@ -20,6 +20,27 @@ export function createMetricsRouter(){
         FROM message_outbox`);
       const metrics=snapshot();
       const queueStatus=queue.rows[0];
+      if(req.query.format==="prometheus"){
+        const values:Record<string,number>={
+          nushub_outbox_pending:queueStatus.pending,
+          nushub_outbox_failed:queueStatus.failed,
+          nushub_outbox_oldest_seconds:queueStatus.oldest_ms/1000,
+          nushub_outbox_recent_delivery_seconds:queueStatus.recent_delivery_ms/1000,
+          nushub_pool_waiting:pool.waitingCount,
+          nushub_pool_total:pool.totalCount,
+          nushub_runtime_rss_bytes:metrics.runtime.rssBytes,
+          nushub_runtime_heap_bytes:metrics.runtime.heapUsedBytes,
+          nushub_runtime_event_loop_p95_seconds:metrics.runtime.eventLoopP95Ms/1000,
+        };
+        const counters:Record<string,number>={
+          nushub_http_requests_total:metrics.counters["http.requests"]??0,
+          nushub_http_errors_total:metrics.counters["http.errors"]??0,
+          nushub_http_rejections_total:metrics.counters["http.rejected"]??0,
+          nushub_runtime_cpu_seconds_total:metrics.runtime.cpuTimeMs/1000,
+        };
+        const exposition=[...Object.entries(values).map(([name,value])=>`# TYPE ${name} gauge\n${name} ${value}`),...Object.entries(counters).map(([name,value])=>`# TYPE ${name} counter\n${name} ${value}`)].join("\n")+"\n";
+        res.set("Cache-Control","private, no-store").type("text/plain; version=0.0.4; charset=utf-8").send(exposition);return;
+      }
       const alerts=[...(queueStatus.oldest_ms>10000?["outbox_oldest_over_10s"]:[]),...(queueStatus.failed>0?["outbox_quarantined_events"]:[]),...(pool.waitingCount>0?["database_pool_waiting"]:[])];
       const requests=metrics.counters["http.requests"]??0;
       res.set("Cache-Control","private, no-store").json({...metrics,alerts,rates:{errors:requests?(metrics.counters["http.errors"]??0)/requests:0,rejections:requests?(metrics.counters["http.rejected"]??0)/requests:0},queue:queue.rows[0],pool:{total:pool.totalCount,idle:pool.idleCount,waiting:pool.waitingCount}});

@@ -1,0 +1,22 @@
+groups:
+  - name: nushub
+    rules:
+      - alert: NushubOutboxDelayed
+        expr: max(nushub_outbox_oldest_seconds) > 10
+        for: 5s
+        labels:
+          severity: warning
+      - alert: NushubOutboxQuarantined
+        expr: max(nushub_outbox_failed) > 0
+        labels:
+          severity: critical
+      - alert: NushubPoolWaiting
+        expr: nushub_pool_waiting > 0
+        for: 30s
+        labels:
+          severity: warning
+      - alert: NushubScrapeUnavailable
+        expr: up{job=~"nushub|otel"} == 0
+        for: 10s
+        labels:
+          severity: warning
