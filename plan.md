@@ -184,3 +184,5 @@ The revised desktop recording is 89 seconds and demonstrates synthetic module se
 ### Existing production deployment verification
 
 With owner approval for existing services at no additional cost, the canonical Vercel frontend and Render API passed HTTPS readiness. A small synthetic-only production smoke test passed registration, source availability, AI disabled state, feed, moderator denial, post creation/deletion, blocked direct send/unblock, account deletion and revoked sessions. See [production smoke evidence](docs/PRODUCTION_SMOKE.md). Real student recruitment is explicitly deferred by the owner. No new infrastructure was provisioned and no Gemini call was made.
+
+Production desktop and mobile browser smoke verification passed against the actual HTTPS frontend and backend. A single synthetic account was used and removed afterward. GitHub production health verification is enabled for the two existing public origins and the manual run passed. Real recruitment is deferred; additional production mail, Google identity and storage provider checks remain release gates before real student admission.

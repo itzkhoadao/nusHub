@@ -20,8 +20,8 @@ The local demo is independent of the private pilot. The pilot should use a separ
 | Recovery delivery | Local fake relay verified; configured production mail relay pending |
 | Object storage deletion | Local fake remover verified; approved production storage configuration pending |
 | Existing Google-only account deletion | Google subject and fresh token checks implemented; live provider verification pending |
-| Deployment | Loopback demo verified; public deployment and HTTPS verification pending |
-| Student pilot | Pending owner approval, participant consent and delivery of private invitations |
+| Deployment | Loopback rehearsal and existing production HTTPS smoke verified |
+| Student pilot | Real recruitment deferred by owner; synthetic acceptance verified |
 
 Do not claim an official university affiliation or a public production pilot until the applicable gates are met. Recruitment must be voluntary. Invite a small cohort only after the owner confirms approved infrastructure, support contact and consent process. Collect only the minimum necessary feedback, keep reports private, and define a time-boxed pilot with a clear exit/deletion path.
 

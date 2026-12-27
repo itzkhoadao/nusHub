@@ -183,6 +183,10 @@ npx tsx database/accountSafetyIntegrationCli.ts
 
 The integration suite covers concurrent membership, 250-message paging, module follows, AI overload and lease recovery, evidence expiry, moderation, blocking, single-use reset and anonymized account deletion. It uses local PostgreSQL/Redis and simulated providers. GitHub CI additionally runs authenticated Chromium acceptance tests with disposable accounts and dependency/security checks. The account-safety implementation commit passed CI and security analysis.
 
+## Production demonstration
+
+The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/mobile and API smoke verification with AI disabled. See [production evidence](docs/PRODUCTION_SMOKE.md). The private student pilot is prepared and real recruitment is deferred.
+
 ## Project status
 
 | Milestone | Status |

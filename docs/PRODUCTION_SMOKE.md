@@ -13,3 +13,5 @@ Verified against the existing public deployment using a small, synthetic-only sm
 Reproduce only with explicit production testing approval: set CONFIRM_PRODUCTION_SYNTHETIC=true and run node scripts/production-synthetic-smoke.mjs. Do not load-test production.
 
 Real recruitment is deferred. Production mail, live Google reauthentication, Gemini and object-storage cleanup were excluded. Invite-only operation is verified in the isolated rehearsal and is not activated on the public demo.
+
+The existing public demo passed deployed desktop and 390×844 mobile browser smoke verification, using one temporary synthetic account. Sign-in, source availability with AI disabled and blocked-account settings were verified. The account was deleted and its session revoked afterward. Browser routes blocked unrelated external requests. The operator-approved production smoke workflow now has canonical public URLs configured and both the manual and deployment-triggered checks passed. See [production verification](https://github.com/itzkhoadao/nusHub/actions/runs/52122281033).
