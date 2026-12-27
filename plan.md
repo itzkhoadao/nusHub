@@ -176,3 +176,5 @@ Migration 018 adds hashed, expiring one-time invitations bound to email. REGISTR
 Pilot hardening added authentication for anonymous community reads in invite-only mode and Google-subject reauthentication for account deletion. Password deletion and pilot admission integrations continue to pass. The optional Google deletion UI compiles, but a real signed Google credential has not been tested because external provider authorization is still pending.
 
 The compiled deployment rehearsal passed on the actual server entry point with PostgreSQL and Redis. A synthetic invite registers successfully, anonymous feed access is rejected, recovery delivery reaches an authenticated loopback HTTP mail relay, password reset revokes the old session, and subsequent account deletion revokes the replacement session. CI now runs this separate deployment scenario. External release remains unverified.
+
+The mobile acceptance scenario also verifies searching the module directory and opening a prerequisite fact from an explicitly labeled synthetic module source before simulating a provider outage. No live NUSMods request is required for this acceptance path.

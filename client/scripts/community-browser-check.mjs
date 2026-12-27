@@ -83,7 +83,19 @@ try {
   // Real community requests with a deterministic external source failure.
   const moduleYear="2026-2027", moduleCode="CS2103T";
   const moduleUrl=web+"/modules/"+moduleYear+"/"+moduleCode;
-  await sender.route("**/api/modules/"+moduleYear+"/"+moduleCode,route=>route.fulfill({json:{status:"unavailable"}}));
+  const modulePattern="**/api/modules/"+moduleYear+"/"+moduleCode;
+  const fixtureSource={url:"https://api.nusmods.com/v2/2026-2027/modules/CS2103T.json",fetchedAt:"2026-12-01T00:00:00Z",stale:false};
+  await sender.route(url=>url.pathname==="/api/modules/"+moduleYear,route=>route.fulfill({json:{status:"found",modules:[{moduleCode,title:"Software Engineering (synthetic fixture)",semesters:[1,2]}],total:1,source:fixtureSource}}));
+  await sender.route(modulePattern,route=>route.fulfill({json:{status:"found",module:{moduleCode,title:"Software Engineering (synthetic fixture)",description:"Fictional demonstration only.",moduleCredit:4,prerequisite:"Synthetic prerequisite",semesters:[{semester:1}]},source:fixtureSource}}));
+  await sender.goto(web+"/modules");
+  await sender.getByPlaceholder("2026-2027").fill(moduleYear);
+  await sender.getByPlaceholder("CS2103T").fill(moduleCode);
+  await sender.getByRole("button",{name:"Search modules"}).click();
+  await sender.getByRole("link",{name:/CS2103T.*Software Engineering/}).click();
+  await sender.getByText("Synthetic prerequisite",{exact:false}).waitFor();
+  if(mobile)assert.ok(await sender.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile module facts overflow");
+  await sender.unroute(modulePattern);
+  await sender.route(modulePattern,route=>route.fulfill({json:{status:"unavailable"}}));
   await sender.goto(moduleUrl);
   await sender.getByText("Course facts are currently unavailable.",{exact:false}).waitFor();
   if(mobile)assert.ok(await sender.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile module viewport overflows");
