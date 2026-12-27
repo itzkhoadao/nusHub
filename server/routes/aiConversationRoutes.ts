@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
+import { getAiAdmission, AiAdmissionError, type AdmissionCoordinator } from "../ai/conversation/AiAdmission";
 import type { AiConfig } from "../ai/config/aiConfig";
 import {
   AiConversationNotFoundError,
@@ -46,6 +47,7 @@ const feedbackSchema = z
 export type AiConversationRouteDependencies = {
   answerModuleQuestion?: ModuleAnswerService;
   coordinator?: AiRequestCoordinator;
+  admission?: AdmissionCoordinator;
   store?: AiConversationStore;
 };
 
@@ -57,9 +59,8 @@ export function createAiConversationRouter(
   const store = dependencies.store ?? new PostgresAiConversationStore();
   const answerModuleQuestion =
     dependencies.answerModuleQuestion ?? createModuleQuestionService();
-  const coordinator =
-    dependencies.coordinator ??
-    new AiRequestCoordinator(config.maxConcurrentRequestsPerUser);
+  const coordinator = dependencies.coordinator ?? (dependencies.store && !dependencies.admission ? new AiRequestCoordinator(config.maxConcurrentRequestsPerUser) : undefined);
+  const admission = dependencies.admission;
 
   router.use((_req, res, next) => {
     res.set("Cache-Control", "private, no-store");
@@ -128,16 +129,32 @@ export function createAiConversationRouter(
         .object({ content: z.string().trim().min(1).max(config.maxInputChars) })
         .strict();
       const { content } = parseBody(messageSchema, req.body);
-      let release: (() => void) | undefined;
+      let release: (() => void | Promise<void>) | undefined;
+      const controller = new AbortController();
+      const deadline = setTimeout(() => controller.abort(new Error("AI_REQUEST_TIMEOUT")), config.requestTimeoutMs);
+      const onClose = () => controller.abort(new Error("AI_STREAM_CANCELLED"));
+      res.once("close", onClose);
+      let leaseSignal: AbortSignal | undefined;
+      const onLeaseLoss = () => controller.abort(new Error("AI_LEASE_LOST"));
 
       try {
-        release = coordinator.acquire(req.user.id);
+        if (admission || !coordinator) {
+          const lease = await (admission ?? getAiAdmission()).acquire(req.user.id, controller.signal);
+          release = lease.release;
+          leaseSignal = lease.signal;
+          leaseSignal.addEventListener("abort", onLeaseLoss, {once:true});
+          if (leaseSignal.aborted) onLeaseLoss();
+        } else {
+          release = coordinator!.acquire(req.user.id);
+        }
+        controller.signal.throwIfAborted();
         const exchange = await store.beginExchange({
           content,
           conversationId,
           dailyLimit: config.dailyRequestLimitPerUser,
           idempotencyKey,
           requestId: req.requestId,
+          processingTimeoutMs: config.requestTimeoutMs + 5000,
           userId: req.user.id,
         });
 
@@ -155,17 +172,17 @@ export function createAiConversationRouter(
               "This AI request is still processing.",
             );
           }
-          initializeEventStream(res);
-          writeEvent(res, req.requestId, "response.started", {
+            initializeEventStream(res);
+            await writeEvent(res, req.requestId, "response.started", {
             message_id: stored.id,
             user_message_id: exchange.userMessageId,
             replayed: true,
-          });
+          },controller.signal);
           if (stored.delivery_status !== "completed") {
-            writeEvent(res, req.requestId, "response.failed", {
+            await writeEvent(res, req.requestId, "response.failed", {
               code: stored.error_code ?? "AI_RESPONSE_FAILED",
               message: "The earlier AI request did not complete.",
-            });
+            },controller.signal);
             res.end();
             return;
           }
@@ -176,28 +193,22 @@ export function createAiConversationRouter(
             moduleCode: stored.module_code,
             requestId: req.requestId,
             res,
+            signal: controller.signal,
           });
           res.end();
           return;
         }
 
-        const controller = new AbortController();
-        const deadline = setTimeout(() => controller.abort(new Error("AI_REQUEST_TIMEOUT")), config.requestTimeoutMs);
         const heartbeat = setInterval(() => {
-          if (!res.destroyed && !res.writableEnded) res.write(": keep-alive\n\n");
+          if (!res.destroyed && !res.writableEnded && !res.writableNeedDrain) res.write(": keep-alive\n\n");
         }, 10_000);
-        let completed = false;
-        res.once("close", () => {
-          if (!completed) controller.abort();
-        });
-        initializeEventStream(res);
-        writeEvent(res, req.requestId, "response.started", {
+        try {
+          initializeEventStream(res);
+          await writeEvent(res, req.requestId, "response.started", {
           message_id: exchange.assistantMessageId,
           user_message_id: exchange.userMessageId,
           replayed: false,
-        });
-
-        try {
+        },controller.signal);
           const parsedQuestion = parseModuleQuestionText(content);
           const conversation = await store.getConversation(
             conversationId,
@@ -236,27 +247,28 @@ export function createAiConversationRouter(
             moduleCode: result.moduleCode,
             promptVersion: result.promptVersion,
           });
-          writeCompletionEvent({
+          await writeCompletionEvent({
             academicYear: result.academicYear,
             answer: validatedAnswer,
             moduleCode: result.moduleCode,
             requestId: req.requestId,
             res,
+            signal: controller.signal,
           });
-          completed = true;
           res.end();
         } catch (error) {
           console.error("AI response failed", { requestId: req.requestId,
             code: error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code.slice(0, 64) : "AI_RESPONSE_FAILED" });
           const timedOut = controller.signal.reason instanceof Error && controller.signal.reason.message === "AI_REQUEST_TIMEOUT";
+          const leaseLost = controller.signal.reason instanceof Error && controller.signal.reason.message === "AI_LEASE_LOST";
           const providerRateLimited = error instanceof AiProviderError && error.code === "AI_PROVIDER_RATE_LIMITED";
-          const failureCode = timedOut ? "AI_REQUEST_TIMEOUT" : providerRateLimited ? "AI_PROVIDER_RATE_LIMITED" : "AI_RESPONSE_FAILED";
+          const failureCode = leaseLost ? "AI_LEASE_LOST" : timedOut ? "AI_REQUEST_TIMEOUT" : providerRateLimited ? "AI_PROVIDER_RATE_LIMITED" : "AI_RESPONSE_FAILED";
           const interrupted = controller.signal.aborted ||
             (error instanceof Error && error.message === "AI_STREAM_CANCELLED");
           try {
             await store.failAssistant({
               assistantMessageId: exchange.assistantMessageId,
-              errorCode: interrupted && !timedOut ? "AI_REQUEST_CANCELLED" : failureCode,
+              errorCode: interrupted && !timedOut && !leaseLost ? "AI_REQUEST_CANCELLED" : failureCode,
               interrupted: interrupted && !timedOut,
             });
           } catch {
@@ -266,24 +278,29 @@ export function createAiConversationRouter(
               requestId: req.requestId,
             });
           }
+          if (!res.destroyed && !res.writableEnded && res.writableNeedDrain) res.destroy();
           if (!res.destroyed && !res.writableEnded) {
-            writeEvent(res, req.requestId, "response.failed", {
+            await writeEvent(res, req.requestId, "response.failed", {
               code: failureCode,
               message: timedOut ? "The assistant took too long to respond. Please try again."
                 : providerRateLimited ? "The AI provider's request limit has been reached. Please try again later."
                   : "The assistant could not complete this response.",
-            });
-            completed = true;
-            res.end();
+            }).catch(() => res.destroy());
+            if (!res.destroyed) res.end();
           }
         } finally {
-          clearTimeout(deadline);
           clearInterval(heartbeat);
         }
       } catch (error) {
+        if (res.destroyed) return;
+        if (res.headersSent) { res.destroy(); return; }
         if (error instanceof AiConversationNotFoundError) throw notFound();
         if (error instanceof AiIdempotencyConflictError) {
           throw new AppError(409, "AI_IDEMPOTENCY_CONFLICT", "This request key was already used for a different question.");
+        }
+        if (error instanceof AiAdmissionError) {
+          res.set("Retry-After", String(error.retryAfter));
+          throw new AppError(error.code === "AI_RATE_LIMITED" ? 429 : 503, error.code, error.code === "AI_RATE_LIMITED" ? "Too many AI requests. Try again shortly." : "The AI assistant is busy or temporarily unavailable. Try again shortly.");
         }
         if (error instanceof AiQuotaExceededError) {
           res.set("Retry-After", secondsUntilTomorrowUtc());
@@ -303,7 +320,10 @@ export function createAiConversationRouter(
         }
         throw error;
       } finally {
-        release?.();
+        clearTimeout(deadline);
+        res.off("close", onClose);
+        leaseSignal?.removeEventListener("abort", onLeaseLoss);
+        await release?.();
       }
     }),
   );

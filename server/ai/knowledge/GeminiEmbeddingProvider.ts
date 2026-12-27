@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { awaitWithAbort } from "../domain/abortableOperation";
 import type { EmbeddingProvider } from "./types";
 
 type EmbedResponse = { embeddings?: Array<{ values?: number[] }> };
@@ -87,14 +88,17 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
       );
     }
 
+    const started = performance.now();
+    const deadline = AbortSignal.timeout(this.requestTimeoutMs);
+    const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
     let response: EmbedResponse;
     try {
-      response = await this.embedContent({
+      response = await awaitWithAbort(this.embedContent({
         config: {
-          abortSignal: signal,
+          abortSignal: requestSignal,
           httpOptions: {
             retryOptions: {
-              attempts: 3,
+              attempts: 1,
               expBase: 2,
               httpStatusCodes: [408, 429, 500, 502, 503, 504],
               initialDelay: 0.5,
@@ -109,8 +113,9 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
         },
         contents: inputs,
         model: this.model,
-      });
+      }), requestSignal);
     } catch (error) {
+      console.info("AI embedding telemetry", { taskType, count: inputs.length, durationMs: Math.round(performance.now() - started), outcome: "failed" });
       const cancelled = signal?.aborted ||
         (error instanceof Error && /abort|cancel/i.test(error.message));
       throw new EmbeddingProviderError(
@@ -122,6 +127,7 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
       );
     }
 
+    console.info("AI embedding telemetry", { taskType, count: inputs.length, durationMs: Math.round(performance.now() - started) });
     if (response.embeddings?.length !== inputs.length) {
       throw new EmbeddingProviderError(
         "EMBEDDING_RESPONSE_INVALID",

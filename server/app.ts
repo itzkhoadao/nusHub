@@ -26,7 +26,7 @@ import aiRoutes from "./routes/ai";
 import { createModuleRouter, createFollowsRouter } from "./routes/modules";
 import type { NusModsClient } from "./ai/retrieval/NusModsClient";
 
-export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModule"|"listModules"> } = {}) {
+export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModule"|"listModules">; aiRouter?: typeof aiRoutes } = {}) {
   const app = express();
 
   if (env.TRUST_PROXY_HOPS > 0) {
@@ -51,7 +51,7 @@ export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModul
   app.use("/api/recent", recentRoutes);
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/reports", reportRoutes);
-  app.use("/api/ai", aiRoutes);
+  app.use("/api/ai", options.aiRouter ?? aiRoutes);
   app.use("/api/modules", createModuleRouter(options.moduleClient));
   app.use("/api/follows", createFollowsRouter());
 

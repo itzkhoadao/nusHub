@@ -34,6 +34,14 @@ export class AiConversationNotFoundError extends Error {
 export class PostgresAiConversationStore implements AiConversationStore {
   constructor(private readonly databasePool: Pool = pool) {}
 
+  async recoverAbandoned(userId?: string) {
+    await this.databasePool.query(
+      `UPDATE ai_messages m SET delivery_status='interrupted',error_code='AI_REQUEST_ABANDONED',updated_at=NOW()
+       FROM ai_conversations c WHERE c.id=m.conversation_id AND m.role='assistant'
+         AND m.delivery_status='processing' AND m.processing_expires_at<=NOW()
+         AND ($1::uuid IS NULL OR c.user_id=$1)`, [userId??null],
+    );
+  }
   async createConversation(userId: string, title = "New NUS question") {
     const result = await this.databasePool.query<AiConversationSummary>(
       `INSERT INTO ai_conversations (user_id, title)
@@ -66,6 +74,7 @@ export class PostgresAiConversationStore implements AiConversationStore {
   }
 
   async getConversation(conversationId: string, userId: string) {
+    await this.recoverAbandoned(userId);
     const conversation = await this.databasePool.query<AiConversationSummary>(
       `SELECT id, title, created_at, updated_at
        FROM ai_conversations
@@ -108,6 +117,7 @@ export class PostgresAiConversationStore implements AiConversationStore {
   }
 
   async getMessage(messageId: string, userId: string) {
+    await this.recoverAbandoned(userId);
     const message = await this.databasePool.query<MessageRow>(
       `SELECT m.id, m.role, m.content, m.delivery_status, m.answer_status,
               m.error_code, m.follow_up_question, m.warnings,
@@ -167,6 +177,7 @@ export class PostgresAiConversationStore implements AiConversationStore {
     dailyLimit: number;
     idempotencyKey: string;
     requestId: string;
+    processingTimeoutMs?: number;
     userId: string;
   }): Promise<AiExchange> {
     const client = await this.databasePool.connect();
@@ -226,11 +237,11 @@ export class PostgresAiConversationStore implements AiConversationStore {
       const assistantMessage = await client.query<{ id: string }>(
         `INSERT INTO ai_messages (
            conversation_id, reply_to_message_id, role, request_id,
-           prompt_version
+           prompt_version, processing_expires_at
          )
-         VALUES ($1, $2, 'assistant', $3, 'nusmods-structured.v1')
+         VALUES ($1, $2, 'assistant', $3, 'nusmods-structured.v1', NOW()+make_interval(secs => $4::double precision))
          RETURNING id`,
-        [input.conversationId, userMessage.rows[0].id, input.requestId],
+        [input.conversationId, userMessage.rows[0].id, input.requestId, (input.processingTimeoutMs ?? 300000)/1000],
       );
       await client.query(
         `UPDATE ai_conversations SET updated_at = NOW() WHERE id = $1`,
@@ -260,7 +271,7 @@ export class PostgresAiConversationStore implements AiConversationStore {
              follow_up_question = $4, warnings = $5::jsonb,
              academic_year = $6, module_code = $7, model_id = $8,
              prompt_version = COALESCE($9, prompt_version), updated_at = NOW()
-         WHERE id = $1 AND role = 'assistant' AND delivery_status = 'processing'`,
+         WHERE id = $1 AND role = 'assistant' AND delivery_status = 'processing' AND processing_expires_at > NOW()`,
         [
           input.assistantMessageId,
           input.answer.answer,
@@ -325,7 +336,7 @@ export class PostgresAiConversationStore implements AiConversationStore {
     await this.databasePool.query(
       `UPDATE ai_messages
        SET delivery_status = $2, error_code = $3, updated_at = NOW()
-       WHERE id = $1 AND role = 'assistant' AND delivery_status = 'processing'`,
+       WHERE id = $1 AND role = 'assistant' AND delivery_status = 'processing' AND processing_expires_at > NOW()`,
       [
         input.assistantMessageId,
         input.interrupted ? "interrupted" : "failed",

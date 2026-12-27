@@ -65,6 +65,7 @@ export interface AiConversationStore {
     dailyLimit: number;
     idempotencyKey: string;
     requestId: string;
+    processingTimeoutMs?: number;
     userId: string;
   }): Promise<AiExchange>;
   completeAssistant(input: CompleteAssistantInput): Promise<void>;

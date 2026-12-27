@@ -1,3 +1,4 @@
+import { PostgresAiConversationStore } from "./ai/conversation/PostgresAiConversationStore";
 import http from "http";
 import { startMessageDispatcher } from "./database/messageDispatcher";
 import { createApp } from "./app";
@@ -15,11 +16,16 @@ async function startServer() {
     connectionCheck.rows[0].now,
   );
 
+  const conversationStore = new PostgresAiConversationStore();
+  const recover = () => void conversationStore.recoverAbandoned().catch(() => console.error("AI recovery sweep failed"));
+  if (env.AI_ENABLED) recover();
+  const recoveryTimer = env.AI_ENABLED ? setInterval(recover, 30_000) : undefined;
+  recoveryTimer?.unref();
   const app = createApp();
   const server = http.createServer(app);
   await configureRedisSocketAdapter(configureSocketServer(server));
   const stopDispatcher = env.REDIS_URL ? () => undefined : startMessageDispatcher();
-  server.on("close", stopDispatcher);
+  server.on("close", () => { clearInterval(recoveryTimer); stopDispatcher(); });
 
   server.listen(env.PORT, () => {
     console.log("Server running on port", env.PORT);
