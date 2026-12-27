@@ -192,9 +192,13 @@ The integration suite covers concurrent membership, 250-message paging, module f
 | 3. Distributed AI admission and backpressure | Implemented and integration-tested |
 | 4. Retrieval evaluation and freshness visibility | Offline benchmark and source status implemented |
 | 5. Account safety | Core implementation and local tests passed; external delivery and Google-only deletion remain pending |
-| 6. Deployment, observability, stress tests and student pilot | Upcoming |
+| 6. Deployment, observability, stress tests and student pilot | Local demo and benchmark implemented; production deployment and pilot pending |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
+
+## Reliability benchmark
+
+A local two-replica stress drill at 50 simulated users measured feed p95 55–84 ms, history p95 75–106 ms and delivery p95 382–504 ms across three tuned runs. There were no missing deliveries or duplicate socket notifications. Worker restart recovery took about 1.43 seconds. See [raw results](docs/local-load-report.json), [incident drill](docs/LOCAL_INCIDENT_DRILL.md), [architecture decisions](docs/ARCHITECTURE_DECISIONS.md) and [local demo](docs/LOCAL_DEMO.md).
 
 ## Repository layout
 

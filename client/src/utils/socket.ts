@@ -37,6 +37,7 @@ export function getChatSocket() {
     // if socket not exists, create one
     socket = io(SOCKET_URL, {
       autoConnect: false,
+      ...(import.meta.env.VITE_SOCKET_WEBSOCKET_ONLY === "true" ? { transports: ["websocket"] } : {}),
       auth: { token },
     });
   } else {

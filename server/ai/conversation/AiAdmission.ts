@@ -1,3 +1,4 @@
+import { adjust, count } from "../../observability/metrics";
 import { randomUUID } from "node:crypto";
 import { createClient } from "redis";
 import { env } from "../../config/env";
@@ -77,6 +78,8 @@ export class RedisAiAdmission implements AdmissionCoordinator {
     if(result[0]===1)throw new AiAdmissionError("AI_RATE_LIMITED",result[1]);
     if(result[0]===2)throw new AiConcurrencyLimitError();
     if(result[0]===3)throw new AiAdmissionError("AI_OVERLOADED",result[1]);
+    adjust("ai.active_local_leases",1);
+    count("ai.admitted");
     const controller=new AbortController();
     let released=false;
     let renewing=false;
@@ -91,6 +94,7 @@ export class RedisAiAdmission implements AdmissionCoordinator {
     const release=async()=>{
       if(released)return;
       released=true;
+      adjust("ai.active_local_leases",-1);
       clearInterval(timer);
       try{await this.command(releaseScript,keys,[token]);}catch{/* Lease expiry recovers capacity. */}
     };
@@ -115,10 +119,11 @@ export class LocalAiAdmission implements AdmissionCoordinator {
     if(this.active>=global)throw new AiAdmissionError("AI_OVERLOADED",1);
     for(const [id,bucket] of this.buckets)if(now-bucket.at>burst/refillPerSecond*1000)this.buckets.delete(id);
     this.buckets.set(userId,{tokens:tokens-1,at:now});
+    adjust("ai.active_local_leases",1); count("ai.admitted");
     this.active++;this.users.set(userId,(this.users.get(userId)??0)+1);
     let released=false;
     return {signal:new AbortController().signal,release:async()=>{
-      if(released)return;released=true;this.active--;
+      if(released)return;released=true;this.active--;adjust("ai.active_local_leases",-1);
       const remaining=(this.users.get(userId)??1)-1;
       if(remaining)this.users.set(userId,remaining);else this.users.delete(userId);
     }};

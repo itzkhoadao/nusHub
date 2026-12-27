@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "platform": "win32",
+  "release": "10.0.26100",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13800H",
+  "logicalCpus": 20,
+  "memoryGiB": 31.616294860839844,
+  "node": "v24.20.0",
+  "dataset": {
+    "users": 100,
+    "conversations": 50,
+    "messages": 12500,
+    "posts": 250
+  },
+  "warmupSeconds": 2,
+  "requestMix": "alternating feed/history, every tenth iteration sends for even-index users; closed loop with 50 ms think time",
+  "reports": [
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 357,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 37.25089999999909,
+      "historyP95": 40.22450000000026,
+      "sendP95": 62.506099999998696,
+      "deliveryP95": 464.4527999999991,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 350,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 39.241900000000896,
+      "historyP95": 39.86880000000019,
+      "sendP95": 64.3148999999994,
+      "deliveryP95": 563.5141999999978,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 356,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 39.237700000001496,
+      "historyP95": 57.00660000000062,
+      "sendP95": 76.3060000000005,
+      "deliveryP95": 614.799799999997,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1497,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 74.54299999999785,
+      "historyP95": 122.12029999999868,
+      "sendP95": 133.09879999999976,
+      "deliveryP95": 870.0325000000012,
+      "sent": 50,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1530,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 76.57969999999841,
+      "historyP95": 78.4435999999987,
+      "sendP95": 122.19390000000203,
+      "deliveryP95": 821.5907999999981,
+      "sent": 56,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1571,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 84.92020000000048,
+      "historyP95": 94.4413999999997,
+      "sendP95": 152.0547000000006,
+      "deliveryP95": 1556.128099999998,
+      "sent": 75,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 1694,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 168.65360000000146,
+      "historyP95": 239.95910000000003,
+      "sendP95": 209.28899999999703,
+      "deliveryP95": 1588.316899999998,
+      "sent": 50,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 1829,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 142.11290000000008,
+      "historyP95": 167.504399999998,
+      "sendP95": 232.9181000000026,
+      "deliveryP95": 1365.4602999999988,
+      "sent": 50,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 1865,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 133.9256000000023,
+      "historyP95": 160.22529999999824,
+      "sendP95": 222.7059999999983,
+      "deliveryP95": 1312.6569999999992,
+      "sent": 50,
+      "missing": 0,
+      "duplicateEvents": 0
+    }
+  ],
+  "recoveryMs": 1889.3787000000011,
+  "metrics": [
+    {
+      "gauges": {},
+      "counters": {
+        "db.pool.acquisitions": 15834,
+        "http.requests": 5451
+      },
+      "histograms": {
+        "http.other": {
+          "count": 5451,
+          "meanMs": 66.91320051366716,
+          "p95Ms": 200,
+          "p99Ms": 200,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            3,
+            160,
+            1239,
+            2557,
+            4051,
+            5419,
+            5451,
+            5451,
+            5451,
+            5451,
+            5451,
+            5451,
+            5451
+          ]
+        }
+      },
+      "queue": {
+        "pending": 0,
+        "failed": 0,
+        "oldest_ms": 0,
+        "recent_delivery_ms": 1887.760837976255
+      },
+      "pool": {
+        "total": 10,
+        "idle": 10,
+        "waiting": 0
+      }
+    },
+    {
+      "gauges": {},
+      "counters": {
+        "db.pool.acquisitions": 14754,
+        "http.requests": 5851
+      },
+      "histograms": {
+        "http.other": {
+          "count": 5851,
+          "meanMs": 57.067580208511295,
+          "p95Ms": 200,
+          "p99Ms": 200,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            12,
+            237,
+            1658,
+            3072,
+            4876,
+            5846,
+            5851,
+            5851,
+            5851,
+            5851,
+            5851,
+            5851,
+            5851
+          ]
+        }
+      },
+      "queue": {
+        "pending": 0,
+        "failed": 0,
+        "oldest_ms": 0,
+        "recent_delivery_ms": 1887.760837976255
+      },
+      "pool": {
+        "total": 10,
+        "idle": 10,
+        "waiting": 0
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { count, observe } from "../../observability/metrics";
 import { GoogleGenAI } from "@google/genai";
 import { awaitWithAbort } from "../domain/abortableOperation";
 import type { EmbeddingProvider } from "./types";
@@ -115,6 +116,7 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
         model: this.model,
       }), requestSignal);
     } catch (error) {
+      count("ai.embedding.error"); observe("ai.embedding",performance.now()-started);
       console.info("AI embedding telemetry", { taskType, count: inputs.length, durationMs: Math.round(performance.now() - started), outcome: "failed" });
       const cancelled = signal?.aborted ||
         (error instanceof Error && /abort|cancel/i.test(error.message));
@@ -127,6 +129,7 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
       );
     }
 
+    count("ai.embedding.success"); observe("ai.embedding",performance.now()-started);
     console.info("AI embedding telemetry", { taskType, count: inputs.length, durationMs: Math.round(performance.now() - started) });
     if (response.embeddings?.length !== inputs.length) {
       throw new EmbeddingProviderError(

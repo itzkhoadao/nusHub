@@ -1,3 +1,5 @@
+import { requestMetrics } from "./observability/metrics";
+import { createMetricsRouter } from "./observability/metricsRouter";
 import { configuredRecoveryDelivery } from "./auth/recoveryDelivery";
 import { validatePresentedSession } from "./auth/sessionPolicy";
 import { createRecoveryRouter } from "./routes/recovery";
@@ -41,6 +43,8 @@ export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModul
 
   app.disable("x-powered-by");
   app.use(requestId);
+  app.use(requestMetrics);
+  app.use("/internal/metrics", createMetricsRouter());
   app.use(helmet());
   app.use(apiCors);
   app.use(express.json({ limit: env.REQUEST_BODY_LIMIT })); // default limit: 1MB

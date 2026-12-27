@@ -1,3 +1,5 @@
+import express from "express";
+import { createMetricsRouter } from "./observability/metricsRouter";
 import { createClient } from "redis";
 import { Emitter } from "@socket.io/redis-emitter";
 import { startMessageDispatcher } from "./database/messageDispatcher";
@@ -19,7 +21,11 @@ async function main() {
     emitter.to(`user:${userId}`).emit("message:new", message);
     await Promise.all(publications);
   });
+  const metricsApp=express();
+  metricsApp.use("/internal/metrics",createMetricsRouter());
+  const metricsServer=env.METRICS_TOKEN && env.WORKER_METRICS_PORT ? metricsApp.listen(env.WORKER_METRICS_PORT,"127.0.0.1") : undefined;
   const shutdown = async () => {
+    metricsServer?.close();
     stop();
     await client.quit();
     await pool.end();

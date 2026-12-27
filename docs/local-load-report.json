@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "platform": "win32",
+  "release": "10.0.26100",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13800H",
+  "logicalCpus": 20,
+  "memoryGiB": 31.616294860839844,
+  "node": "v24.20.0",
+  "dataset": {
+    "users": 100,
+    "conversations": 50,
+    "messages": 12500,
+    "posts": 250
+  },
+  "warmupSeconds": 2,
+  "requestMix": "alternating feed/history, every tenth iteration sends for even-index users; closed loop with 50 ms think time",
+  "reports": [
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 356,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 39.5049999999992,
+      "historyP95": 48.04269999999997,
+      "sendP95": 71.82500000000073,
+      "deliveryP95": 183.45529999999962,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 350,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 38.118900000001304,
+      "historyP95": 49.7440000000006,
+      "sendP95": 78.98030000000108,
+      "deliveryP95": 237.28770000000077,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 10,
+      "seconds": 3,
+      "total": 354,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 41.35559999999896,
+      "historyP95": 42.77700000000186,
+      "sendP95": 86.8166999999994,
+      "deliveryP95": 205.8241999999991,
+      "sent": 15,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1706,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 55.48559999999998,
+      "historyP95": 106.26780000000144,
+      "sendP95": 127.93569999999818,
+      "deliveryP95": 504.2131999999983,
+      "sent": 75,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1712,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 84.26239999999962,
+      "historyP95": 84.1923999999999,
+      "sendP95": 102.69320000000153,
+      "deliveryP95": 419.95200000000114,
+      "sent": 75,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 50,
+      "seconds": 3,
+      "total": 1820,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 69.43149999999878,
+      "historyP95": 75.03859999999986,
+      "sendP95": 89.06339999999909,
+      "deliveryP95": 382.2403999999988,
+      "sent": 75,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 2075,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 117.52830000000176,
+      "historyP95": 144.1254000000008,
+      "sendP95": 229.23079999999754,
+      "deliveryP95": 803.3368999999984,
+      "sent": 99,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 2146,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 110.5689999999995,
+      "historyP95": 140.38820000000123,
+      "sendP95": 179.49149999999645,
+      "deliveryP95": 766.6778999999951,
+      "sent": 100,
+      "missing": 0,
+      "duplicateEvents": 0
+    },
+    {
+      "users": 100,
+      "seconds": 3,
+      "total": 2094,
+      "errors": 0,
+      "rejected": 0,
+      "unexpectedErrorRate": 0,
+      "feedP95": 144.6235000000015,
+      "historyP95": 152.60959999999614,
+      "sendP95": 185.16279999999824,
+      "deliveryP95": 889.4506000000038,
+      "sent": 100,
+      "missing": 0,
+      "duplicateEvents": 0
+    }
+  ],
+  "recoveryMs": 1429.0445999999938,
+  "metrics": [
+    {
+      "gauges": {},
+      "counters": {
+        "db.pool.acquisitions": 18605,
+        "http.requests": 6177
+      },
+      "histograms": {
+        "http.other": {
+          "count": 6177,
+          "meanMs": 55.24812002590273,
+          "p95Ms": 200,
+          "p99Ms": 200,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            0,
+            269,
+            2022,
+            3092,
+            5464,
+            6165,
+            6177,
+            6177,
+            6177,
+            6177,
+            6177,
+            6177,
+            6177
+          ]
+        }
+      },
+      "rates": {
+        "errors": 0,
+        "rejections": 0
+      },
+      "queue": {
+        "pending": 0,
+        "failed": 0,
+        "oldest_ms": 0,
+        "recent_delivery_ms": 1867.3147435015292
+      },
+      "pool": {
+        "total": 10,
+        "idle": 10,
+        "waiting": 0
+      }
+    },
+    {
+      "gauges": {},
+      "counters": {
+        "db.pool.acquisitions": 16902,
+        "http.requests": 6725
+      },
+      "histograms": {
+        "http.other": {
+          "count": 6725,
+          "meanMs": 44.42241197026005,
+          "p95Ms": 100,
+          "p99Ms": 200,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            2,
+            526,
+            2743,
+            3809,
+            6511,
+            6725,
+            6725,
+            6725,
+            6725,
+            6725,
+            6725,
+            6725,
+            6725
+          ]
+        }
+      },
+      "rates": {
+        "errors": 0,
+        "rejections": 0
+      },
+      "queue": {
+        "pending": 0,
+        "failed": 0,
+        "oldest_ms": 0,
+        "recent_delivery_ms": 1867.3147435015292
+      },
+      "pool": {
+        "total": 10,
+        "idle": 10,
+        "waiting": 0
+      }
+    },
+    {
+      "gauges": {},
+      "counters": {
+        "db.pool.acquisitions": 7,
+        "worker.published": 1
+      },
+      "histograms": {
+        "worker.dispatch": {
+          "count": 1,
+          "meanMs": 11.269600000000082,
+          "p95Ms": 25,
+          "p99Ms": 25,
+          "bounds": [
+            5,
+            10,
+            25,
+            50,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            5000,
+            10000,
+            30000
+          ],
+          "buckets": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "rates": {
+        "errors": 0,
+        "rejections": 0
+      },
+      "queue": {
+        "pending": 0,
+        "failed": 0,
+        "oldest_ms": 0,
+        "recent_delivery_ms": 1867.3147435015292
+      },
+      "pool": {
+        "total": 1,
+        "idle": 1,
+        "waiting": 0
+      }
+    }
+  ]
+}

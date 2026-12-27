@@ -1,3 +1,4 @@
+import { count, observe } from "../observability/metrics";
 import { lockDirectContact } from "../auth/contactPolicy";
 import { randomUUID } from "node:crypto";
 import { pool } from "../db";
@@ -15,13 +16,14 @@ export async function dispatchMessageEvents(publish?: PublishMessage) {
     `WITH claimed AS (
        SELECT id FROM message_outbox WHERE published_at IS NULL AND failed_at IS NULL
          AND available_at <= now() AND (lease_until IS NULL OR lease_until <= now())
-       ORDER BY id LIMIT 20 FOR UPDATE SKIP LOCKED
+       ORDER BY id LIMIT 40 FOR UPDATE SKIP LOCKED
      )
      UPDATE message_outbox o SET lease_token=$1, lease_until=now()+interval '30 seconds', attempts=o.attempts+1
      FROM claimed WHERE o.id=claimed.id RETURNING o.id,o.message_id,o.attempts`, [token],
   );
   for (const event of events.rows) {
     try {
+      const started = performance.now();
       const message = await getMessageById(event.message_id);
       if (message) {
         const delivery = await pool.connect();
@@ -33,8 +35,11 @@ export async function dispatchMessageEvents(publish?: PublishMessage) {
           await delivery.query("COMMIT");
         } catch(error){await delivery.query("ROLLBACK");throw error;} finally {delivery.release();}
       }
+      observe("worker.dispatch",performance.now()-started);
+      count("worker.published");
       await pool.query("UPDATE message_outbox SET published_at=now(),lease_token=NULL,lease_until=NULL WHERE id=$1 AND lease_token=$2", [event.id,token]);
     } catch {
+      count("worker.failed_attempt");
       await pool.query(
         `UPDATE message_outbox SET lease_token=NULL,lease_until=NULL,
           available_at=now()+make_interval(secs => LEAST(60, power(2, LEAST(attempts,6)))::int),
@@ -51,6 +56,6 @@ export function startMessageDispatcher(publish?: PublishMessage) {
     if (running) return;
     running = true;
     void dispatchMessageEvents(publish).catch(() => console.error("Message dispatch failed")).finally(() => { running = false; });
-  }, 500);
+  }, 100);
   return () => clearInterval(timer);
 }

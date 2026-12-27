@@ -62,6 +62,8 @@ const environmentSchema = z
       .default("7d"),
     CLIENT_URL: z.string().url(),
     REDIS_URL: optionalUrl,
+    METRICS_TOKEN: z.string().min(32).optional(),
+    WORKER_METRICS_PORT: z.coerce.number().int().min(1).max(65535).optional(),
     REQUEST_BODY_LIMIT: z
       .string()
       .trim()
