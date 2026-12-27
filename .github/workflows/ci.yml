@@ -78,6 +78,8 @@ jobs:
       - name: Install browser acceptance dependencies
         working-directory: client
         run: npm ci --ignore-scripts
+      - name: Verify Redis outage recovery
+        run: node ../scripts/redis-outage-drill.mjs
       - name: Install Chromium for acceptance tests
         working-directory: client
         run: npx playwright install --with-deps chromium
