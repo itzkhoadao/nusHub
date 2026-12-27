@@ -1,3 +1,4 @@
+import { getSourceAvailability } from "../ai/knowledge/sourceAvailability";
 import express from "express";
 import { aiConfig, type AiConfig } from "../ai/config/aiConfig";
 import authenticate from "../middleware/authenticate";
@@ -23,6 +24,11 @@ export function createAiRouter(
       request_id: req.requestId,
       status: config.enabled ? "configured" : "disabled",
     });
+  });
+
+  router.get("/sources", authenticate, async (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    try { res.json({ sources: await getSourceAvailability() }); } catch (error) { next(error); }
   });
 
   router.use(

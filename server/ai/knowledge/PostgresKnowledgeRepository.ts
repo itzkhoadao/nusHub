@@ -269,7 +269,7 @@ export class PostgresKnowledgeRepository
            AND ($7::boolean IS NULL OR s.high_stakes = $7)
            AND ($8::text IS NULL OR c.metadata->>'academic_year' = $8)
            AND c.metadata @> $9::jsonb
-           AND c.search_document @@ q.text_query
+           AND ($13::text <> 'vector') AND c.search_document @@ q.text_query
          ORDER BY ts_rank_cd(c.search_document, q.text_query) DESC, c.id
          LIMIT $11
        ),
@@ -293,7 +293,7 @@ export class PostgresKnowledgeRepository
            AND ($7::boolean IS NULL OR s.high_stakes = $7)
            AND ($8::text IS NULL OR c.metadata->>'academic_year' = $8)
            AND c.metadata @> $9::jsonb
-           AND (c.embedding <=> q.query_embedding) <= $10
+           AND ($13::text <> 'keyword') AND (c.embedding <=> q.query_embedding) <= $10
          ORDER BY c.embedding <=> q.query_embedding, c.id
          LIMIT $11
        ),
@@ -303,7 +303,7 @@ export class PostgresKnowledgeRepository
                  COALESCE(0.45 / (60 + v.rank), 0))::double precision AS score
          FROM keyword_ranked k FULL OUTER JOIN semantic_ranked v ON v.id = k.id
        )
-       SELECT c.id::text AS "chunkId", c.content,
+       SELECT c.id::text AS "chunkId", c.document_id::text AS "documentId", c.chunk_index AS "chunkIndex", c.content,
               c.source_version_id::text AS "documentVersionId",
               d.effective_at AS "effectiveAt", sv.verified_at AS "fetchedAt",
               c.heading, c.metadata, f.score, c.source_id AS "sourceId",
@@ -328,6 +328,7 @@ export class PostgresKnowledgeRepository
         input.maxSemanticDistance,
         input.candidateLimit,
         input.limit,
+        input.rankingMode ?? "hybrid",
       ],
     );
     return result.rows.map((row) => ({

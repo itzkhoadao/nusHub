@@ -1,0 +1,123 @@
+{
+  "version": "synthetic-retrieval-v1",
+  "caseCount": 116,
+  "method": "Real PostgreSQL full-text and pgvector SQL; deterministic topic vectors. Fictional dataset, synonym dictionary vectors, no provider generation. Unsupported candidates are a retrieval proxy; false-answer rate is not measured; ambiguous queries require clarification at answer time.",
+  "reports": [
+    {
+      "mode": "keyword",
+      "split": "development",
+      "positive": 60,
+      "negative": 0,
+      "hit1": 0.8,
+      "hit5": 0.8,
+      "recall5": 0.5583333333333333,
+      "mrr": 0.8,
+      "unsupportedCandidates": 0,
+      "p95Ms": 5.614699999999971,
+      "exampleFailures": [
+        {
+          "id": "F0-7",
+          "text": "loan renewal details",
+          "retrieved": []
+        },
+        {
+          "id": "F0-8",
+          "text": "book loans information",
+          "retrieved": []
+        },
+        {
+          "id": "F1-7",
+          "text": "transport route details",
+          "retrieved": []
+        }
+      ],
+      "paidApiCost": 0
+    },
+    {
+      "mode": "keyword",
+      "split": "held-out",
+      "positive": 40,
+      "negative": 16,
+      "hit1": 0.8,
+      "hit5": 0.8,
+      "recall5": 0.5625,
+      "mrr": 0.8,
+      "unsupportedCandidates": 4,
+      "p95Ms": 10.970299999999952,
+      "exampleFailures": [
+        {
+          "id": "F6-7",
+          "text": "course selection details",
+          "retrieved": []
+        },
+        {
+          "id": "F6-8",
+          "text": "course enrollment information",
+          "retrieved": []
+        },
+        {
+          "id": "F7-7",
+          "text": "internship advice details",
+          "retrieved": []
+        }
+      ],
+      "paidApiCost": 0
+    },
+    {
+      "mode": "vector",
+      "split": "development",
+      "positive": 60,
+      "negative": 0,
+      "hit1": 1,
+      "hit5": 1,
+      "recall5": 1,
+      "mrr": 1,
+      "unsupportedCandidates": 0,
+      "p95Ms": 4.926500000000033,
+      "exampleFailures": [],
+      "paidApiCost": 0
+    },
+    {
+      "mode": "vector",
+      "split": "held-out",
+      "positive": 40,
+      "negative": 16,
+      "hit1": 1,
+      "hit5": 1,
+      "recall5": 1,
+      "mrr": 1,
+      "unsupportedCandidates": 4,
+      "p95Ms": 8.4692,
+      "exampleFailures": [],
+      "paidApiCost": 0
+    },
+    {
+      "mode": "hybrid",
+      "split": "development",
+      "positive": 60,
+      "negative": 0,
+      "hit1": 1,
+      "hit5": 1,
+      "recall5": 1,
+      "mrr": 1,
+      "unsupportedCandidates": 0,
+      "p95Ms": 9.396400000000085,
+      "exampleFailures": [],
+      "paidApiCost": 0
+    },
+    {
+      "mode": "hybrid",
+      "split": "held-out",
+      "positive": 40,
+      "negative": 16,
+      "hit1": 1,
+      "hit5": 1,
+      "recall5": 1,
+      "mrr": 1,
+      "unsupportedCandidates": 4,
+      "p95Ms": 6.111099999999851,
+      "exampleFailures": [],
+      "paidApiCost": 0
+    }
+  ]
+}

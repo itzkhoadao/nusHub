@@ -114,6 +114,7 @@ export default function AiMessageCard({
         </div>
       </header>
 
+      {!isPending && message.delivery_status === "completed" && <small>Saved answer · {formatDate(message.created_at)} · Ask again for current evidence.</small>}
       {message.content ? (
         <p className="ai-answer-text">{message.content}</p>
       ) : isPending ? (

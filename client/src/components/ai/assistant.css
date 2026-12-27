@@ -199,3 +199,8 @@
 @media (prefers-reduced-motion: reduce) {
   .assistant-studio, .assistant-studio *, .assistant-studio *::before, .assistant-studio *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.ai-source-availability { padding: 12px 16px; border: 1px solid currentColor; border-radius: 12px; margin: 12px 0; }
+.ai-source-availability summary { cursor: pointer; font-weight: 600; }
+.ai-source-availability li { margin: 8px 0; }
+.ai-source-availability small { display: block; }

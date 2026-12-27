@@ -1,3 +1,4 @@
+import SourceAvailability from "../components/ai/SourceAvailability";
 import {
   useCallback,
   useEffect,
@@ -630,6 +631,7 @@ export default function AiAssistantPage() {
             </span>
           </div>
         </section>
+        <SourceAvailability />
         {!online && <div className="ai-page-error" role="status">You’re offline. Your draft is safe here; reconnect to send it.</div>}
 
         {error && (

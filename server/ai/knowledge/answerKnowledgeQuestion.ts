@@ -215,7 +215,8 @@ function addCalendarSectionCitation(
   if (citedCalendar.length === 0 || citedCalendar.some((item) => /\bSEMESTER 1\b/i.test(item.content))) return answer;
   const preceding = evidence.find((item) => item.sourceId === "nus_registrar_calendar" &&
     citedCalendar.some((row) => row.documentVersionId === item.documentVersionId &&
-      Number(row.chunkId) - Number(item.chunkId) === 1) &&
+      row.documentId !== undefined && row.documentId === item.documentId &&
+      row.chunkIndex !== undefined && item.chunkIndex !== undefined && row.chunkIndex - item.chunkIndex === 1) &&
     /\bSEMESTER 1\b/i.test(item.content));
   if (!preceding) {
     return notVerified("I found a calendar date, but cannot verify its Semester 1 context from the cited passages. Please check the Registrar PDF directly.");

@@ -104,6 +104,8 @@ export type KnowledgeSearchQuery = {
 
 export type RetrievedEvidence = {
   chunkId: string;
+  documentId?: string;
+  chunkIndex?: number;
   content: string;
   documentVersionId: string;
   effectiveAt: string | null;
@@ -137,6 +139,7 @@ export interface KnowledgeSearchRepository {
     filters: KnowledgeSearchFilters;
     limit: number;
     maxSemanticDistance: number;
+    rankingMode?: "keyword" | "vector" | "hybrid";
     text: string;
   }): Promise<RetrievedEvidence[]>;
 }

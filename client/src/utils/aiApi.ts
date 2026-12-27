@@ -378,3 +378,22 @@ export async function streamAiMessage(input: {
 
   await consumeAiEventStream(response.body, input.onEvent);
 }
+
+export type AiSourceAvailability = {
+  id: string; title: string; url: string;
+  lastVerifiedAt: string | null;
+  status: "available" | "expired" | "unavailable";
+  maxAgeHours: number;
+};
+
+export async function listAiSources() {
+  const body = await getJson<{sources: AiSourceAvailability[]}>("/api/ai/sources");
+  if (!Array.isArray(body.sources) || body.sources.some(source =>
+    !source || typeof source.title !== "string" || typeof source.id !== "string" ||
+    typeof source.url !== "string" || !safeAiSourceUrl(source.url) ||
+    !["available","expired","unavailable"].includes(source.status) ||
+    (source.lastVerifiedAt !== null && (typeof source.lastVerifiedAt !== "string" || !Number.isFinite(Date.parse(source.lastVerifiedAt)))))) {
+    throw new AiApiError("Source status could not be loaded.", "AI_RESPONSE_INVALID", 502);
+  }
+  return body.sources;
+}
