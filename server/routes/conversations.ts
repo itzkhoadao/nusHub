@@ -202,7 +202,7 @@ async function getConversationSummary(conversationId: string, userId: string) {
   return addResolvedConversationAvatar(result.rows[0]);
 }
 
-export async function getMessageById(messageId: string, database: Pick<PoolClient, "query"> = pool) {
+export async function getMessageById(messageId: string, database: Pick<PoolClient, "query"> = pool, access?: {conversationId:string;userId:string}) {
   const result = await database.query(
     `SELECT
        m.id, m.sequence::text AS sequence,
@@ -270,8 +270,9 @@ export async function getMessageById(messageId: string, database: Pick<PoolClien
        FROM conversation_participants cp
        WHERE cp.conversation_id = m.conversation_id
      ) read_state ON true
-     WHERE m.id = $1`,
-    [messageId],
+     WHERE m.id = $1
+       ${access ? "AND m.conversation_id=$2 AND EXISTS(SELECT 1 FROM conversation_participants p WHERE p.conversation_id=m.conversation_id AND p.user_id=$3)" : ""}`,
+    access ? [messageId,access.conversationId,access.userId] : [messageId],
   );
 
   return addDownloadUrlsToMessage(result.rows[0]);
@@ -412,9 +413,7 @@ router.get("/:id/messages/:messageId",authenticate,async(req,res,next)=>{
   try{
     const id=String(req.params.id),messageId=String(req.params.messageId);
     if(![id,messageId].every(value=>/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value))){res.sendStatus(404);return;}
-    const match=await pool.query("SELECT 1 FROM messages m JOIN conversation_participants p ON p.conversation_id=m.conversation_id WHERE m.id=$1 AND m.conversation_id=$2 AND p.user_id=$3",[messageId,id,req.user.id]);
-    if(!match.rowCount){res.sendStatus(404);return;}
-    const message=await getMessageById(messageId);
+    const message=await getMessageById(messageId,pool,{conversationId:id,userId:req.user.id});
     if(!message){res.sendStatus(404);return;}
     res.set("Cache-Control","private, no-store").json(message);
   }catch(error){next(error);}
