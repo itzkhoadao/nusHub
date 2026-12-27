@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppShell from "../components/layout/AppShell";
 import Icon from "../components/Icon";
 import AiAssistantCard from "../components/ui/AiAssistantCard";
@@ -8,14 +8,16 @@ import { apiUrl, mutationFetch } from "../utils/api";
 import { getAuthToken, getStoredUser } from "../utils/authStorage";
 
 export default function GroupsPage() {
+  const [params] = useSearchParams();
+  const moduleCode=params.get("module")??"";
   const [groups, setGroups] = useState([]);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(moduleCode);
   const [scope, setScope] = useState("all");
   const [loading, setLoading] = useState(true);
-  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showCreateForm, setShowCreateForm] = useState(params.get("create")==="1");
   const [newGroup, setNewGroup] = useState({
     name: "",
-    module_code: "",
+    module_code: moduleCode,
     description: "",
   });
   const [creating, setCreating] = useState(false);

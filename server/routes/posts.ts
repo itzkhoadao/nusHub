@@ -1,6 +1,7 @@
 import express from "express";
 const router = express.Router();
 import { randomUUID } from "crypto";
+import { moduleIdentity } from "../utils/moduleIdentity";
 import authenticate from "../middleware/authenticate";
 import { saveRecentActivity } from "../utils/recentActivity";
 
@@ -63,6 +64,12 @@ router.get("/", async (req, res) => {
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) return res.status(400).json({ error: "Invalid feed offset" });
     const userId = getOptionalUserId(req);
     const params = [];
+    let moduleFilter: ReturnType<typeof moduleIdentity> | undefined;
+    if (req.query.module_year !== undefined || req.query.module_code !== undefined) {
+      try { moduleFilter = moduleIdentity(req.query.module_year, req.query.module_code); }
+      catch { return res.status(400).json({error:"Invalid module filter"}); }
+    }
+    if (req.query.following === "true" && !userId) return res.status(401).json({error:"Sign in to view followed discussions"});
 
     const upvotedSelect = userId
       ? `EXISTS (
@@ -111,6 +118,14 @@ router.get("/", async (req, res) => {
       WHERE p.group_id IS NULL
     `;
 
+    if (moduleFilter) {
+      query += ` AND p.module_year=$${params.push(moduleFilter.year)} AND p.module_code=$${params.push(moduleFilter.code)}`;
+    }
+    if (req.query.following === "true") {
+      const index = params.push(userId);
+      query += ` AND (EXISTS (SELECT 1 FROM module_follows f WHERE f.user_id=$${index} AND f.module_year=p.module_year AND f.module_code=p.module_code)
+        OR EXISTS (SELECT 1 FROM topic_follows t WHERE t.user_id=$${index} AND t.topic=p.topic))`;
+    }
     if (topic && topic !== "All") {
       params.push(topic);
       query += ` AND p.topic = $${params.length}`; // add to query condition
@@ -188,6 +203,12 @@ router.post("/", authenticate, async (req, res) => {
   // use authenticate: only logged-in users can create posts
   try {
     const { title, content, topic, is_anonymous } = req.body;
+    let moduleTag: ReturnType<typeof moduleIdentity> | undefined;
+    if (req.body.module_code != null || req.body.module_year != null) {
+      try { moduleTag=moduleIdentity(req.body.module_year,req.body.module_code); }
+      catch { return res.status(400).json({error:"Invalid module tag"}); }
+      if (topic !== "Modules") return res.status(400).json({error:"Module tags require the Modules topic"});
+    }
     const attachments: PendingPostAttachment[] = Array.isArray(
       req.body.attachments,
     )
@@ -230,10 +251,10 @@ router.post("/", authenticate, async (req, res) => {
       await client.query("BEGIN");
 
       const result = await client.query(
-        `INSERT INTO posts (user_id, title, content, topic, is_anonymous, published_at)
-         VALUES ($1, $2, $3, $4, $5, NOW())
+        `INSERT INTO posts (user_id, title, content, topic, is_anonymous, published_at, module_code, module_year)
+         VALUES ($1, $2, $3, $4, $5, NOW(), $6, $7)
          RETURNING *`,
-        [req.user.id, title, content, topic, is_anonymous || false],
+        [req.user.id, title, content, topic, is_anonymous || false, moduleTag?.code ?? null, moduleTag?.year ?? null],
       );
       const post = result.rows[0];
 

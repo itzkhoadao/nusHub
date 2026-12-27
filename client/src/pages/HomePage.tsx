@@ -32,6 +32,7 @@ export default function HomePage() {
   const [topic, setTopic] = useState("All");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("recent");
+  const [following,setFollowing]=useState(false);
   const [loading, setLoading] = useState(true);
   const [recentItems, setRecentItems] = useState([]);
   const navigate = useNavigate();
@@ -53,6 +54,7 @@ export default function HomePage() {
 
     try {
       const params = new URLSearchParams({ sort, offset: String(offset) });
+      if(following)params.set("following","true");
 
       if (topic !== "All") {
         params.set("topic", topic);
@@ -76,7 +78,7 @@ export default function HomePage() {
     } finally {
       if (version === requestVersion.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, [sort, topic]);
+  }, [sort, topic, following]);
 
   // Redirect to login if not logged in
   // If logged in, fetch posts whenever topic or sort changes
@@ -245,6 +247,7 @@ export default function HomePage() {
             </div>
           </div>
 
+          <div className="flex flex-wrap gap-2 mt-4"><button type="button" aria-pressed={!following} className={!following?"app-button-primary":"app-button-secondary"} onClick={()=>setFollowing(false)}>All discussions</button><button type="button" aria-pressed={following} className={following?"app-button-primary":"app-button-secondary"} onClick={()=>setFollowing(true)}>Following</button><Link to="/modules" className="app-button-secondary">Explore modules</Link><Link to="/profile" className="app-button-secondary">Manage follows</Link></div>
           <div className="forum-topic-filters mt-4 flex flex-wrap gap-2">
             {TOPICS.map((item) => (
               <button
@@ -271,7 +274,7 @@ export default function HomePage() {
           <section className="app-empty-state">
             <h2 className="text-xl font-bold text-app-text">No posts yet</h2>
             <p className="mt-2 text-sm text-app-muted">
-              Be the first to start a discussion.
+              {following?"Follow topics or modules to personalize this feed.":"Be the first to start a discussion."}
             </p>
             <Link className="app-button-primary mt-5" to="/create-post">
               Create a post

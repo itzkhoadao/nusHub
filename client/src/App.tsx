@@ -6,6 +6,7 @@ import RegisterPage from "./pages/RegisterPage";
 import CreatePostPage from "./pages/CreatePostPage";
 import PostDetailPage from "./pages/PostDetailPage";
 import ProfilePage from "./pages/ProfilePage";
+import ModulesPage from "./pages/ModulesPage";
 import GroupsPage from "./pages/GroupsPage";
 import GroupDetailPage from "./pages/GroupDetailPage";
 import ChatPage from "./pages/ChatPage";
@@ -28,6 +29,8 @@ function App() {
       <Route path="/assistant/:conversationId" element={assistantPage} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/users/:userId" element={<ProfilePage />} />
+      <Route path="/modules" element={<ModulesPage />} />
+      <Route path="/modules/:year/:code" element={<ModulesPage />} />
       <Route path="/groups" element={<GroupsPage />} />
       <Route path="/groups/:id" element={<GroupDetailPage />} />
       <Route path="/chat" element={<ChatPage />} />

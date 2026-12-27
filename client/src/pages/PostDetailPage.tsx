@@ -598,6 +598,7 @@ export default function PostDetailPage() {
 
               <div className="shrink-0">
                 <TopicBadge topic={post.topic} />
+                {post.module_code && post.module_year && <Link className="text-sm font-semibold text-primary" to={`/modules/${post.module_year}/${post.module_code}`}>{post.module_code} · {post.module_year}</Link>}
               </div>
             </div>
 

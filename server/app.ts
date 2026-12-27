@@ -23,8 +23,10 @@ import recentRoutes from "./routes/recent";
 import reportRoutes from "./routes/reports";
 import userRoutes from "./routes/users";
 import aiRoutes from "./routes/ai";
+import { createModuleRouter, createFollowsRouter } from "./routes/modules";
+import type { NusModsClient } from "./ai/retrieval/NusModsClient";
 
-export function createApp() {
+export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModule"|"listModules"> } = {}) {
   const app = express();
 
   if (env.TRUST_PROXY_HOPS > 0) {
@@ -50,6 +52,8 @@ export function createApp() {
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/reports", reportRoutes);
   app.use("/api/ai", aiRoutes);
+  app.use("/api/modules", createModuleRouter(options.moduleClient));
+  app.use("/api/follows", createFollowsRouter());
 
   app.get("/", (_req, res) => {
     res.json({ message: "NUSHub API is running!" });

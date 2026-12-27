@@ -65,7 +65,9 @@ jobs:
         env:
           DATABASE_URL: postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/nushub_integration_test
           AI_ENABLED: "false"
-        run: npx tsx database/communityIntegrationCli.ts
+        run: |
+          npx tsx database/communityIntegrationCli.ts
+          npx tsx database/moduleIntegrationCli.ts
       - name: Install browser acceptance dependencies
         working-directory: client
         run: npm ci --ignore-scripts

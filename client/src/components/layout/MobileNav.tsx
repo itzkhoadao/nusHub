@@ -3,6 +3,7 @@ import Icon from "../Icon";
 
 const ITEMS = [
   { label: "Forum", to: "/", icon: "home" },
+  { label: "Modules", to: "/modules", icon: "explore" },
   { label: "Groups", to: "/groups", icon: "groups" },
   { label: "Post", to: "/create-post", icon: "plus", isAction: true },
   { label: "AI", to: "/assistant", icon: "bot" },
@@ -14,7 +15,7 @@ export default function MobileNav() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-surface-variant bg-white px-3 pb-2 pt-2 shadow-raised lg:hidden">
-      <div className="mx-auto grid max-w-md grid-cols-5 items-end gap-1">
+      <div className="mx-auto grid max-w-md grid-cols-6 items-end gap-1">
         {ITEMS.map((item) => {
           const isActive =
             item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);

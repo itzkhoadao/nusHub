@@ -106,6 +106,7 @@ export default function DiscussionCard({
 
           <div className="forum-card-topic shrink-0">
             {topicContent || <TopicBadge topic={post.topic} />}
+            {post.module_code && post.module_year && <Link className="text-xs font-semibold text-primary" to={`/modules/${post.module_year}/${post.module_code}`}>{post.module_code} · {post.module_year}</Link>}
           </div>
         </div>
 

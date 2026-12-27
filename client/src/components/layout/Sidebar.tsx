@@ -15,6 +15,7 @@ import { getChatSocket } from "../../utils/socket";
 
 const NAV_ITEMS = [
   { label: "Forum", to: "/", icon: "home" },
+  { label: "Modules", to: "/modules", icon: "explore" },
   { label: "Study Groups", to: "/groups", icon: "groups" },
   { label: "Chat", to: "/chat", icon: "message" },
   { label: "AI Assistant", to: "/assistant", icon: "bot" },

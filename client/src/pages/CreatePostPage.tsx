@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import AppShell from "../components/layout/AppShell";
 import UserAvatar from "../components/ui/UserAvatar";
@@ -63,9 +63,13 @@ function formatFileSize(size: number) {
 }
 
 export default function CreatePostPage() {
+  const [params] = useSearchParams();
+  const moduleCode = params.get("module")?.toUpperCase();
+  const moduleYear = params.get("year");
+  const moduleTag = moduleCode && moduleYear && /^[A-Z]{1,4}\d{4}[A-Z]{0,2}$/.test(moduleCode) && /^\d{4}-\d{4}$/.test(moduleYear);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [topic, setTopic] = useState("General");
+  const [topic, setTopic] = useState(moduleTag?"Modules":"General");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -131,6 +135,7 @@ export default function CreatePostPage() {
           title: title.trim(),
           content: content.trim(),
           topic,
+          ...(moduleTag && topic === "Modules" ? {module_code:moduleCode,module_year:moduleYear}:{}),
           is_anonymous: isAnonymous,
           attachments: uploadedAttachments,
         }),
@@ -252,6 +257,7 @@ export default function CreatePostPage() {
               </div>
             )}
 
+            {moduleTag && <p className="app-section-card"><Link to={`/modules/${moduleYear}/${moduleCode}`} className="text-primary font-bold">{moduleCode} · {moduleYear}</Link> · Choose the Modules topic to attach this post to the module.</p>}
             <section className="create-post-topic-section">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div>

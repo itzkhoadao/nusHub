@@ -1,3 +1,4 @@
+import FollowPreferences from "../components/ui/FollowPreferences";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -279,7 +280,7 @@ export default function ProfilePage() {
     { id: "posts", label: "Posts", count: posts.length },
     { id: "comments", label: "Comments", count: comments.length },
     { id: "groups", label: "Groups", count: groups.length },
-    { id: "topics", label: "Topics", count: 0 },
+    { id: "topics", label: "Topics", count: undefined },
   ];
 
   const updateProfileUser = (nextUser) => {
@@ -680,7 +681,7 @@ export default function ProfilePage() {
                     onClick={() => setActiveTab(tab.id)}
                     type="button"
                   >
-                    {tab.label} ({tab.count})
+                    {tab.label}{tab.count !== undefined && ` (${tab.count})`}
                   </button>
                 ))}
               </div>
@@ -821,10 +822,11 @@ export default function ProfilePage() {
                 </div>
               ))}
 
-            {activeTab === "topics" && (
+            {activeTab === "topics" && isOwnProfile && <FollowPreferences />}
+            {activeTab === "topics" && !isOwnProfile && (
               <EmptyState
-                body="Topic-following is not stored by the backend yet, so this is a placeholder for a future feature."
-                title="Followed topics are coming soon"
+                body="Follow preferences are private."
+                title="Followed topics"
               />
             )}
           </div>

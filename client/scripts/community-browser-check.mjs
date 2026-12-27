@@ -76,6 +76,58 @@ try {
     pages.push(page);
   }
   const [sender, recipient] = pages;
+  // Real community requests with a deterministic external source failure.
+  const moduleYear="2026-2027", moduleCode="CS2103T";
+  const moduleUrl=web+"/modules/"+moduleYear+"/"+moduleCode;
+  await sender.route("**/api/modules/"+moduleYear+"/"+moduleCode,route=>route.fulfill({json:{status:"unavailable"}}));
+  await sender.goto(moduleUrl);
+  await sender.getByText("Course facts are currently unavailable.",{exact:false}).waitFor();
+  await sender.getByRole("button",{name:"Follow module",exact:true}).click();
+  await sender.getByRole("button",{name:"Unfollow module",exact:true}).waitFor();
+  await sender.reload();
+  await sender.getByRole("button",{name:"Unfollow module",exact:true}).waitFor();
+  await sender.goto(web+"/profile");
+  await sender.getByRole("button",{name:/Topics/}).click();
+  await sender.getByText("Your followed topics and modules",{exact:true}).waitFor();
+  await sender.getByRole("button",{name:"Housing",exact:true}).click();
+  await sender.getByRole("button",{name:"Housing",exact:true,pressed:true}).waitFor();
+  await sender.reload();
+  await sender.getByRole("button",{name:/Topics/}).click();
+  await sender.getByRole("button",{name:"Housing",exact:true,pressed:true}).waitFor();
+  await sender.getByRole("button",{name:"Housing",exact:true,pressed:true}).click();
+  await sender.getByRole("button",{name:"Housing",exact:true,pressed:false}).waitFor();
+  await sender.goto(moduleUrl);
+  await recipient.goto(moduleUrl);
+  await recipient.getByRole("button",{name:"Follow module",exact:true}).waitFor();
+  const groupName="Module study fixture "+randomUUID().slice(0,8);
+  const createdGroup=await request("/api/groups",1,"POST",{name:groupName,module_code:moduleCode});
+  assert.equal(createdGroup.status,201);
+  groupId=(await createdGroup.json()).id;
+  await sender.reload();
+  await sender.getByText(groupName,{exact:true}).click();
+  await sender.getByRole("button",{name:"Join group"}).click();
+  await sender.getByRole("button",{name:"Leave group"}).waitFor();
+  await sender.goto(moduleUrl);
+  await pool.query("DELETE FROM study_groups WHERE id=$1",[groupId]);
+  groupId=undefined;
+  const question="Module browser fixture "+randomUUID();
+  await sender.getByRole("link",{name:"Ask a question"}).click();
+  await sender.locator("#post-title").fill(question);
+  await sender.getByRole("button",{name:"Publish post"}).click();
+  await sender.waitForURL("**/posts/*");
+  await sender.goto(moduleUrl);
+  await sender.getByText(question,{exact:true}).waitFor();
+  await sender.goto(web);
+  await sender.getByRole("button",{name:"Following",exact:true}).click();
+  await sender.getByText(question,{exact:true}).waitFor();
+  await sender.goto(moduleUrl);
+  await sender.getByRole("button",{name:"Unfollow module",exact:true}).click();
+  await sender.getByRole("button",{name:"Follow module",exact:true}).waitFor();
+  await sender.goto(web+"/chat/"+conversationId);
+  await recipient.goto(web+"/chat/"+conversationId);
+  await sender.getByText("history 250",{exact:true}).first().waitFor();
+  await recipient.getByText("history 250",{exact:true}).first().waitFor();
+  console.log("Module browser acceptance passed: follow persisted across reload, isolated users, question creation during provider outage and personalized feed.");
   await sender.getByRole("button",{name:"Load older messages"}).click();
   await sender.getByText("history 151",{exact:true}).first().waitFor();
   for (const oldest of [101,51,1]) {
@@ -194,6 +246,7 @@ try {
   await stop(server);
   if (conversationId) await pool.query("DELETE FROM conversations WHERE id=$1",[conversationId]);
   if (groupId) await pool.query("DELETE FROM study_groups WHERE id=$1",[groupId]);
+  await pool.query("DELETE FROM posts WHERE user_id=ANY($1::uuid[])",[users.map(({user})=>user.id)]);
   await pool.query("DELETE FROM users WHERE id=ANY($1::uuid[])",[users.map(({user})=>user.id)]);
   await pool.end();
 }
