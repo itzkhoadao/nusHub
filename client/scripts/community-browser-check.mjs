@@ -79,6 +79,7 @@ try {
     pages.push(page);
   }
   const [sender, recipient] = pages;
+  const recordingStarted=Date.now();
   if(recording)await sender.waitForTimeout(2000);
   // Real community requests with a deterministic external source failure.
   const moduleYear="2026-2027", moduleCode="CS2103T";
@@ -93,6 +94,7 @@ try {
   await sender.getByRole("button",{name:"Search modules"}).click();
   await sender.getByRole("link",{name:/CS2103T.*Software Engineering/}).click();
   await sender.getByText("Synthetic prerequisite",{exact:false}).waitFor();
+  if(recording)await sender.waitForTimeout(3000);
   if(mobile)assert.ok(await sender.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile module facts overflow");
   await sender.unroute(modulePattern);
   await sender.route(modulePattern,route=>route.fulfill({json:{status:"unavailable"}}));
@@ -264,7 +266,7 @@ try {
     if(mobile)assert.ok(await sender.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile assistant viewport overflows");
   }
   if(recording){
-    await sender.waitForTimeout(5000);
+    await sender.waitForTimeout(Math.max(5000,90000-(Date.now()-recordingStarted)));
     const video=sender.video();
     const recipientVideo=recipient.video();
     for(const page of pages)await page.context().close();

@@ -1,3 +1,5 @@
+import { resourceFromAttributes } from "@opentelemetry/resources";
+import { randomUUID } from "node:crypto";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import type { Counter, Histogram, UpDownCounter } from "@opentelemetry/api";
@@ -10,9 +12,9 @@ const histograms=new Map<string,Histogram>();
 const gauges=new Map<string,UpDownCounter>();
 
 // Opt-in only. No telemetry leaves the process unless an operator sets an endpoint.
-export function startOpenTelemetry(url=env.OTEL_METRICS_URL){
+export function startOpenTelemetry(url=env.OTEL_METRICS_URL,serviceName="nushub-api"){
   if(provider||!url)return;
-  provider=new MeterProvider({readers:[new PeriodicExportingMetricReader({
+  provider=new MeterProvider({resource:resourceFromAttributes({"service.name":serviceName,"service.instance.id":randomUUID()}),readers:[new PeriodicExportingMetricReader({
     exporter:new OTLPMetricExporter({url,timeoutMillis:2000,concurrencyLimit:1}),
     exportIntervalMillis:5000,exportTimeoutMillis:2500,
   })]});
