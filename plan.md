@@ -180,3 +180,7 @@ The compiled deployment rehearsal passed on the actual server entry point with P
 The mobile acceptance scenario also verifies searching the module directory and opening a prerequisite fact from an explicitly labeled synthetic module source before simulating a provider outage. No live NUSMods request is required for this acceptance path.
 
 The revised desktop recording is 89 seconds and demonstrates synthetic module search and prerequisite facts, group join, tagged discussion, committed-message recovery, and official source availability. The corresponding recipient view is 97 seconds. Both are actual successful browser acceptance recordings. OpenTelemetry now includes distinct API or worker service names and per-process instance identity; the loopback export test verifies those resource attributes. The compiled deployment rehearsal CI run passed.
+
+### Existing production deployment verification
+
+With owner approval for existing services at no additional cost, the canonical Vercel frontend and Render API passed HTTPS readiness. A small synthetic-only production smoke test passed registration, source availability, AI disabled state, feed, moderator denial, post creation/deletion, blocked direct send/unblock, account deletion and revoked sessions. See [production smoke evidence](docs/PRODUCTION_SMOKE.md). Real student recruitment is explicitly deferred by the owner. No new infrastructure was provisioned and no Gemini call was made.

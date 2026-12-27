@@ -192,7 +192,7 @@ The integration suite covers concurrent membership, 250-message paging, module f
 | 3. Distributed AI admission and backpressure | Implemented and integration-tested |
 | 4. Retrieval evaluation and freshness visibility | Offline benchmark and source status implemented |
 | 5. Account safety | Core implementation and local tests passed; external delivery and Google-only deletion remain pending |
-| 6. Deployment, observability, stress tests and student pilot | Local demo, benchmark and mobile acceptance verified; private pilot gates remain |
+| 6. Deployment, observability, stress tests and student pilot | Local and production smoke, benchmark and mobile acceptance verified; real pilot deferred |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
 

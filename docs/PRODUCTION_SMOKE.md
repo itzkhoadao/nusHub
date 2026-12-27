@@ -1,0 +1,15 @@
+# Production smoke verification
+
+Verified against the existing public deployment using a small, synthetic-only smoke test. No new services or paid APIs were enabled.
+
+- Frontend: https://nushub.vercel.app returned HTTPS 200; the public bundle identified the Render origin.
+- Backend: https://nushub.onrender.com returned 200 for /health/live and /health/ready.
+- Vercel deployment metadata reported success for commit 2a4a6bb.
+- Two disposable accounts registered, AI reported disabled (503), source availability and forum feed returned 200, and ordinary users received 403 for moderator reports.
+- One temporary synthetic post was created and deleted.
+- An empty direct conversation was created, authorized history was read, blocking prevented sending, and unblocking succeeded.
+- Both synthetic accounts were deleted, and their old sessions returned 401. An anonymous empty conversation record may remain under existing retention behavior.
+
+Reproduce only with explicit production testing approval: set CONFIRM_PRODUCTION_SYNTHETIC=true and run node scripts/production-synthetic-smoke.mjs. Do not load-test production.
+
+Real recruitment is deferred. Production mail, live Google reauthentication, Gemini and object-storage cleanup were excluded. Invite-only operation is verified in the isolated rehearsal and is not activated on the public demo.
