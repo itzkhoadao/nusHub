@@ -30,4 +30,4 @@ The k6-compatible HTTP script is available under `scripts/http-load.k6.js`. It r
 - 65–80 seconds: open the AI assistant and its official source availability panel. Explain the expiry and disabled-provider state.
 - 80–90 seconds: show the operations dashboard, queue age and delivery measurements.
 
-The browser acceptance script is a reproducible automated demonstration of the community and messaging journey. The storyboard is a recording guide; a 90-second video and an actual student pilot are still pending.
+The browser acceptance script is a reproducible automated demonstration of the community and messaging journey. The recorded [sender demonstration](nushub-demo.webm) is 65 seconds and the [recipient view](nushub-recipient-demo.webm) is 58 seconds. They capture actual authenticated browser acceptance, simulated module provider unavailability, follow/join, process recovery and the source-availability panel. Record again by setting RECORD_DEMO=true and running node client/scripts/community-browser-check.mjs against the disposable fixture. A polished 90-second narrated cut and actual student pilot remain pending.

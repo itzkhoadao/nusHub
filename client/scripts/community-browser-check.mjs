@@ -12,10 +12,11 @@ const jwt = require("jsonwebtoken");
 const databaseUrl = "postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/nushub_integration_test";
 const api = "http://127.0.0.1:5501";
 const web = "http://127.0.0.1:5502";
+const recording=process.env.RECORD_DEMO==="true";
 const secret = "synthetic-browser-integration-fixture-only";
 const env = { ...process.env, NODE_ENV: "test", DATABASE_URL: databaseUrl, JWT_SECRET: secret,
   JWT_ISSUER: "nushub-api", JWT_AUDIENCE: "nushub-web", CLIENT_URL: web, PORT: "5501", AI_ENABLED: "false",
-  GEMINI_API_KEY: "", R2_ACCOUNT_ID: "", R2_ACCESS_KEY_ID: "", R2_SECRET_ACCESS_KEY: "", R2_BUCKET_NAME: "", R2_PUBLIC_BASE_URL: "" };
+  GEMINI_API_KEY: "", OTEL_METRICS_URL:"", RECOVERY_MAIL_URL:"", RECOVERY_MAIL_TOKEN:"", ACCOUNT_FILE_CLEANUP_ENABLED:"false", R2_ACCOUNT_ID: "", R2_ACCESS_KEY_ID: "", R2_SECRET_ACCESS_KEY: "", R2_BUCKET_NAME: "", R2_PUBLIC_BASE_URL: "" };
 const pool = new Pool({ connectionString: databaseUrl });
 let server, replica, worker, frontend, browser, conversationId, groupId;
 const users = Array.from({ length: 3 }, (_, i) => {
@@ -65,7 +66,7 @@ try {
   browser = await chromium.launch({ headless: true });
   const pages = [];
   for (const {user,token} of users.slice(0,2)) {
-    const context = await browser.newContext();
+    const context = await browser.newContext(recording?{viewport:{width:1280,height:720},recordVideo:{dir:fileURLToPath(new URL("../../docs/demo-recordings/",import.meta.url)),size:{width:1280,height:720}}}:{});
     await context.addInitScript(({user, token}) => {
       sessionStorage.setItem("token",token);
       sessionStorage.setItem("user",JSON.stringify(user));
@@ -76,6 +77,7 @@ try {
     pages.push(page);
   }
   const [sender, recipient] = pages;
+  if(recording)await sender.waitForTimeout(2000);
   // Real community requests with a deterministic external source failure.
   const moduleYear="2026-2027", moduleCode="CS2103T";
   const moduleUrl=web+"/modules/"+moduleYear+"/"+moduleCode;
@@ -107,6 +109,7 @@ try {
   await sender.getByText(groupName,{exact:true}).click();
   await sender.getByRole("button",{name:"Join group"}).click();
   await sender.getByRole("button",{name:"Leave group"}).waitFor();
+  if(recording)await sender.waitForTimeout(3000);
   await sender.goto(moduleUrl);
   await pool.query("DELETE FROM study_groups WHERE id=$1",[groupId]);
   groupId=undefined;
@@ -236,6 +239,17 @@ try {
     console.log("Cross-replica acceptance passed: queued send through API A, independent worker published through Redis to API B.");
   } finally {
     remote.disconnect();
+  }
+  if(recording){
+    await sender.goto(web+"/assistant");
+    await sender.getByText("Official source availability",{exact:true}).click();
+    await sender.getByText("NUS Registrar Academic Calendar",{exact:true}).waitFor();
+    await sender.waitForTimeout(5000);
+    const video=sender.video();
+    const recipientVideo=recipient.video();
+    for(const page of pages)await page.context().close();
+    await video.saveAs(fileURLToPath(new URL("../../docs/nushub-demo.webm",import.meta.url)));
+    await recipientVideo.saveAs(fileURLToPath(new URL("../../docs/nushub-recipient-demo.webm",import.meta.url)));
   }
   console.log("Browser acceptance passed: 2 authenticated browser contexts, history paging, actual API kill/restart, live and recovered delivery, duplicate-free UI, outsider denied, private attachment hidden.");
 } finally {
