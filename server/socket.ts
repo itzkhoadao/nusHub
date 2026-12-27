@@ -49,6 +49,19 @@ export function configureSocketServer(httpServer: HttpServer) {
     }
   });
 
+  let lastPresence = "";
+  let refreshing=false;
+  const refreshPresence = async () => {
+    if(refreshing)return;refreshing=true;
+    try {
+      const ids=[...new Set((await io!.fetchSockets()).map(socket=>String(socket.data.user.id)))].sort();
+      const serialized=JSON.stringify(ids);
+      if(serialized!==lastPresence){lastPresence=serialized;io!.local.emit("presence:snapshot",ids);}
+    } catch {/* A later poll reconciles after Redis recovery. */} finally {refreshing=false;}
+  };
+  const presenceTimer=env.REDIS_URL?setInterval(()=>void refreshPresence(),5000):undefined;
+  presenceTimer?.unref();
+  httpServer.once("close",()=>clearInterval(presenceTimer));
   // handle successful connection
   io.on("connection", (socket) => {
     const user = socket.data.user as AuthUser;
@@ -67,14 +80,18 @@ export function configureSocketServer(httpServer: HttpServer) {
     sockets.add(socket.id); // add current socket to set
     userSockets.set(userId, sockets);
 
-    socket.emit("presence:snapshot", getOnlineUserIds());
-    if (!wasOnline) {
+    if(env.REDIS_URL){
+      void io!.fetchSockets().then(sockets=>socket.emit("presence:snapshot",[...new Set(sockets.map(item=>String(item.data.user.id)))] )).catch(()=>undefined);
+      void refreshPresence();
+    }else socket.emit("presence:snapshot", getOnlineUserIds());
+    if (!wasOnline && !env.REDIS_URL) {
       io?.emit("presence:update", { is_online: true, user_id: userId });
     }
 
     socket.on("disconnect", () => {
       const remainingSockets = userSockets.get(userId);
       remainingSockets?.delete(socket.id); // remove that socket
+      if(env.REDIS_URL){if(!remainingSockets?.size)userSockets.delete(userId);void refreshPresence();return;}
       if (remainingSockets && remainingSockets.size > 0) return;
 
       const timer = setTimeout(() => {

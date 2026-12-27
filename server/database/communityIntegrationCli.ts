@@ -61,6 +61,8 @@ async function main() {
     assert.equal(pending.rows[0].published_at, null);
     const recovered = await request(app).get(path).query({after:"270"}).set(auth(ids[1])).expect(200);
     assert.equal(recovered.body[0].id, sent.body.id);
+    await request(app).get(path+"/"+sent.body.id).set(auth(ids[1])).expect(200);
+    await request(app).get(path+"/"+sent.body.id).set(auth(ids[2])).expect(404);
     const group = await pool.query("INSERT INTO study_groups(name,creator_id) VALUES ('fixture',$1) RETURNING id", [ids[0]]);
     groupId = group.rows[0].id;
     const secondGroup = await pool.query("INSERT INTO study_groups(name,creator_id) VALUES ('second fixture',$1) RETURNING id", [ids[0]]);

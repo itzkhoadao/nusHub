@@ -21,52 +21,6 @@ const NAV_ITEMS = [
   { label: "AI Assistant", to: "/assistant", icon: "bot" },
 ];
 
-function updateConversationPreview(
-  conversations: Conversation[] | undefined,
-  message: ChatMessage,
-  currentUserId: string,
-) {
-  const currentConversations = conversations || [];
-
-  return currentConversations
-    .map((conversation) => {
-      if (conversation.id !== message.conversation_id) {
-        return conversation;
-      }
-
-      const shouldIncreaseUnread = message.sender_id !== currentUserId;
-
-      return {
-        ...conversation,
-        last_message_id: message.id,
-        last_message_body: message.body,
-        last_message_created_at: message.created_at,
-        last_attachment_count: message.attachments?.length || 0,
-        last_sender_id: message.sender_id,
-        last_sender_username:
-          message.sender_username || conversation.last_sender_username,
-        other_avatar_url:
-          message.sender_id !== currentUserId && message.sender_avatar_url
-            ? message.sender_avatar_url
-            : conversation.other_avatar_url,
-        unread_count: shouldIncreaseUnread
-          ? (conversation.unread_count || 0) + 1
-          : conversation.unread_count || 0,
-        updated_at: message.created_at,
-      };
-    })
-    .sort((first, second) => {
-      const firstTime = new Date(
-        first.last_message_created_at || first.updated_at,
-      ).getTime();
-      const secondTime = new Date(
-        second.last_message_created_at || second.updated_at,
-      ).getTime();
-
-      return secondTime - firstTime;
-    });
-}
-
 function applyConversationReadReceipt(
   conversations: Conversation[] | undefined,
   receipt: MessageReadReceipt,
@@ -136,24 +90,7 @@ export default function Sidebar({ onCreatePost }) {
       return;
     }
 
-    const handleNewMessage = (message: ChatMessage) => {
-      const currentConversations = queryClient.getQueryData<Conversation[]>(
-        conversationsKey(userId),
-      );
-      const conversationExists = currentConversations?.some(
-        (conversation) => conversation.id === message.conversation_id,
-      );
-
-      queryClient.setQueryData<Conversation[]>(
-        conversationsKey(userId),
-        (currentConversations) =>
-          updateConversationPreview(currentConversations, message, userId),
-      );
-
-      if (!conversationExists) {
-        queryClient.invalidateQueries({ queryKey: conversationsKey(userId) });
-      }
-    };
+    const handleNewMessage = () => { void queryClient.invalidateQueries({queryKey:conversationsKey(userId)}); };
 
     const handleReadReceipt = (receipt: MessageReadReceipt) => {
       queryClient.setQueryData<Conversation[]>(

@@ -5,7 +5,8 @@ import { getOptionalAuthenticatedUser } from "./tokens";
 import type { AuthUser } from "../types";
 
 export async function isSessionCurrent(user: AuthUser) {
-  const result=await pool.query("SELECT 1 FROM users WHERE id::text=$1 AND session_version=$2 AND ($3::boolean=false OR pilot_admitted_at IS NOT NULL)",[user.id,user.session_version??0,env.REGISTRATION_MODE==="invite_only"]);
+  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(user.id))return false;
+  const result=await pool.query("SELECT 1 FROM users WHERE id=$1::uuid AND session_version=$2 AND ($3::boolean=false OR pilot_admitted_at IS NOT NULL)",[user.id,user.session_version??0,env.REGISTRATION_MODE==="invite_only"]);
   return Boolean(result.rowCount);
 }
 

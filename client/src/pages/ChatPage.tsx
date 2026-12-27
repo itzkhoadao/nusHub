@@ -423,28 +423,13 @@ export default function ChatPage() {
     }
 
     // instead of updating states, now update by setQueryData()
-    const handleNewMessage = (message: ChatMessage) => {
-      if (!userId) {
-        return;
+    const handleNewMessage = (notice: {id:string;conversation_id:string;sequence:string}) => {
+      if (!userId) return;
+      void queryClient.invalidateQueries({queryKey:conversationsKey(userId)});
+      if(notice.conversation_id===conversationId){
+        void queryClient.invalidateQueries({queryKey:messagesKey(userId,conversationId)});
       }
-
-      queryClient.setQueryData<ChatMessage[]>(
-        messagesKey(userId, message.conversation_id), // update cache
-        (currentMessages) => appendMessage(currentMessages, message),
-      );
-
-      queryClient.setQueryData<Conversation[]>(
-        conversationsKey(userId), // update cache
-        (currentConversations) =>
-          updateConversationPreview(
-            currentConversations,
-            message,
-            userId,
-            conversationId,
-          ),
-      );
     };
-
     const handleReadReceipt = (receipt: MessageReadReceipt) => {
       if (!userId) {
         return;

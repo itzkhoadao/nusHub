@@ -1,13 +1,13 @@
 import { io, type Socket } from "socket.io-client";
 import { API_URL } from "./api";
 import { getAuthToken } from "./authStorage";
-import type { ChatMessage, MessageReadReceipt } from "./chatApi";
+import type { MessageReadReceipt } from "./chatApi";
 import type { AppNotification } from "./notificationsApi";
 
 const SOCKET_URL = API_URL; // backend url
 
 type ServerToClientEvents = {
-  "message:new": (message: ChatMessage) => void;
+  "message:new": (message: {id:string;conversation_id:string;sequence:string}) => void;
   "message:read": (receipt: MessageReadReceipt) => void;
   "notification:new": (notification: AppNotification) => void;
   "presence:snapshot": (userIds: string[]) => void;

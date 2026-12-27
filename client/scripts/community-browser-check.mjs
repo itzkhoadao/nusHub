@@ -207,6 +207,17 @@ try {
       remote.once("connect_error",error=>{clearTimeout(timeout);reject(error);});
       remote.connect();
     });
+    const peer=io("http://127.0.0.1:5501",{auth:{token:users[2].token},transports:["websocket"],autoConnect:false});
+    try{
+      let currentPresence=[];
+      remote.on("presence:snapshot",ids=>{currentPresence=ids;});
+      peer.connect();
+      for(let i=0;i<50&&!currentPresence.includes(users[2].user.id);i++)await new Promise(resolve=>setTimeout(resolve,200));
+      assert.ok(currentPresence.includes(users[2].user.id),"Cross-replica presence missing");
+      peer.disconnect();
+      for(let i=0;i<50&&currentPresence.includes(users[2].user.id);i++)await new Promise(resolve=>setTimeout(resolve,200));
+      assert.ok(!currentPresence.includes(users[2].user.id),"Cross-replica offline state missing");
+    }finally{peer.disconnect();}
     const distributed="worker restart "+randomUUID();
     const saved=await request(path,0,"POST",{body:distributed});
     assert.equal(saved.status,201);
@@ -220,7 +231,11 @@ try {
       });
     });
     worker = launch(["--import","tsx","messageWorker.ts"],serverRoot,{REDIS_URL:redis});
-    assert.equal((await delivery).body,distributed);
+    assert.equal((await delivery).id,item.id);
+    const fetched=await request(path+"/"+item.id,1);
+    assert.equal(fetched.status,200);
+    assert.equal((await fetched.json()).body,distributed);
+    assert.equal((await request(path+"/"+item.id,2)).status,404);
     for(let i=0;i<40;i++){
       const row=await pool.query("SELECT published_at FROM message_outbox WHERE message_id=$1",[item.id]);
       if(row.rows[0].published_at) break;

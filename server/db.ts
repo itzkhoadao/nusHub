@@ -13,6 +13,7 @@ class InstrumentedPool extends Pool {
 }
 export const pool = new InstrumentedPool({
   connectionString: env.DATABASE_URL,
+  max:env.DB_POOL_MAX,
 });
 
 pool.on("acquire",()=>count("db.pool.acquisitions"));

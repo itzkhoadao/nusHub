@@ -1,0 +1,103 @@
+{
+  "version": "k6 1.2.3",
+  "duration": "5s",
+  "replicas": 2,
+  "dataset": {
+    "users": 100,
+    "conversations": 50,
+    "messages": 12500,
+    "posts": 250
+  },
+  "results": [
+    {
+      "users": 10,
+      "repetition": 1,
+      "exitCode": 0,
+      "requests": 1184,
+      "p95": 31.42312499999999,
+      "failedRate": 0,
+      "feedP95": 25.984259999999995,
+      "historyP95": 32.78051999999998
+    },
+    {
+      "users": 10,
+      "repetition": 2,
+      "exitCode": 0,
+      "requests": 1202,
+      "p95": 27.355620000000005,
+      "failedRate": 0,
+      "feedP95": 23.0157,
+      "historyP95": 29.5702
+    },
+    {
+      "users": 10,
+      "repetition": 3,
+      "exitCode": 0,
+      "requests": 1122,
+      "p95": 29.465375,
+      "failedRate": 0,
+      "feedP95": 23.7724,
+      "historyP95": 31.2555
+    },
+    {
+      "users": 50,
+      "repetition": 1,
+      "exitCode": 0,
+      "requests": 3140,
+      "p95": 89.49808999999996,
+      "failedRate": 0,
+      "feedP95": 74.24001499999999,
+      "historyP95": 95.49489
+    },
+    {
+      "users": 50,
+      "repetition": 2,
+      "exitCode": 0,
+      "requests": 3390,
+      "p95": 80.32551,
+      "failedRate": 0,
+      "feedP95": 64.72019999999999,
+      "historyP95": 84.8432
+    },
+    {
+      "users": 50,
+      "repetition": 3,
+      "exitCode": 0,
+      "requests": 3338,
+      "p95": 82.186825,
+      "failedRate": 0,
+      "feedP95": 72.70214,
+      "historyP95": 86.16463999999999
+    },
+    {
+      "users": 100,
+      "repetition": 1,
+      "exitCode": 0,
+      "requests": 3472,
+      "p95": 181.97112,
+      "failedRate": 0,
+      "feedP95": 148.31385,
+      "historyP95": 189.709925
+    },
+    {
+      "users": 100,
+      "repetition": 2,
+      "exitCode": 0,
+      "requests": 3332,
+      "p95": 190.840845,
+      "failedRate": 0,
+      "feedP95": 167.8658,
+      "historyP95": 194.119475
+    },
+    {
+      "users": 100,
+      "repetition": 3,
+      "exitCode": 0,
+      "requests": 3278,
+      "p95": 198.02558,
+      "failedRate": 0,
+      "feedP95": 166.76926999999998,
+      "historyP95": 205.09246
+    }
+  ]
+}

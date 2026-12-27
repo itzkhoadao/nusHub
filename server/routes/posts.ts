@@ -78,46 +78,7 @@ router.get("/", async (req, res) => {
         )`
       : "false";
 
-    let query = `
-      SELECT 
-        p.*,
-        COALESCE(p.published_at, p.created_at) as post_date,
-        CASE 
-          WHEN p.is_anonymous = true THEN 'Anonymous'
-          WHEN p.user_id IS NULL THEN '[Deleted user]'
-          ELSE u.username
-        END as username,
-        CASE
-          WHEN p.is_anonymous = true THEN NULL
-          ELSE u.avatar_url
-        END as avatar_url,
-        CASE
-          WHEN p.is_anonymous = true THEN NULL
-          ELSE u.avatar_storage_key
-        END as avatar_storage_key,
-        COUNT(DISTINCT c.id) as comment_count,
-        COUNT(DISTINCT pa.id) as attachment_count,
-        COALESCE(
-          jsonb_agg(
-            DISTINCT jsonb_build_object(
-              'id', pa.id,
-              'original_name', pa.original_name,
-              'storage_key', pa.storage_key,
-              'mime_type', pa.mime_type,
-              'file_size', pa.file_size,
-              'file_url', pa.file_url
-            )
-          ) FILTER (WHERE pa.id IS NOT NULL),
-          '[]'::jsonb
-        ) as attachments,
-        ${upvotedSelect} as upvoted
-      FROM posts p
-      LEFT JOIN users u ON p.user_id = u.id
-      LEFT JOIN comments c ON c.post_id = p.id
-      LEFT JOIN post_attachments pa ON pa.post_id = p.id
-      WHERE p.group_id IS NULL
-    `;
-
+    let query = `WITH page AS (SELECT p.* FROM posts p WHERE p.group_id IS NULL`;
     if (moduleFilter) {
       query += ` AND p.module_year=$${params.push(moduleFilter.year)} AND p.module_code=$${params.push(moduleFilter.code)}`;
     }
@@ -136,13 +97,28 @@ router.get("/", async (req, res) => {
       query += ` AND (p.title ILIKE $${params.length} OR p.content ILIKE $${params.length})`;
     }
 
-    query += ` GROUP BY p.id, u.username, u.avatar_url, u.avatar_storage_key`;
-    query +=
-      sort === "popular"
-        ? " ORDER BY p.upvotes DESC, COALESCE(p.published_at, p.created_at) DESC, p.id DESC"
-        : " ORDER BY COALESCE(p.published_at, p.created_at) DESC, p.id DESC";
-
-    query += ` LIMIT 50 OFFSET $${params.push(offset)}`;
+    const order = sort === "popular"
+      ? "p.upvotes DESC, COALESCE(p.published_at, p.created_at AT TIME ZONE 'UTC') DESC, p.id DESC"
+      : "COALESCE(p.published_at, p.created_at AT TIME ZONE 'UTC') DESC, p.id DESC";
+    query += ` ORDER BY ${order} LIMIT 50 OFFSET $${params.push(offset)})
+      SELECT p.*, COALESCE(p.published_at,p.created_at) AS post_date,
+        CASE WHEN p.is_anonymous THEN 'Anonymous' WHEN p.user_id IS NULL THEN '[Deleted user]' ELSE u.username END AS username,
+        CASE WHEN p.is_anonymous THEN NULL ELSE u.avatar_url END AS avatar_url,
+        CASE WHEN p.is_anonymous THEN NULL ELSE u.avatar_storage_key END AS avatar_storage_key,
+        comments.total AS comment_count,
+        attachments.total AS attachment_count,
+        COALESCE(attachments.items,'[]'::jsonb) AS attachments,
+        ${upvotedSelect} AS upvoted
+      FROM page p
+      LEFT JOIN users u ON u.id=p.user_id
+      CROSS JOIN LATERAL (SELECT count(*) AS total FROM comments c WHERE c.post_id=p.id) comments
+      CROSS JOIN LATERAL (
+        SELECT count(*) AS total, jsonb_agg(jsonb_build_object(
+          'id',pa.id,'original_name',pa.original_name,'storage_key',pa.storage_key,
+          'mime_type',pa.mime_type,'file_size',pa.file_size,'file_url',pa.file_url
+        ) ORDER BY pa.created_at,pa.id) AS items FROM post_attachments pa WHERE pa.post_id=p.id
+      ) attachments
+      ORDER BY ${order}`;
     const result = await pool.query(query, params);
     const posts = await Promise.all(result.rows.map(addDownloadUrlsToPost));
     res.json(await addResolvedAvatarUrls(posts));

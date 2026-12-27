@@ -2,10 +2,11 @@ import { count, observe } from "../observability/metrics";
 import { lockDirectContact } from "../auth/contactPolicy";
 import { randomUUID } from "node:crypto";
 import { pool } from "../db";
-import { getMessageById } from "../routes/conversations";
+
 import { getSocketServer } from "../socket";
 
-export type PublishMessage = (userId: string, message: Awaited<ReturnType<typeof getMessageById>>) => Promise<void>;
+export type MessageNotice = {id:string; conversation_id:string; sequence:string};
+export type PublishMessage = (userId: string, message: MessageNotice) => Promise<void>;
 
 export async function dispatchMessageEvents(publish?: PublishMessage) {
   const io = getSocketServer();
@@ -24,14 +25,15 @@ export async function dispatchMessageEvents(publish?: PublishMessage) {
   for (const event of events.rows) {
     try {
       const started = performance.now();
-      const message = await getMessageById(event.message_id);
+      const result=await pool.query<MessageNotice & {sender_id:string|null}>("SELECT id,conversation_id,sequence::text,sender_id FROM messages WHERE id=$1",[event.message_id]);
+      const message=result.rows[0];
       if (message) {
         const delivery = await pool.connect();
         try {
           await delivery.query("BEGIN");
           const blocked = message.sender_id && await lockDirectContact(delivery,message.conversation_id,message.sender_id);
           const participants = await delivery.query("SELECT user_id FROM conversation_participants WHERE conversation_id=$1", [message.conversation_id]);
-          for (const participant of participants.rows) if(!blocked || participant.user_id===message.sender_id) await send(participant.user_id,message);
+          for (const participant of participants.rows) if(!blocked || participant.user_id===message.sender_id) await send(participant.user_id,{id:message.id,conversation_id:message.conversation_id,sequence:message.sequence});
           await delivery.query("COMMIT");
         } catch(error){await delivery.query("ROLLBACK");throw error;} finally {delivery.release();}
       }

@@ -408,6 +408,17 @@ router.get("/", authenticate, async (req, res) => {
   }
 });
 
+router.get("/:id/messages/:messageId",authenticate,async(req,res,next)=>{
+  try{
+    const id=String(req.params.id),messageId=String(req.params.messageId);
+    if(![id,messageId].every(value=>/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value))){res.sendStatus(404);return;}
+    const match=await pool.query("SELECT 1 FROM messages m JOIN conversation_participants p ON p.conversation_id=m.conversation_id WHERE m.id=$1 AND m.conversation_id=$2 AND p.user_id=$3",[messageId,id,req.user.id]);
+    if(!match.rowCount){res.sendStatus(404);return;}
+    const message=await getMessageById(messageId);
+    if(!message){res.sendStatus(404);return;}
+    res.set("Cache-Control","private, no-store").json(message);
+  }catch(error){next(error);}
+});
 // GET /api/conversations/:id/messages
 // Loads message history for a conversation the logged-in user belongs to.
 router.get("/:id/messages", authenticate, async (req, res) => {
@@ -425,7 +436,11 @@ router.get("/:id/messages", authenticate, async (req, res) => {
     if ((before !== undefined && !validCursor(before)) || (after !== undefined && !validCursor(after)) || (before !== undefined && after !== undefined)) return res.status(400).json({ error: "Invalid cursor" });
 
     const result = await pool.query(
-      `SELECT
+      `WITH page AS (SELECT * FROM messages WHERE conversation_id=$1
+        AND ($2::bigint IS NULL OR sequence < $2)
+        AND ($3::bigint IS NULL OR sequence > $3)
+        ORDER BY sequence ${after === undefined ? "DESC" : "ASC"} LIMIT 50)
+       SELECT
          m.id, m.sequence::text AS sequence,
          m.conversation_id,
          m.sender_id,
@@ -450,7 +465,7 @@ router.get("/:id/messages", authenticate, async (req, res) => {
            THEN 'seen'
            ELSE 'sent'
          END AS status
-       FROM messages m
+       FROM page m
        LEFT JOIN users u ON u.id = m.sender_id
        LEFT JOIN messages reply_message
          ON reply_message.id = m.reply_to_message_id
@@ -491,11 +506,7 @@ router.get("/:id/messages", authenticate, async (req, res) => {
          FROM conversation_participants cp
          WHERE cp.conversation_id = m.conversation_id
        ) read_state ON true
-       WHERE m.conversation_id = $1
-       AND ($2::bigint IS NULL OR m.sequence < $2)
-       AND ($3::bigint IS NULL OR m.sequence > $3)
-       ORDER BY CASE WHEN $3::bigint IS NOT NULL THEN m.sequence END ASC, m.sequence DESC
-       LIMIT 50`,
+       ORDER BY m.sequence ${after === undefined ? "DESC" : "ASC"}`,
       [id, before ?? null, after ?? null],
     );
 

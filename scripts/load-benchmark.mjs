@@ -24,7 +24,7 @@ const conversations=[];
 const children=[];
 const metricsToken=randomUUID()+randomUUID();
 const env={...process.env,NODE_ENV:"test",DATABASE_URL:database,REDIS_URL:redis,JWT_SECRET:secret,CLIENT_URL:"http://127.0.0.1:5520",
-  METRICS_TOKEN:metricsToken,OTEL_METRICS_URL:"",API_RATE_LIMIT_MAX:"100000",AI_ENABLED:"false",GEMINI_API_KEY:"",R2_ACCOUNT_ID:"",R2_ACCESS_KEY_ID:"",R2_SECRET_ACCESS_KEY:"",R2_BUCKET_NAME:"",R2_PUBLIC_BASE_URL:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false"};
+  METRICS_TOKEN:metricsToken,OTEL_METRICS_URL:"",API_RATE_LIMIT_MAX:"10000000",AI_ENABLED:"false",GEMINI_API_KEY:"",R2_ACCOUNT_ID:"",R2_ACCESS_KEY_ID:"",R2_SECRET_ACCESS_KEY:"",R2_BUCKET_NAME:"",R2_PUBLIC_BASE_URL:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false"};
 const bases=["http://127.0.0.1:5521","http://127.0.0.1:5522"];
 function launch(file,extra={}){
   const child=spawn(process.execPath,["--import","tsx",file],{cwd:serverRoot,env:{...env,...extra},stdio:["ignore","ignore","inherit"]});children.push(child);return child;
@@ -55,14 +55,22 @@ try{
     try{
       await writeFile(fixtures,JSON.stringify(users.map((id,index)=>({token:token(id),conversationId:conversations[Math.floor(index/2)]}))));
       const results=[];
-      for(const count of [10,50,100])for(let run=0;run<3;run++){
+      const runtimeSamples=[];
+      const duration=process.env.K6_DURATION??"5s";
+      const concurrency=(process.env.K6_USERS??"10,50,100").split(",").map(Number);
+      const repetitions=Number(process.env.K6_REPETITIONS??3);
+      const targetBases=process.env.K6_REPLICAS==="1"?[bases[0]]:bases;
+      for(const count of concurrency)for(let run=0;run<repetitions;run++){
         const output=join(temporary,"summary.json");
-        const processHandle=spawn(process.env.K6_BINARY,["run","--quiet","--summary-export",output,"scripts/http-load.k6.js"],{cwd:fileURLToPath(new URL("../",import.meta.url)),env:{...process.env,K6_NO_USAGE_REPORT:"true",FIXTURES_FILE:fixtures,VUS:String(count),DURATION:"5s",BASE_URL:bases[0]},stdio:"inherit"});
-        const [code]=await once(processHandle,"exit");
+        const processHandle=spawn(process.env.K6_BINARY,["run","--quiet","--summary-export",output,"scripts/http-load.k6.js"],{cwd:fileURLToPath(new URL("../",import.meta.url)),env:{...process.env,K6_NO_USAGE_REPORT:"true",FIXTURES_FILE:fixtures,VUS:String(count),DURATION:duration,BASE_URLS:targetBases.join(",")},stdio:"inherit"});
+        let sampling=false;
+        const sample=async()=>{if(sampling)return;sampling=true;try{const replicas=await Promise.all(targetBases.map(async base=>(await fetch(base+"/internal/metrics",{headers:{Authorization:"Bearer "+metricsToken},signal:AbortSignal.timeout(2000)})).json()));runtimeSamples.push({at:Date.now(),users:count,run:run+1,replicas:replicas.map(r=>({runtime:r.runtime,pool:r.pool,errors:r.rates?.errors}))});}catch{}finally{sampling=false;}};
+        const timer=setInterval(()=>void sample(),10000);
+        const [code]=await once(processHandle,"exit");clearInterval(timer);await sample();
         const metrics=JSON.parse(await readFile(output,"utf8")).metrics;
-        results.push({users:count,repetition:run+1,exitCode:code,requests:metrics.http_reqs.count,p95:metrics.http_req_duration["p(95)"],failedRate:metrics.http_req_failed.value});
+        results.push({users:count,repetition:run+1,exitCode:code,requests:metrics.http_reqs.count,p95:metrics.http_req_duration["p(95)"],failedRate:metrics.http_req_failed.value,feedP95:metrics["http_req_duration{name:feed}"]?.["p(95)"],historyP95:metrics["http_req_duration{name:history}"]?.["p(95)"]});
       }
-      await writeFile(new URL("../docs/k6-load-report.json",import.meta.url),JSON.stringify({version:"k6 1.2.3",duration:"5s",dataset:{users:100,conversations:50,messages:12500,posts:250},results},null,2)+"\n");
+      await writeFile(new URL("../docs/"+(process.env.K6_REPORT??"k6-milestone7-report.json"),import.meta.url),JSON.stringify({version:"k6 1.2.3",duration,replicas:targetBases.length,runtimeSamples,dataset:{users:100,conversations:50,messages:12500,posts:250},results},null,2)+"\n");
     }finally{await rm(temporary,{recursive:true,force:true});}
     if(process.env.K6_ONLY==="true")return;
   }
@@ -72,11 +80,11 @@ try{
     sockets.push(socket);const connected=once(socket,"connect");socket.connect();await Promise.race([connected,sleep(5000,undefined,{ref:false}).then(()=>{throw new Error("Socket timeout");})]);
   }
   const data=new Map();
+  const byMessageId=new Map();
+  const earlyNotices=new Map();
   sockets.forEach((socket,index)=>socket.on("message:new",message=>{
-    if(index%2===1&&message.body?.startsWith("bench:")){
-      const entry=data.get(message.body);
-      if(entry){entry.received++;entry.lag??=performance.now()-entry.start;}
-    }
+    if(index%2===1){const key=byMessageId.get(message.id);const entry=key?data.get(key):undefined;
+      if(entry){entry.received++;entry.lag??=performance.now()-entry.start;}else earlyNotices.set(message.id,performance.now());}
   }));
   async function run(count,seconds,measure){
     const samples={feed:[],history:[],send:[]};
@@ -93,7 +101,7 @@ try{
         const url=type==="feed"?"/api/posts":"/api/conversations/"+conversations[Math.floor(index/2)]+"/messages";
         try{
           const response=await fetch(bases[index%2]+url,{method:type==="send"?"POST":"GET",headers:headers(users[index]),body:type==="send"?JSON.stringify({body}):undefined,signal:AbortSignal.timeout(8000)});
-          await response.text();total++;
+          if(type==="send"&&response.ok){const message=await response.json();byMessageId.set(message.id,body);const early=earlyNotices.get(message.id);if(early){const entry=data.get(body);entry.received++;entry.lag=early-entry.start;earlyNotices.delete(message.id);}}else await response.text();total++;
           if(response.status===429||response.status===503)rejected++;
           else if(!response.ok)errors++;
           else samples[type].push(performance.now()-start);
@@ -115,6 +123,7 @@ try{
   const sentAt=performance.now();data.set(body,{start:sentAt,received:0});
   const response=await fetch(bases[0]+"/api/conversations/"+conversations[0]+"/messages",{method:"POST",headers:headers(users[0]),body:JSON.stringify({body})});
   assert.equal(response.status,201);
+  byMessageId.set((await response.json()).id,body);
   assert.equal(data.get(body).received,0);
   const restored=performance.now();worker=launch("messageWorker.ts",{WORKER_METRICS_PORT:"5523"});
   while(!data.get(body).received&&performance.now()-restored<10000)await sleep(100);
