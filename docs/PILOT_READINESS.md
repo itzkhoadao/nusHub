@@ -24,3 +24,7 @@ The local demo is independent of the private pilot. The pilot should use a separ
 | Student pilot | Pending owner approval, participant consent and delivery of private invitations |
 
 Do not claim an official university affiliation or a public production pilot until the applicable gates are met. Recruitment must be voluntary. Invite a small cohort only after the owner confirms approved infrastructure, support contact and consent process. Collect only the minimum necessary feedback, keep reports private, and define a time-boxed pilot with a clear exit/deletion path.
+
+### Compiled deployment rehearsal
+
+Run `node scripts/pilot-deployment-rehearsal.mjs` from the repository root after building the server. It starts the compiled backend entry point, migrates the disposable database, connects Redis, uses invite-only registration, exercises a real HTTP recovery-relay request to a loopback receiver, resets the password, verifies old-session denial, signs in and deletes the synthetic account. This rehearsal is included in CI. No email is transmitted externally.
