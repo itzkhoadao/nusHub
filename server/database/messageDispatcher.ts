@@ -38,8 +38,8 @@ export async function dispatchMessageEvents(publish?: PublishMessage) {
         } catch(error){await delivery.query("ROLLBACK");throw error;} finally {delivery.release();}
       }
       observe("worker.dispatch",performance.now()-started);
-      count("worker.published");
-      await pool.query("UPDATE message_outbox SET published_at=now(),lease_token=NULL,lease_until=NULL WHERE id=$1 AND lease_token=$2", [event.id,token]);
+      const acknowledged=await pool.query("UPDATE message_outbox SET published_at=now(),lease_token=NULL,lease_until=NULL WHERE id=$1 AND lease_token=$2", [event.id,token]);
+      if(acknowledged.rowCount)count("worker.published");else count("worker.lease_lost");
     } catch {
       count("worker.failed_attempt");
       await pool.query(

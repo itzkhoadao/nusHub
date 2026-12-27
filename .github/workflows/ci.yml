@@ -72,6 +72,8 @@ jobs:
           npx tsx evaluation/retrievalBenchmarkCli.ts
           npx tsx database/accountSafetyIntegrationCli.ts
           npx tsx database/pilotIntegrationCli.ts
+          npx tsx database/hotRoomBenchmarkCli.ts
+          npx tsx database/outboxFailureIntegrationCli.ts
           node ../scripts/pilot-deployment-rehearsal.mjs
       - name: Install browser acceptance dependencies
         working-directory: client

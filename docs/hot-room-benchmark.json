@@ -1,0 +1,23 @@
+{
+  "report": [
+    {
+      "scenario": "hot-room",
+      "concurrentWrites": 100,
+      "rooms": 1,
+      "totalMs": 149.33659999999998,
+      "p95Ms": 141.5761,
+      "maxMs": 146.81600000000003,
+      "duplicateSequences": 0
+    },
+    {
+      "scenario": "many-rooms",
+      "concurrentWrites": 100,
+      "rooms": 10,
+      "totalMs": 38.20060000000001,
+      "p95Ms": 35.11929999999995,
+      "maxMs": 36.25810000000001,
+      "duplicateSequences": 0
+    }
+  ],
+  "rollback": "passed"
+}

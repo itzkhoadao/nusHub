@@ -19,8 +19,10 @@ export function createMetricsRouter(){
         COALESCE(avg(EXTRACT(EPOCH FROM (published_at-created_at))*1000) FILTER(WHERE published_at>NOW()-interval '5 minutes'),0)::float AS recent_delivery_ms
         FROM message_outbox`);
       const metrics=snapshot();
+      const queueStatus=queue.rows[0];
+      const alerts=[...(queueStatus.oldest_ms>10000?["outbox_oldest_over_10s"]:[]),...(queueStatus.failed>0?["outbox_quarantined_events"]:[]),...(pool.waitingCount>0?["database_pool_waiting"]:[])];
       const requests=metrics.counters["http.requests"]??0;
-      res.set("Cache-Control","private, no-store").json({...metrics,rates:{errors:requests?(metrics.counters["http.errors"]??0)/requests:0,rejections:requests?(metrics.counters["http.rejected"]??0)/requests:0},queue:queue.rows[0],pool:{total:pool.totalCount,idle:pool.idleCount,waiting:pool.waitingCount}});
+      res.set("Cache-Control","private, no-store").json({...metrics,alerts,rates:{errors:requests?(metrics.counters["http.errors"]??0)/requests:0,rejections:requests?(metrics.counters["http.rejected"]??0)/requests:0},queue:queue.rows[0],pool:{total:pool.totalCount,idle:pool.idleCount,waiting:pool.waitingCount}});
     }catch(error){next(error);}
   });return router;
 }
