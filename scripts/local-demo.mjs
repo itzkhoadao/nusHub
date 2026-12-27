@@ -19,9 +19,12 @@ function launch(cwd,args,extra={}){
 const apiPorts=[5511,5512];
 for(const port of apiPorts)launch("server",["--import","tsx","database/communityBrowserServer.ts"],{PORT:String(port)});
 launch("server",["--import","tsx","messageWorker.ts"],{WORKER_METRICS_PORT:"5514"});
-launch("client",["node_modules/vite/bin/vite.js","--host","127.0.0.1","--port","5513","--strictPort"],{VITE_API_URL:origin,VITE_SOCKET_WEBSOCKET_ONLY:"true"});
+launch("client",["node_modules/vite/bin/vite.js","--host","127.0.0.1","--port","5513","--strictPort"],{VITE_API_URL:origin,VITE_SOCKET_WEBSOCKET_ONLY:process.env.LOCAL_SOCKET_POLLING==="true"?"false":"true"});
 let cursor=0;
 const backend=()=>apiPorts[cursor++%apiPorts.length];
+const socketAffinities=new Map();
+// Engine.IO sessions require the same replica during polling and upgrade.
+function socketBackend(path){const sid=new URL(path,origin).searchParams.get("sid");return sid&&socketAffinities.get(sid)||backend();}
 const isApi=path=>/^\/(api|health|socket\.io)(\/|\?|$)/.test(path);
 const proxy=http.createServer(async(req,res)=>{
   if(req.url==="/local-operations"){
@@ -37,15 +40,18 @@ const proxy=http.createServer(async(req,res)=>{
     res.setHeader("Content-Type","application/json");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(result));return;
   }
   if(req.url?.startsWith("/internal/")){res.writeHead(404).end();return;}
-  const target=http.request({host:"127.0.0.1",port:isApi(req.url??"")?backend():5513,path:req.url,method:req.method,headers:req.headers},upstream=>{
-    res.writeHead(upstream.statusCode??502,upstream.headers);upstream.pipe(res);
+  const targetPort=req.url?.startsWith("/socket.io")?socketBackend(req.url):isApi(req.url??"")?backend():5513;
+  const target=http.request({host:"127.0.0.1",port:targetPort,path:req.url,method:req.method,headers:req.headers},upstream=>{
+    if(req.url?.startsWith("/socket.io") && !new URL(req.url,origin).searchParams.has("sid") && req.method==="GET"){
+      const chunks=[];upstream.on("data",chunk=>chunks.push(chunk));upstream.on("end",()=>{const body=Buffer.concat(chunks);try{const handshake=JSON.parse(body.toString().slice(1));if(handshake.sid)socketAffinities.set(handshake.sid,targetPort);if(socketAffinities.size>10000)socketAffinities.delete(socketAffinities.keys().next().value);}catch{}res.writeHead(upstream.statusCode??502,upstream.headers);res.end(body);});
+    }else{res.writeHead(upstream.statusCode??502,upstream.headers);upstream.pipe(res);}
   });
   target.on("error",()=>{if(!res.headersSent)res.writeHead(502);res.end();});
   req.pipe(target);
 });
-// The fixture uses WebSocket-only transport through the proxy, avoiding polling affinity requirements.
+// WebSocket upgrades reuse the Engine.IO session affinity, when present.
 proxy.on("upgrade",(req,socket,head)=>{
-  const port=req.url?.startsWith("/socket.io")?backend():5513;
+  const port=req.url?.startsWith("/socket.io")?socketBackend(req.url):5513;
   const target=http.request({host:"127.0.0.1",port,path:req.url,method:req.method,headers:req.headers});
   target.on("upgrade",(response,upstream,upstreamHead)=>{
     socket.write("HTTP/1.1 101 Switching Protocols\r\n"+Object.entries(response.headers).map(([k,v])=>k+": "+v).join("\r\n")+"\r\n\r\n");
