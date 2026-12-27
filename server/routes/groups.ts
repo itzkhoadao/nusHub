@@ -407,9 +407,22 @@ router.post("/:id/posts", authenticate, async (req, res) => {
 // PATCH /api/groups/:id/members/:userId/admin — promote or demote a member.
 router.put("/:id/members/me", authenticate, async (req, res) => {
   try {
-    const group = await pool.query("SELECT id FROM study_groups WHERE id = $1", [req.params.id]);
-    if (!group.rowCount) return res.status(404).json({ error: "Group not found" });
-    await pool.query("INSERT INTO group_members (group_id, user_id, role) VALUES ($1, $2, 'member') ON CONFLICT (group_id, user_id) DO NOTHING", [req.params.id, req.user.id]);
+    const result = await pool.query(
+      `WITH target AS (SELECT id, creator_id FROM study_groups WHERE id=$1 FOR UPDATE),
+       inserted AS (
+         INSERT INTO group_members(group_id,user_id,role)
+         SELECT id,$2,CASE WHEN creator_id=$2 THEN 'admin' ELSE 'member' END FROM target
+         ON CONFLICT (group_id,user_id) DO NOTHING RETURNING group_id
+       ), notified AS (
+         INSERT INTO notifications(id,recipient_id,actor_id,type,message,link_path)
+         SELECT gen_random_uuid(),target.creator_id,$2,'group_join','A student joined your study group.','/groups/'||target.id
+         FROM target JOIN inserted ON inserted.group_id=target.id
+         WHERE target.creator_id IS NOT NULL AND target.creator_id<>$2
+         RETURNING id
+       )
+       SELECT EXISTS(SELECT 1 FROM target) AS found`, [req.params.id, req.user.id],
+    );
+    if (!result.rows[0].found) return res.status(404).json({ error: "Group not found" });
     res.json({ joined: true });
   } catch (err) {
     respondWithCaughtError(req, res, err);
@@ -418,10 +431,15 @@ router.put("/:id/members/me", authenticate, async (req, res) => {
 
 router.delete("/:id/members/me", authenticate, async (req, res) => {
   try {
-    const group = await pool.query("SELECT creator_id FROM study_groups WHERE id = $1", [req.params.id]);
-    if (!group.rowCount) return res.status(404).json({ error: "Group not found" });
-    if (String(group.rows[0].creator_id) === String(req.user.id)) return res.status(400).json({ error: "The group creator cannot leave the group" });
-    await pool.query("DELETE FROM group_members WHERE group_id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    const result = await pool.query(
+      `WITH target AS (SELECT id,creator_id FROM study_groups WHERE id=$1 FOR UPDATE),
+       removed AS (DELETE FROM group_members gm USING target
+         WHERE gm.group_id=target.id AND gm.user_id=$2 AND target.creator_id IS DISTINCT FROM $2 RETURNING gm.user_id)
+       SELECT EXISTS(SELECT 1 FROM target) AS found,
+              EXISTS(SELECT 1 FROM target WHERE creator_id=$2) AS is_creator`, [req.params.id, req.user.id],
+    );
+    if (!result.rows[0].found) return res.status(404).json({ error: "Group not found" });
+    if (result.rows[0].is_creator) return res.status(400).json({ error: "The group creator cannot leave the group" });
     res.json({ joined: false });
   } catch (err) {
     respondWithCaughtError(req, res, err);

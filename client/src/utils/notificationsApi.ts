@@ -6,7 +6,7 @@ export type AppNotification = {
   recipient_id: string;
   actor_id: string | null; // user who causes the noti
   actor_username?: string | null;
-  type: "comment_reply" | "comment_upvote" | "post_comment" | "post_upvote";
+  type: "comment_reply" | "comment_upvote" | "post_comment" | "post_upvote" | "group_join";
   post_id: string | null;
   comment_id: string | null;
   message: string;

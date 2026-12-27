@@ -59,6 +59,8 @@ router.get("/", async (req, res) => {
   // do not use authenticate => can view posts without logging in
   try {
     const { topic, sort, search } = req.query;
+    const offset = req.query.offset === undefined ? 0 : Number(req.query.offset);
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) return res.status(400).json({ error: "Invalid feed offset" });
     const userId = getOptionalUserId(req);
     const params = [];
 
@@ -122,9 +124,10 @@ router.get("/", async (req, res) => {
     query += ` GROUP BY p.id, u.username, u.avatar_url, u.avatar_storage_key`;
     query +=
       sort === "popular"
-        ? " ORDER BY p.upvotes DESC, COALESCE(p.published_at, p.created_at) DESC"
+        ? " ORDER BY p.upvotes DESC, COALESCE(p.published_at, p.created_at) DESC, p.id DESC"
         : " ORDER BY COALESCE(p.published_at, p.created_at) DESC, p.id DESC";
 
+    query += ` LIMIT 50 OFFSET $${params.push(offset)}`;
     const result = await pool.query(query, params);
     const posts = await Promise.all(result.rows.map(addDownloadUrlsToPost));
     res.json(await addResolvedAvatarUrls(posts));

@@ -78,6 +78,13 @@ try {
   const [sender, recipient] = pages;
   await sender.getByRole("button",{name:"Load older messages"}).click();
   await sender.getByText("history 151",{exact:true}).first().waitFor();
+  for (const oldest of [101,51,1]) {
+    await sender.getByRole("button",{name:"Load older messages"}).click();
+    await sender.getByText("history "+oldest,{exact:true}).first().waitFor();
+  }
+  assert.equal(await sender.locator(".chat-message-body").count(),250);
+  const uniqueHistory = new Set(await sender.locator(".chat-message-body").allTextContents());
+  assert.equal(uniqueHistory.size,250);
   const message = "crash recovery " + randomUUID();
   await sender.getByPlaceholder("Write a message...").fill(message);
   await sender.getByRole("button",{name:"Send",exact:true}).click();

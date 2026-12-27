@@ -1,5 +1,6 @@
 import express from "express";
 import { createHash } from "node:crypto";
+import { readRequiredIdempotencyKey, requestFingerprint } from "../middleware/idempotency";
 import type { PoolClient } from "pg";
 import { pool } from "../db";
 import authenticate from "../middleware/authenticate";
@@ -609,8 +610,8 @@ router.post("/:id/messages", authenticate, async (req, res) => {
 
     // the message that this message is replying to
     const replyToMessageId = req.body.reply_to_message_id || null;
-    const messageKey = req.get("Idempotency-Key")!;
-    const requestHash = createHash("sha256").update(JSON.stringify({ body, attachments, replyToMessageId })).digest("hex");
+    const messageKey = readRequiredIdempotencyKey(req);
+    const requestHash = requestFingerprint(req);
 
     if (attachments.length > MAX_ATTACHMENTS_PER_MESSAGE) {
       return res.status(400).json({ error: "You can attach up to 5 files" });
@@ -679,7 +680,7 @@ router.post("/:id/messages", authenticate, async (req, res) => {
       const existing = await client.query("SELECT id, request_hash FROM messages WHERE conversation_id = $1 AND sender_id = $2 AND client_message_key = $3", [id, req.user.id, messageKey]);
       if (existing.rowCount) {
         await client.query("COMMIT");
-        if (existing.rows[0].request_hash !== requestHash) return res.status(409).json({ error: "Message key already used" });
+        if (existing.rows[0].request_hash !== requestHash && existing.rows[0].request_hash !== createHash("sha256").update(JSON.stringify({ body, attachments, replyToMessageId })).digest("hex")) return res.status(409).json({ error: "Message key already used" });
         return res.status(201).json(await getMessageById(existing.rows[0].id, client));
       }
       const result = await client.query(

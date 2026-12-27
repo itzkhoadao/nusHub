@@ -301,6 +301,8 @@ export default function ChatPage() {
   // replace loadMessages()
   const [olderPages, setOlderPages] = useState<Record<string, ChatMessage[]>>({});
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const confirmedSequences = useRef(new Map<string,string>());
+  const previousNewest = useRef<string | undefined>(undefined);
   const messagesQuery = useQuery({
     queryKey:
       userId && conversationId
@@ -308,17 +310,30 @@ export default function ChatPage() {
         : ["messages", "guest", "idle"],
     queryFn: async () => {
       const id = conversationId as string;
-      const cached = queryClient.getQueryData<ChatMessage[]>(messagesKey(userId!, id));
-      if (!cached?.length) return getMessages(id);
-      let merged: ChatMessage[] = [];
-      let cursor = (BigInt(cached[0].sequence) - 1n).toString();
+      const key = messagesKey(userId!, id);
+      const cached = queryClient.getQueryData<ChatMessage[]>(key);
+      let cursor = confirmedSequences.current.get(id);
+      if (!cached?.length || cursor === undefined) {
+        const latest = await getMessages(id);
+        confirmedSequences.current.set(id, latest.at(-1)?.sequence ?? "0");
+        return latest;
+      }
+      let merged = [...cached];
+      // The cursor advances only on a successful history response. Socket events
+      // may arrive out of order and cannot advance the durable catch-up position.
       for (;;) {
         const page = await getMessages(id, { after: cursor });
         for (const message of page) merged = appendMessage(merged, message);
-        if (page.length < 50) break;
-        cursor = page[page.length - 1].sequence;
-      }
+        if (page.length) {
+          cursor = page[page.length - 1].sequence;
 
+        }
+        if (page.length < 50) break;
+      }
+      for (const message of queryClient.getQueryData<ChatMessage[]>(key) ?? []) {
+        if (!merged.some(item => item.id === message.id)) merged = appendMessage(merged, message);
+      }
+      confirmedSequences.current.set(id, cursor);
       return merged;
     },
     refetchInterval: 5000,
@@ -609,13 +624,16 @@ export default function ChatPage() {
     const conversationChanged =
       previousConversationIdRef.current !== conversationId;
 
+    const newest = messages.at(-1)?.id;
+    if (!conversationChanged && previousNewest.current === newest) return;
+    previousNewest.current = newest;
     messagesEndRef.current?.scrollIntoView({
       behavior: conversationChanged ? "auto" : "smooth",
       block: "end",
     });
 
     previousConversationIdRef.current = conversationId;
-  }, [conversationId, messages.length]);
+  }, [conversationId, messages]);
 
   useEffect(() => {
     setReplyingTo(null);

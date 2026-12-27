@@ -24,6 +24,11 @@ const TOPICS = [
 
 export default function HomePage() {
   const [posts, setPosts] = useState([]);
+  const [nextOffset, setNextOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const requestVersion = useRef(0);
+  const activeSearch = useRef("");
   const [topic, setTopic] = useState("All");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("recent");
@@ -41,11 +46,13 @@ export default function HomePage() {
 
   // asks the backend for posts
   // URLSearchParams safely builds query strings
-  const fetchPosts = useCallback(async (searchText = searchRef.current) => {
-    setLoading(true);
+  const fetchPosts = useCallback(async (searchText = searchRef.current, offset = 0) => {
+    const version = offset === 0 ? ++requestVersion.current : requestVersion.current;
+    if (offset === 0) { activeSearch.current = searchText; setLoading(true); setHasMore(false); }
+    else setLoadingMore(true);
 
     try {
-      const params = new URLSearchParams({ sort });
+      const params = new URLSearchParams({ sort, offset: String(offset) });
 
       if (topic !== "All") {
         params.set("topic", topic);
@@ -60,11 +67,14 @@ export default function HomePage() {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       }); // send a request to backend URL
       const data = await res.json(); // take the response
-      setPosts(data); // the page updates
+      if (!res.ok || !Array.isArray(data)) throw new Error("Could not load posts");
+      if (version !== requestVersion.current) return;
+      setPosts(current => offset === 0 ? data : [...current, ...data.filter(post => !current.some(existing => existing.id === post.id))]);
+      setNextOffset(offset + data.length); setHasMore(data.length === 50);
     } catch (err) {
       console.error("Failed to fetch posts:", err);
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) { setLoading(false); setLoadingMore(false); }
     }
   }, [sort, topic]);
 
@@ -277,6 +287,7 @@ export default function HomePage() {
                 post={post}
               />
             ))}
+            {hasMore && <button type="button" className="app-button-secondary" disabled={loadingMore} onClick={() => void fetchPosts(activeSearch.current, nextOffset)}>{loadingMore ? "Loading…" : "Load more discussions"}</button>}
           </div>
         )}
       </div>
