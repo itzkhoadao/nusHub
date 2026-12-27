@@ -75,6 +75,9 @@ const environmentSchema = z
     API_RATE_LIMIT_MAX: positiveInteger(500), // can make up to 500 API requests per 15-minute window
     AUTH_RATE_LIMIT_MAX: positiveInteger(30), // can make up to 30 auth-related requests per 15-minute window
     GOOGLE_CLIENT_ID: optionalString,
+    RECOVERY_MAIL_URL: optionalUrl,
+    RECOVERY_MAIL_TOKEN: optionalString,
+    ACCOUNT_FILE_CLEANUP_ENABLED: booleanFromEnvironment.default(false),
     R2_ACCOUNT_ID: optionalString,
     R2_ACCESS_KEY_ID: optionalString,
     R2_SECRET_ACCESS_KEY: optionalString,

@@ -1,3 +1,4 @@
+import { lockDirectContact } from "../auth/contactPolicy";
 import { randomUUID } from "node:crypto";
 import { pool } from "../db";
 import { getMessageById } from "../routes/conversations";
@@ -23,8 +24,14 @@ export async function dispatchMessageEvents(publish?: PublishMessage) {
     try {
       const message = await getMessageById(event.message_id);
       if (message) {
-        const participants = await pool.query("SELECT user_id FROM conversation_participants WHERE conversation_id=$1", [message.conversation_id]);
-        for (const participant of participants.rows) await send(participant.user_id, message);
+        const delivery = await pool.connect();
+        try {
+          await delivery.query("BEGIN");
+          const blocked = message.sender_id && await lockDirectContact(delivery,message.conversation_id,message.sender_id);
+          const participants = await delivery.query("SELECT user_id FROM conversation_participants WHERE conversation_id=$1", [message.conversation_id]);
+          for (const participant of participants.rows) if(!blocked || participant.user_id===message.sender_id) await send(participant.user_id,message);
+          await delivery.query("COMMIT");
+        } catch(error){await delivery.query("ROLLBACK");throw error;} finally {delivery.release();}
       }
       await pool.query("UPDATE message_outbox SET published_at=now(),lease_token=NULL,lease_until=NULL WHERE id=$1 AND lease_token=$2", [event.id,token]);
     } catch {

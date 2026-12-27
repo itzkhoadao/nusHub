@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import bcrypt from "bcryptjs";
+import request from "supertest";
+
+async function main(){
+  const database=new URL(process.env.DATABASE_URL??"");
+  assert.equal(database.pathname,"/nushub_integration_test");
+  assert.ok(["localhost","127.0.0.1"].includes(database.hostname));
+  const {pool}=await import("../db");
+  const {runMigrations}=await import("./migrate");
+  const {createApp}=await import("../app");
+  const {createAccessToken}=await import("../auth/tokens");
+  const {dispatchMessageEvents}=await import("./messageDispatcher");
+  const {processAccountFileCleanup}=await import("./accountFileCleanup");
+  const ids=Array.from({length:3},()=>randomUUID());
+  const tokens:string[]=[];
+  const app=createApp({recoveryDelivery:async(_email,token)=>{tokens.push(token);}});
+  const auth=(id:string,version=0)=>({Authorization:"Bearer "+createAccessToken(id,version),"Idempotency-Key":randomUUID()});
+  const anonymous=()=>({"Idempotency-Key":randomUUID()});
+  let conversationId:string|undefined;
+  let postId:string|undefined;
+  let reportId:string|undefined;
+  try{
+    await runMigrations();
+    const password=await bcrypt.hash("fixture password 123",10);
+    for(const id of ids)await pool.query("INSERT INTO users(id,username,email,password_hash) VALUES($1,$2,$3,$4)",[id,id,id+"@example.test",password]);
+    await pool.query("UPDATE users SET moderation_role='moderator' WHERE id=$1",[ids[2]]);
+    const post=await request(app).post("/api/posts").set(auth(ids[0])).send({title:"Fixture report",content:"fixture",topic:"General"}).expect(200);
+    postId=post.body.id;
+    const report=await request(app).post("/api/reports").set(auth(ids[1])).send({target_type:"post",target_id:postId,reason:"spam",affected_party:"me"}).expect(201);
+    reportId=report.body.id;
+    await request(app).get("/api/moderation/reports").set(auth(ids[0])).expect(403);
+    await request(app).get("/api/moderation/reports").set(auth(ids[2])).expect(200);
+    await request(app).patch("/api/moderation/reports/"+reportId).set(auth(ids[2])).send({status:"resolved",reason:"fixture review"}).expect(200);
+    assert.equal((await pool.query("SELECT count(*)::int AS count FROM moderation_audit WHERE report_id=$1",[reportId])).rows[0].count,1);
+    await pool.query("UPDATE users SET moderation_role='member' WHERE id=$1",[ids[2]]);
+    await request(app).get("/api/moderation/reports").set(auth(ids[2])).expect(403);
+    const direct=await request(app).post("/api/conversations/direct/"+ids[1]).set(auth(ids[0])).expect(200);
+    conversationId=direct.body.conversation.id;
+    const messages="/api/conversations/"+conversationId+"/messages";
+    const pending=await request(app).post(messages).set(auth(ids[0])).send({body:"queued before block"}).expect(201);
+    await request(app).put("/api/privacy/blocks/"+ids[0]).set(auth(ids[1])).expect(204);
+    await request(app).post(messages).set(auth(ids[0])).send({body:"blocked"}).expect(403);
+    await request(app).post(messages).set(auth(ids[1])).send({body:"blocked both ways"}).expect(403);
+    await request(app).post("/api/conversations/direct/"+ids[0]).set(auth(ids[1])).expect(403);
+    const deliveries:string[]=[];
+    await dispatchMessageEvents(async(user,message)=>{if(message?.id===pending.body.id)deliveries.push(user);});
+    assert.ok(!deliveries.includes(ids[1]));
+    await request(app).delete("/api/privacy/blocks/"+ids[0]).set(auth(ids[1])).expect(204);
+    await request(app).post(messages).set(auth(ids[0])).send({body:"unblocked"}).expect(201);
+    const recover="/api/auth/forgot-password";
+    const known=await request(app).post(recover).set(anonymous()).send({email:ids[0]+"@example.test"}).expect(202);
+    const unknown=await request(app).post(recover).set(anonymous()).send({email:"absent@example.test"}).expect(202);
+    assert.deepEqual(known.body,unknown.body);
+    assert.equal(tokens.length,1);
+    const reset="/api/auth/reset-password";
+    await request(app).post(reset).set(anonymous()).send({token:tokens[0],password:"replacement password 123"}).expect(204);
+    await request(app).post(reset).set(anonymous()).send({token:tokens[0],password:"replacement password 123"}).expect(400);
+    await request(app).get("/api/privacy/blocks").set(auth(ids[0])).expect(401);
+    await request(app).get("/api/privacy/blocks").set(auth(ids[0],1)).expect(200);
+    await request(app).delete("/api/privacy/account").set(auth(ids[0],1)).send({password:"replacement password 123",confirmation:"DELETE"}).expect(204);
+    await request(app).get("/api/privacy/blocks").set(auth(ids[0],1)).expect(401);
+    assert.equal((await pool.query("SELECT user_id FROM posts WHERE id=$1",[postId])).rows[0].user_id,null);
+    const cleanupKey="fixture/"+randomUUID();
+    await pool.query("INSERT INTO account_file_cleanup(storage_key) VALUES($1)",[cleanupKey]);
+    const removed:string[]=[];
+    await processAccountFileCleanup(async key=>{removed.push(key);});
+    assert.ok(removed.includes(cleanupKey));
+    assert.equal((await pool.query("SELECT 1 FROM account_file_cleanup WHERE storage_key=$1",[cleanupKey])).rowCount,0);
+    console.log("Account safety integration passed: roles, audit, revocation, blocking, queued delivery, token replay and deletion");
+  }finally{
+    if(reportId){await pool.query("DELETE FROM moderation_audit WHERE report_id=$1",[reportId]);await pool.query("DELETE FROM content_reports WHERE id=$1",[reportId]);}
+    if(postId)await pool.query("DELETE FROM posts WHERE id=$1",[postId]);
+    if(conversationId)await pool.query("DELETE FROM conversations WHERE id=$1",[conversationId]);
+    await pool.query("DELETE FROM users WHERE id=ANY($1::uuid[])",[ids]);
+    await pool.end();
+  }
+}
+void main().catch(error=>{console.error(error);process.exitCode=1;});

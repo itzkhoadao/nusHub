@@ -88,7 +88,7 @@ router.post("/login", async (req, res) => {
     ]);
 
     if (result.rows.length === 0) {
-      return res.status(401).json({ error: "No account with that email" });
+      return res.status(401).json({ error: "Invalid email or password" });
     }
 
     // Check password
@@ -103,11 +103,11 @@ router.post("/login", async (req, res) => {
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) {
       // Wrong password
-      return res.status(401).json({ error: "Wrong password" });
+      return res.status(401).json({ error: "Invalid email or password" });
     }
 
     // Create a token
-    const token = createAccessToken(user.id);
+    const token = createAccessToken(user.id,user.session_version);
 
     res.json({
       token,
@@ -139,13 +139,14 @@ router.post("/google", async (req, res) => {
 
     // extracts Google user information
     const payload = ticket.getPayload();
-    const googleId = payload?.sub || "";
+    if(!payload?.sub || !payload.email || !payload.email_verified){res.status(401).json({error:"Google sign-in failed"});return;}
+    const googleId = payload.sub;
     const email = payload?.email;
     const avatarUrl = payload?.picture || null;
     let result = await pool.query(
-      `SELECT id, username, email,
+      `SELECT id, username, email, session_version,
               (onboarding_completed_at IS NOT NULL) AS onboarding_completed
-       FROM users WHERE google_id = $1 OR email = $2`,
+       FROM users WHERE google_id = $1 OR (email = $2 AND google_id IS NULL)`,
       [googleId, email],
     );
 
@@ -179,9 +180,10 @@ router.post("/google", async (req, res) => {
     }
 
     const user = result.rows[0];
-    const token = createAccessToken(user.id);
+    const token = createAccessToken(user.id,user.session_version);
 
-    res.json({ user, token }); // send user info to front-end 
+    const {session_version: _version, ...publicUser}=user;
+    res.json({ user: publicUser, token }); // send user info to front-end
   } catch {
     res.status(401).json({ error: "Google sign-in failed" });
   }

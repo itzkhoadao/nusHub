@@ -94,6 +94,7 @@ export default function LoginPage() {
           </label>
         </div>
 
+        <Link className="mt-3 block text-sm text-primary underline" to="/forgot-password">Forgot password?</Link>
         <button
           className="app-button-primary mt-7 h-12 w-full text-sm font-black"
           disabled={loading}

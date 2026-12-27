@@ -1,0 +1,19 @@
+import type { NextFunction, Request, Response } from "express";
+import { pool } from "../db";
+import { getOptionalAuthenticatedUser } from "./tokens";
+import type { AuthUser } from "../types";
+
+export async function isSessionCurrent(user: AuthUser) {
+  const result=await pool.query("SELECT 1 FROM users WHERE id::text=$1 AND session_version=$2",[user.id,user.session_version??0]);
+  return Boolean(result.rowCount);
+}
+
+// Run before replay middleware so a revoked session cannot retrieve cached responses.
+export async function validatePresentedSession(req:Request,res:Response,next:NextFunction) {
+  const user=getOptionalAuthenticatedUser(req.headers.authorization);
+  if(!user){next();return;}
+  try{
+    if(!await isSessionCurrent(user)){res.status(401).json({error:"Session expired. Please sign in again."});return;}
+    next();
+  }catch(error){next(error);}
+}

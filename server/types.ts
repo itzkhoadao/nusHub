@@ -5,6 +5,7 @@ import type { JwtPayload } from "jsonwebtoken";
 export type AuthUser = JwtPayload & {
   id: string;
   token_type: "access";
+  session_version?: number;
 };
 
 export type AuthenticatedRequest = Request & {

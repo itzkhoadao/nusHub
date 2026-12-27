@@ -1,3 +1,9 @@
+import { configuredRecoveryDelivery } from "./auth/recoveryDelivery";
+import { validatePresentedSession } from "./auth/sessionPolicy";
+import { createRecoveryRouter } from "./routes/recovery";
+import type { RecoveryDelivery } from "./auth/passwordRecovery";
+import privacyRoutes from "./routes/privacy";
+import moderationRoutes from "./routes/moderation";
 import express from "express";
 import helmet from "helmet";
 import { env } from "./config/env";
@@ -26,7 +32,7 @@ import aiRoutes from "./routes/ai";
 import { createModuleRouter, createFollowsRouter } from "./routes/modules";
 import type { NusModsClient } from "./ai/retrieval/NusModsClient";
 
-export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModule"|"listModules">; aiRouter?: typeof aiRoutes } = {}) {
+export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModule"|"listModules">; aiRouter?: typeof aiRoutes; recoveryDelivery?: RecoveryDelivery } = {}) {
   const app = express();
 
   if (env.TRUST_PROXY_HOPS > 0) {
@@ -40,9 +46,10 @@ export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModul
   app.use(express.json({ limit: env.REQUEST_BODY_LIMIT })); // default limit: 1MB
   app.use("/health", createHealthRouter());
   app.use("/api", apiRateLimiter);
+  app.use("/api", validatePresentedSession);
   app.use("/api", idempotency);
 
-  app.use("/api/auth", authRateLimiter, authRoutes);
+  app.use("/api/auth", authRateLimiter, createRecoveryRouter(options.recoveryDelivery ?? configuredRecoveryDelivery()), authRoutes);
   app.use("/api/posts", postRoutes);
   app.use("/api/posts/:postId/comments", commentRoutes);
   app.use("/api/conversations", conversationRoutes);
@@ -51,6 +58,8 @@ export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModul
   app.use("/api/recent", recentRoutes);
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/reports", reportRoutes);
+  app.use("/api/moderation", moderationRoutes);
+  app.use("/api/privacy", privacyRoutes);
   app.use("/api/ai", options.aiRouter ?? aiRoutes);
   app.use("/api/modules", createModuleRouter(options.moduleClient));
   app.use("/api/follows", createFollowsRouter());

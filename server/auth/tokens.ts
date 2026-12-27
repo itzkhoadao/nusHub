@@ -8,7 +8,7 @@ type AccessTokenPayload = AuthUser & {
   token_type: typeof ACCESS_TOKEN_TYPE;
 };
 
-export function createAccessToken(userId: string) {
+export function createAccessToken(userId: string, sessionVersion = 0) {
   const options: SignOptions = {
     audience: env.JWT_AUDIENCE,
     expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
@@ -20,6 +20,7 @@ export function createAccessToken(userId: string) {
     {
       id: userId,
       token_type: ACCESS_TOKEN_TYPE,
+      session_version: sessionVersion,
     },
     env.JWT_SECRET,
     options,

@@ -334,7 +334,7 @@ export async function createDownloadUrl(storageKey: string) {
       Bucket: getR2BucketName(),
       Key: storageKey,
     }),
-    { expiresIn: 60 * 60 },
+    { expiresIn: 5 * 60 },
   );
 }
 
@@ -346,7 +346,7 @@ export async function createSignedDownloadUrl(storageKey: string) {
       Bucket: getR2BucketName(),
       Key: storageKey,
     }),
-    { expiresIn: 60 * 60 },
+    { expiresIn: 5 * 60 },
   );
 }
 

@@ -1,3 +1,4 @@
+import { isSessionCurrent } from "./auth/sessionPolicy";
 import type { Server as HttpServer } from "http";
 import { Server } from "socket.io";
 import { createAdapter } from "@socket.io/redis-adapter";
@@ -29,7 +30,7 @@ export function configureSocketServer(httpServer: HttpServer) {
   });
 
   // middleware for Socket.IO, runs before socket connection is accepted
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     // get token from frontend (when frontend connects, it sends JWT token from storage)
     const token = socket.handshake.auth?.token;
 
@@ -40,6 +41,7 @@ export function configureSocketServer(httpServer: HttpServer) {
     try {
       // verify the token
       const user = verifyAccessToken(token);
+      if(!await isSessionCurrent(user)){next(new Error("Invalid session"));return;}
       socket.data.user = user;
       next(); // allow connection
     } catch {

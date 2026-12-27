@@ -54,15 +54,15 @@ router.post("/", authenticate, async (req, res) => {
             `SELECT p.id, p.id AS post_id, NULL::uuid AS comment_id, p.user_id,
                     CONCAT(p.title, E'\n\n', COALESCE(p.content, '')) AS snapshot
              FROM posts p
-             WHERE p.id = $1`,
-            [target_id],
+             WHERE p.id = $1 AND (p.group_privacy IS DISTINCT FROM 'private' OR EXISTS(SELECT 1 FROM group_members gm WHERE gm.group_id=p.group_id AND gm.user_id=$2))`,
+            [target_id,req.user.id],
           )
         : await pool.query(
             `SELECT c.id, c.post_id, c.id AS comment_id, c.user_id,
                     c.content AS snapshot
-             FROM comments c
-             WHERE c.id = $1`,
-            [target_id],
+             FROM comments c JOIN posts p ON p.id=c.post_id
+             WHERE c.id = $1 AND (p.group_privacy IS DISTINCT FROM 'private' OR EXISTS(SELECT 1 FROM group_members gm WHERE gm.group_id=p.group_id AND gm.user_id=$2))`,
+            [target_id,req.user.id],
           ); // target post/comment/reply being reported
 
     if (target.rowCount === 0) {

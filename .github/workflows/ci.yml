@@ -70,6 +70,7 @@ jobs:
           npx tsx database/moduleIntegrationCli.ts
           npx tsx database/aiAdmissionIntegrationCli.ts
           npx tsx evaluation/retrievalBenchmarkCli.ts
+          npx tsx database/accountSafetyIntegrationCli.ts
       - name: Install browser acceptance dependencies
         working-directory: client
         run: npm ci --ignore-scripts

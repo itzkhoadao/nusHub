@@ -1,3 +1,5 @@
+import RecoveryPage from "./pages/RecoveryPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import { Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import HomePage from "./pages/HomePage";
@@ -20,6 +22,9 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<RecoveryPage />} />
+      <Route path="/reset-password" element={<RecoveryPage reset />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/onboarding" element={<OnboardingPage />} />
       <Route path="/create-post" element={<CreatePostPage />} />

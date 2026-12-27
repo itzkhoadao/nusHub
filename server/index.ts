@@ -1,3 +1,4 @@
+import { processAccountFileCleanup } from "./database/accountFileCleanup";
 import { PostgresAiConversationStore } from "./ai/conversation/PostgresAiConversationStore";
 import http from "http";
 import { startMessageDispatcher } from "./database/messageDispatcher";
@@ -21,11 +22,13 @@ async function startServer() {
   if (env.AI_ENABLED) recover();
   const recoveryTimer = env.AI_ENABLED ? setInterval(recover, 30_000) : undefined;
   recoveryTimer?.unref();
+  const cleanupTimer = env.ACCOUNT_FILE_CLEANUP_ENABLED ? setInterval(()=>void processAccountFileCleanup().catch(()=>console.error("Account file cleanup failed")),5000) : undefined;
+  cleanupTimer?.unref();
   const app = createApp();
   const server = http.createServer(app);
   await configureRedisSocketAdapter(configureSocketServer(server));
   const stopDispatcher = env.REDIS_URL ? () => undefined : startMessageDispatcher();
-  server.on("close", () => { clearInterval(recoveryTimer); stopDispatcher(); });
+  server.on("close", () => { clearInterval(recoveryTimer); clearInterval(cleanupTimer); stopDispatcher(); });
 
   server.listen(env.PORT, () => {
     console.log("Server running on port", env.PORT);

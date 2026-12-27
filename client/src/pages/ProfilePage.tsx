@@ -1,3 +1,4 @@
+import { BlockAccountButton } from "./PrivacyPage";
 import FollowPreferences from "../components/ui/FollowPreferences";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -600,6 +601,7 @@ export default function ProfilePage() {
               </div>
 
               <div className="profile-actions flex shrink-0 flex-wrap gap-3">
+                {isOwnProfile ? <a className="profile-action-secondary px-4 py-2" href="/privacy">Privacy settings</a> : currentUserId && userId ? <BlockAccountButton userId={userId} /> : null}
                 {isOwnProfile && (
                   <button
                     className="profile-action-primary px-5 py-3"

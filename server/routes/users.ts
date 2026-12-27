@@ -547,7 +547,7 @@ router.get("/:id", async (req, res) => {
 
     // Get public user info
     const userResult = await pool.query(
-      `SELECT id, username, email, bio, avatar_url, avatar_storage_key, avatar_updated_at,
+      `SELECT id, username, bio, avatar_url, avatar_storage_key, avatar_updated_at,
               cover_url, cover_storage_key, cover_updated_at,
               academic_year, is_teaching_assistant, is_professor, is_staff,
               stays_on_campus, age_range, faculty,
@@ -566,7 +566,7 @@ router.get("/:id", async (req, res) => {
     const postsResult = await pool.query(
       `SELECT id, title, topic, upvotes, is_anonymous, created_at
        FROM posts
-       WHERE user_id = $1 AND is_anonymous = false
+       WHERE user_id = $1 AND is_anonymous = false AND (group_id IS NULL OR group_privacy = 'public')
        ORDER BY created_at DESC`,
       [id],
     );
@@ -577,7 +577,7 @@ router.get("/:id", async (req, res) => {
               c.created_at, p.title as post_title, p.id as post_id
        FROM comments c
        JOIN posts p ON c.post_id = p.id
-       WHERE c.user_id = $1 AND c.is_anonymous = false
+       WHERE c.user_id = $1 AND c.is_anonymous = false AND (p.group_id IS NULL OR p.group_privacy = 'public')
        ORDER BY c.created_at DESC`,
       [id],
     );

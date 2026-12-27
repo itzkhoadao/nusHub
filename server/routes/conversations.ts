@@ -1,3 +1,4 @@
+import { isBlocked, lockContactPair, lockDirectContact } from "../auth/contactPolicy";
 import express from "express";
 import { createHash } from "node:crypto";
 import { readRequiredIdempotencyKey, requestFingerprint } from "../middleware/idempotency";
@@ -146,7 +147,7 @@ async function getConversationSummary(conversationId: string, userId: string) {
        c.updated_at,
        other_user.id AS other_user_id,
        other_user.username AS other_username,
-       other_user.email AS other_email,
+       NULL::text AS other_email,
        other_user.avatar_url AS other_avatar_url,
        other_user.avatar_storage_key AS other_avatar_storage_key,
        last_message.id AS last_message_id,
@@ -302,6 +303,8 @@ router.post("/direct/:userId", authenticate, async (req, res) => {
 
     await client.query("BEGIN");
 
+    await lockContactPair(client,currentUserId,otherUserId);
+    if(await isBlocked(currentUserId,otherUserId,client)){await client.query("ROLLBACK");return res.status(403).json({error:"Contact is unavailable"});}
     const conversationResult = await client.query(
       `INSERT INTO conversations (type, direct_key)
        VALUES ('direct', $1)
@@ -347,7 +350,7 @@ router.get("/", authenticate, async (req, res) => {
          c.updated_at,
          other_user.id AS other_user_id,
          other_user.username AS other_username,
-         other_user.email AS other_email,
+         NULL::text AS other_email,
          other_user.avatar_url AS other_avatar_url,
          other_user.avatar_storage_key AS other_avatar_storage_key,
          last_message.id AS last_message_id,
@@ -676,6 +679,7 @@ router.post("/:id/messages", authenticate, async (req, res) => {
     try {
       await client.query("BEGIN");
 
+      if(await lockDirectContact(client,id,req.user.id)){await client.query("ROLLBACK");return res.status(403).json({error:"Contact is unavailable"});}
       await client.query("SELECT id FROM conversations WHERE id = $1 FOR UPDATE", [id]);
       const existing = await client.query("SELECT id, request_hash FROM messages WHERE conversation_id = $1 AND sender_id = $2 AND client_message_key = $3", [id, req.user.id, messageKey]);
       if (existing.rowCount) {
