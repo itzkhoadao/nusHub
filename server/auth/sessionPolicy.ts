@@ -12,7 +12,10 @@ export async function isSessionCurrent(user: AuthUser) {
 // Run before replay middleware so a revoked session cannot retrieve cached responses.
 export async function validatePresentedSession(req:Request,res:Response,next:NextFunction) {
   const user=getOptionalAuthenticatedUser(req.headers.authorization);
-  if(!user){next();return;}
+  if(!user){
+    if(env.REGISTRATION_MODE==="invite_only"&&!req.path.startsWith("/auth/")){res.status(401).json({error:"Pilot sign-in required"});return;}
+    next();return;
+  }
   try{
     if(!await isSessionCurrent(user)){res.status(401).json({error:"Session expired. Please sign in again."});return;}
     next();

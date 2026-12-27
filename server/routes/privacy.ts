@@ -1,3 +1,5 @@
+import { OAuth2Client } from "google-auth-library";
+import { env } from "../config/env";
 import bcrypt from "bcryptjs";
 import { getSocketServer } from "../socket";
 import express from "express";
@@ -43,13 +45,20 @@ router.delete("/blocks/:id",async(req,res,next)=>{
   finally{client.release();}
 });
 router.delete("/account",async(req,res,next)=>{
-  const input=z.object({password:z.string().min(1).max(72),confirmation:z.literal("DELETE")}).strict().safeParse(req.body);
-  if(!input.success){res.status(400).json({error:"Password and DELETE confirmation required"});return;}
+  const input=z.object({password:z.string().min(1).max(72).optional(),googleCredential:z.string().min(1).max(10000).optional(),confirmation:z.literal("DELETE")}).strict().refine(value=>Boolean(value.password)!==Boolean(value.googleCredential)).safeParse(req.body);
+  if(!input.success){res.status(400).json({error:"Reauthentication and DELETE confirmation required"});return;}
+  let googleSubject:string|undefined;
+  if(input.data.googleCredential && env.GOOGLE_CLIENT_ID){
+    try{const ticket=await new OAuth2Client(env.GOOGLE_CLIENT_ID).verifyIdToken({idToken:input.data.googleCredential,audience:env.GOOGLE_CLIENT_ID});const payload=ticket.getPayload();if(payload?.email_verified && payload.sub && typeof payload.iat==="number" && Date.now()/1000-payload.iat<300)googleSubject=payload.sub;}catch{/* Invalid identity */}
+  }
   const client=await pool.connect();
   try{
     await client.query("BEGIN");
-    const user=await client.query("SELECT password_hash, avatar_storage_key, cover_storage_key FROM users WHERE id=$1 FOR UPDATE",[req.user.id]);
-    if(!user.rowCount||!user.rows[0].password_hash||!await bcrypt.compare(input.data.password,user.rows[0].password_hash)){
+    const user=await client.query("SELECT password_hash, google_id, avatar_storage_key, cover_storage_key FROM users WHERE id=$1 FOR UPDATE",[req.user.id]);
+    const row=user.rows[0];
+    const passwordValid=Boolean(row?.password_hash && input.data.password && await bcrypt.compare(input.data.password,row.password_hash));
+    const googleValid=Boolean(googleSubject && row?.google_id===googleSubject);
+    if(!passwordValid&&!googleValid){
       await client.query("ROLLBACK");res.status(403).json({error:"Reauthentication required"});return;
     }
     // Shared text remains anonymized. Remove user-owned attachments and queue object cleanup.

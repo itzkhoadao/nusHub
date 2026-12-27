@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiUrl, mutationFetch } from "../utils/api";
@@ -27,9 +27,26 @@ export default function PrivacyPage(){
   const [reason,setReason]=useState("");
   const [password,setPassword]=useState("");
   const [confirmation,setConfirmation]=useState("");
+  const [googleCredential,setGoogleCredential]=useState("");
+  const [googleMode,setGoogleMode]=useState(false);
+  const googleButton=useRef<HTMLDivElement>(null);
   const [message,setMessage]=useState("");
   const navigate=useNavigate();
   const queryClient=useQueryClient();
+  useEffect(()=>{
+    if(!googleMode || !import.meta.env.VITE_GOOGLE_CLIENT_ID)return;
+    const render=()=>{
+      if(!window.google?.accounts?.id||!googleButton.current)return;
+      googleButton.current.replaceChildren();
+      window.google.accounts.id.initialize({client_id:import.meta.env.VITE_GOOGLE_CLIENT_ID,callback:response=>setGoogleCredential(response.credential)});
+      window.google.accounts.id.renderButton(googleButton.current,{theme:"outline",size:"large",shape:"pill",text:"continue_with"});
+    };
+    if(window.google?.accounts?.id){render();return;}
+    let script=document.getElementById("google-identity-service") as HTMLScriptElement|null;
+    if(!script){script=document.createElement("script");script.id="google-identity-service";script.src="https://accounts.google.com/gsi/client";script.async=true;document.head.appendChild(script);}
+    script.addEventListener("load",render);
+    return ()=>script?.removeEventListener("load",render);
+  },[googleMode]);
   async function action(work:()=>Promise<void>){
     setMessage("");try{await work();}catch(error){setMessage(error instanceof Error?error.message:"Request failed");}
   }
@@ -51,10 +68,12 @@ export default function PrivacyPage(){
     <section className="rounded-lg border border-red-300 p-4 space-y-3">
       <h2 className="text-xl font-semibold">Delete account</h2>
       <p>Shared posts and messages remain anonymized. Personal profile, AI history and owned attachments are removed from the app. Moderation records may be retained.</p>
-      <form className="space-y-3" onSubmit={event=>{event.preventDefault();void action(async()=>{await safetyRequest("/api/privacy/account","DELETE",{password,confirmation});disconnectChatSocket();clearAuthSession();queryClient.clear();navigate("/login");});}}>
-        <label className="block">Password<input className="app-input" type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
+      <form className="space-y-3" onSubmit={event=>{event.preventDefault();void action(async()=>{await safetyRequest("/api/privacy/account","DELETE",{...(googleMode?{googleCredential}:{password}),confirmation});disconnectChatSocket();clearAuthSession();queryClient.clear();navigate("/login");});}}>
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID&&<button type="button" className="underline" onClick={()=>{setGoogleMode(value=>!value);setGoogleCredential("");setPassword("");}}>{googleMode?"Use password":"Reauthenticate with Google"}</button>}
+        {googleMode?<div ref={googleButton}/>:<label className="block">Password<input className="app-input" type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>}
+        {googleMode&&googleCredential&&<p role="status">Google identity received. Confirm deletion below.</p>}
         <label className="block">Type DELETE to confirm<input className="app-input" required value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>
-        <button className="app-button-primary px-4 py-2" disabled={confirmation!=="DELETE"||!password}>Delete my account</button>
+        <button className="app-button-primary px-4 py-2" disabled={confirmation!=="DELETE"||!(googleMode?googleCredential:password)}>Delete my account</button>
       </form>
     </section>
     {message&&<p role="alert">{message}</p>}

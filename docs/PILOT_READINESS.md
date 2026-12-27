@@ -1,6 +1,6 @@
 # Pilot operations and release readiness
 
-The local demo is independent of the private pilot. The pilot should use a separate database and Redis instance, a separate HTTPS origin, and REGISTRATION_MODE=invite_only. Existing open-demo accounts do not receive pilot admission automatically. All requests bearing a session token and socket handshakes check admission in that mode.
+The local demo is independent of the private pilot. The pilot should use a separate database and Redis instance, a separate HTTPS origin, and REGISTRATION_MODE=invite_only. Existing open-demo accounts do not receive pilot admission automatically. Non-authentication API routes require an admitted session in that mode, including public feed reads. Socket handshakes check admission too.
 
 ## Local rehearsal
 
@@ -19,7 +19,7 @@ The local demo is independent of the private pilot. The pilot should use a separ
 | AI cost and privacy | AI remains disabled pending approval |
 | Recovery delivery | Local fake relay verified; configured production mail relay pending |
 | Object storage deletion | Local fake remover verified; approved production storage configuration pending |
-| Existing Google-only account deletion | Pending production reauthentication verification |
+| Existing Google-only account deletion | Google subject and fresh token checks implemented; live provider verification pending |
 | Deployment | Loopback demo verified; public deployment and HTTPS verification pending |
 | Student pilot | Pending owner approval, participant consent and delivery of private invitations |
 
