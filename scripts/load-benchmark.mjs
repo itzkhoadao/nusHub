@@ -70,7 +70,7 @@ try{
         const metrics=JSON.parse(await readFile(output,"utf8")).metrics;
         results.push({users:count,repetition:run+1,exitCode:code,requests:metrics.http_reqs.count,p95:metrics.http_req_duration["p(95)"],failedRate:metrics.http_req_failed.value,feedP95:metrics["http_req_duration{name:feed}"]?.["p(95)"],historyP95:metrics["http_req_duration{name:history}"]?.["p(95)"]});
       }
-      await writeFile(new URL("../docs/"+(process.env.K6_REPORT??"k6-milestone7-report.json"),import.meta.url),JSON.stringify({version:"k6 1.2.3",duration,replicas:targetBases.length,runtimeSamples,dataset:{users:100,conversations:50,messages:12500,posts:250},results},null,2)+"\n");
+      await writeFile(new URL("../docs/"+(process.env.K6_REPORT??"k6-milestone7-report.json"),import.meta.url),JSON.stringify({version:"k6 1.2.3",duration,poolMax:Number(env.DB_POOL_MAX??10),replicas:targetBases.length,runtimeSamples,dataset:{users:100,conversations:50,messages:12500,posts:250},results},null,2)+"\n");
     }finally{await rm(temporary,{recursive:true,force:true});}
     if(process.env.K6_ONLY==="true")return;
   }
@@ -132,7 +132,7 @@ try{
   for(let retries=0;retries<30;retries++){try{if((await fetch("http://127.0.0.1:5523/internal/metrics",{headers:{Authorization:"Bearer "+metricsToken}})).ok)break;}catch{} await sleep(100);}
   const metrics=await Promise.all([...bases,"http://127.0.0.1:5523"].map(async base=>(await fetch(base+"/internal/metrics",{headers:{Authorization:"Bearer "+metricsToken}})).json()));
   const report={version:1,platform:platform(),release:release(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,memoryGiB:totalmem()/1024**3,node:process.version,dataset:{users:100,conversations:50,messages:12500,posts:250},warmupSeconds:2,requestMix:"alternating feed/history, every tenth iteration sends for even-index users; closed loop with 50 ms think time",reports,recoveryMs,metrics};
-  await writeFile(new URL("../docs/local-load-report.json",import.meta.url),JSON.stringify(report,null,2)+"\n");
+  await writeFile(new URL("../docs/"+(process.env.NODE_REPORT??"local-load-report.json"),import.meta.url),JSON.stringify(report,null,2)+"\n");
   console.log("Recovery ms:",recoveryMs);
 }finally{
   for(const socket of sockets)socket.disconnect();

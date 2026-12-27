@@ -1,0 +1,49 @@
+# Milestone 7 performance and reliability evidence
+
+## HTTP workload
+
+The same five-second k6 feed/history workload was repeated three times at 100 virtual users. Earlier baseline used one replica. The tuned query implementation was measured with one and two replicas. Both use a local PostgreSQL fixture.
+
+| Scenario | Combined p95 | HTTP failures |
+| --- | ---: | ---: |
+| Previous one-replica baseline | 480–503 ms | 0% |
+| Optimized one replica | 399–445 ms | 0% |
+| Optimized two replicas, pool max 10 each | 182–198 ms | 0% |
+| Optimized two replicas, pool max 20 each | 195–218 ms | 0% |
+| Two replicas, 100 users, 15-minute soak | 181 ms | 0% |
+
+The tuned one-replica workload improves on the earlier result but remains above the 300 ms target at 100 users. Horizontal scaling is necessary for this observed workload. Increasing the pool limit from 10 to 20 did not improve p95 consistently, so the default stays 10. Differences in local machine activity and run timing limit causal conclusions.
+
+Raw reports: [short two-replica](k6-milestone7-report.json), [single-replica](k6-milestone7-single-replica.json), [pool 20](k6-milestone7-pool20.json), [15-minute soak](k6-milestone7-soak.json).
+
+## Sustained runtime measurements
+
+615,738 requests, 684 requests/s, zero HTTP failures, feed p95 150 ms and history p95 191 ms. 91 samples cover the run.
+
+| Resource | API A | API B |
+| --- | ---: | ---: |
+| First sampled RSS | 236 MiB | 253 MiB |
+| Final sampled RSS | 292 MiB | 260 MiB |
+| Peak sampled RSS | 298 MiB | 319 MiB |
+| First / final heap used | 50 / 69 MiB | 83 / 81 MiB |
+| Max observed pool waiters | 39 | 39 |
+| Final event loop delay p95 | 35.5 ms | 35.6 ms |
+
+Memory remained within the sampled peaks; this 15-minute run does not prove unlimited leak-free operation. CPU time was approximately 900 and 912 seconds per process over approximately 908 seconds of process uptime, indicating near one logical core per replica. The queue of database waiters warrants monitoring, although latency targets passed.
+
+## Query profiling
+
+[EXPLAIN ANALYZE JSON](query-plan-report.json) captures the real local PostgreSQL ordering and cursor predicates with 5,000 seeded posts and messages. Feed ordering uses posts_public_recent_idx; latest and catch-up history use messages_conversation_sequence. PostgreSQL chose a sequential scan for the session predicate on the tiny user fixture. Reported execution times are query-plan timings, excluding HTTP/network and rendering.
+
+## Messaging and durability
+
+- [Hot room benchmark](hot-room-benchmark.json) compared 100 concurrent writes across one and ten rooms.
+- Rollback before commit leaves neither a message nor outbox event.
+- Partial publication failure allows retry and duplicate event delivery while preserving one committed message.
+- [Redis outage drill](redis-outage-report.json) recovered delivery after restoring connectivity without restarting the worker.
+- Content-free socket notifications contain message ID, conversation ID and sequence. Clients reconcile authorized history and sidebar summaries.
+- Two polling-only clients passed sticky routing through the local proxy. Distributed presence is refreshed from the shared Socket.IO adapter.
+
+## Production boundaries
+
+The existing hosted deployment is verified at small synthetic smoke scale. Two production APIs, a separate worker and shared Redis require confirmed available capacity and a deployment topology. No additional paid hosting was provisioned. Queue-age/quarantine/pool-wait signals are exposed by the existing private metrics endpoint; a production alert receiver still requires deployment configuration.

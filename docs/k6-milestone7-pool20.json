@@ -1,0 +1,168 @@
+{
+  "version": "k6 1.2.3",
+  "duration": "5s",
+  "replicas": 2,
+  "runtimeSamples": [
+    {
+      "at": 1798383961831,
+      "users": 100,
+      "run": 1,
+      "replicas": [
+        {
+          "runtime": {
+            "rssBytes": 239562752,
+            "heapUsedBytes": 74827312,
+            "heapTotalBytes": 193245184,
+            "cpuTimeMs": 7469,
+            "uptimeMs": 9039.6875,
+            "eventLoopP95Ms": 45.940735,
+            "eventLoopP99Ms": 53.673983
+          },
+          "pool": {
+            "total": 20,
+            "idle": 20,
+            "waiting": 0
+          },
+          "errors": 0
+        },
+        {
+          "runtime": {
+            "rssBytes": 235712512,
+            "heapUsedBytes": 99976088,
+            "heapTotalBytes": 190361600,
+            "cpuTimeMs": 7516,
+            "uptimeMs": 9031.589,
+            "eventLoopP95Ms": 47.382527,
+            "eventLoopP99Ms": 59.244543
+          },
+          "pool": {
+            "total": 20,
+            "idle": 20,
+            "waiting": 0
+          },
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "at": 1798383967220,
+      "users": 100,
+      "run": 2,
+      "replicas": [
+        {
+          "runtime": {
+            "rssBytes": 244035584,
+            "heapUsedBytes": 77026640,
+            "heapTotalBytes": 196128768,
+            "cpuTimeMs": 12672,
+            "uptimeMs": 14430.0904,
+            "eventLoopP95Ms": 42.631167,
+            "eventLoopP99Ms": 53.673983
+          },
+          "pool": {
+            "total": 20,
+            "idle": 20,
+            "waiting": 0
+          },
+          "errors": 0
+        },
+        {
+          "runtime": {
+            "rssBytes": 239181824,
+            "heapUsedBytes": 92577000,
+            "heapTotalBytes": 189009920,
+            "cpuTimeMs": 13266,
+            "uptimeMs": 14419.5296,
+            "eventLoopP95Ms": 45.613055,
+            "eventLoopP99Ms": 57.180159
+          },
+          "pool": {
+            "total": 20,
+            "idle": 20,
+            "waiting": 0
+          },
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "at": 1798383972629,
+      "users": 100,
+      "run": 3,
+      "replicas": [
+        {
+          "runtime": {
+            "rssBytes": 245866496,
+            "heapUsedBytes": 87596536,
+            "heapTotalBytes": 191107072,
+            "cpuTimeMs": 18297,
+            "uptimeMs": 19839.333300000002,
+            "eventLoopP95Ms": 42.663935,
+            "eventLoopP99Ms": 54.624255
+          },
+          "pool": {
+            "total": 20,
+            "idle": 20,
+            "waiting": 0
+          },
+          "errors": 0
+        },
+        {
+          "runtime": {
+            "rssBytes": 243187712,
+            "heapUsedBytes": 90601736,
+            "heapTotalBytes": 188747776,
+            "cpuTimeMs": 18798,
+            "uptimeMs": 19828.3714,
+            "eventLoopP95Ms": 45.187071,
+            "eventLoopP99Ms": 57.180159
+          },
+          "pool": {
+            "total": 20,
+            "idle": 20,
+            "waiting": 0
+          },
+          "errors": 0
+        }
+      ]
+    }
+  ],
+  "dataset": {
+    "users": 100,
+    "conversations": 50,
+    "messages": 12500,
+    "posts": 250
+  },
+  "results": [
+    {
+      "users": 100,
+      "repetition": 1,
+      "exitCode": 0,
+      "requests": 2890,
+      "p95": 218.33669499999996,
+      "failedRate": 0,
+      "feedP95": 202.72759999999997,
+      "historyP95": 223.69974
+    },
+    {
+      "users": 100,
+      "repetition": 2,
+      "exitCode": 0,
+      "requests": 3090,
+      "p95": 197.957755,
+      "failedRate": 0,
+      "feedP95": 165.96084,
+      "historyP95": 203.55176
+    },
+    {
+      "users": 100,
+      "repetition": 3,
+      "exitCode": 0,
+      "requests": 3264,
+      "p95": 195.10321499999998,
+      "failedRate": 0,
+      "feedP95": 173.52666,
+      "historyP95": 205.23471499999997
+    }
+  ]
+}

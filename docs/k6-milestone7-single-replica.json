@@ -1,0 +1,117 @@
+{
+  "version": "k6 1.2.3",
+  "duration": "5s",
+  "replicas": 1,
+  "runtimeSamples": [
+    {
+      "at": 1798383932366,
+      "users": 100,
+      "run": 1,
+      "replicas": [
+        {
+          "runtime": {
+            "rssBytes": 240971776,
+            "heapUsedBytes": 83439984,
+            "heapTotalBytes": 196390912,
+            "cpuTimeMs": 7375,
+            "uptimeMs": 9775.4957,
+            "eventLoopP95Ms": 36.732927,
+            "eventLoopP99Ms": 41.975807
+          },
+          "pool": {
+            "total": 10,
+            "idle": 10,
+            "waiting": 0
+          },
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "at": 1798383938251,
+      "users": 100,
+      "run": 2,
+      "replicas": [
+        {
+          "runtime": {
+            "rssBytes": 243396608,
+            "heapUsedBytes": 65599664,
+            "heapTotalBytes": 201633792,
+            "cpuTimeMs": 12985,
+            "uptimeMs": 15660.251999999999,
+            "eventLoopP95Ms": 37.814271,
+            "eventLoopP99Ms": 42.270719
+          },
+          "pool": {
+            "total": 10,
+            "idle": 10,
+            "waiting": 0
+          },
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "at": 1798383944024,
+      "users": 100,
+      "run": 3,
+      "replicas": [
+        {
+          "runtime": {
+            "rssBytes": 255414272,
+            "heapUsedBytes": 101984464,
+            "heapTotalBytes": 207663104,
+            "cpuTimeMs": 18219,
+            "uptimeMs": 21433.9856,
+            "eventLoopP95Ms": 37.617663,
+            "eventLoopP99Ms": 41.648127
+          },
+          "pool": {
+            "total": 10,
+            "idle": 10,
+            "waiting": 0
+          },
+          "errors": 0
+        }
+      ]
+    }
+  ],
+  "dataset": {
+    "users": 100,
+    "conversations": 50,
+    "messages": 12500,
+    "posts": 250
+  },
+  "results": [
+    {
+      "users": 100,
+      "repetition": 1,
+      "exitCode": 99,
+      "requests": 1400,
+      "p95": 444.77669,
+      "failedRate": 0,
+      "feedP95": 421.9773949999998,
+      "historyP95": 446.26925
+    },
+    {
+      "users": 100,
+      "repetition": 2,
+      "exitCode": 99,
+      "requests": 1600,
+      "p95": 409.60422,
+      "failedRate": 0,
+      "feedP95": 375.27738999999997,
+      "historyP95": 415.23671999999993
+    },
+    {
+      "users": 100,
+      "repetition": 3,
+      "exitCode": 99,
+      "requests": 1600,
+      "p95": 399.47970499999997,
+      "failedRate": 0,
+      "feedP95": 365.12121999999994,
+      "historyP95": 404.257165
+    }
+  ]
+}
