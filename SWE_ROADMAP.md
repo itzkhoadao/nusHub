@@ -1,6 +1,6 @@
 # NUSHub | SWE portfolio and student beta plan
 
-Based on main at 8c682a1. This is a proposed roadmap. Measurements below are targets until a benchmark report exists.
+Historical planning baseline at 8c682a1. This document preserves the original roadmap. See [plan.md](plan.md) for current milestone acceptance evidence and [README.md](README.md) for the current project overview.
 
 ## Product goal
 

@@ -1,4 +1,6 @@
-# NUSHub chatbot: implementation checkpoint — 4 October 2026
+# NUSHub chatbot architecture
+
+Current checkpoint: distributed Redis admission (Milestone 3) and offline ranking evaluation/source availability (Milestone 4). See [current plan](../../plan.md) and [benchmark](../../docs/retrieval-benchmark.v1.json).
 
 The chatbot UI and authenticated APIs are implemented and tested. Phase 5 is complete under the owner's 5 October agent-review and monthly-update policy: 32/32 live cases and 191 server tests passed, with all six official sources covered. See [completion evidence](knowledge/PHASE5_COMPLETION_2026-10-05.md) and [release policy](knowledge/PHASE5_RELEASE_POLICY.md). Expired sources remain unavailable; production readiness is Phase 6 work. Older evaluation figures below are historical checkpoints.
 

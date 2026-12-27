@@ -16,3 +16,9 @@ will be prioritized according to severity.
 
 Security fixes are applied to the current `main` branch. This project does not
 currently maintain older release branches.
+
+## Account safety controls
+
+The current implementation includes database-backed session revocation, hashed expiring single-use password reset tokens, moderator role checks and audit records, mutual direct-contact blocking and short-lived signed downloads. Password reset and account deletion disconnect existing socket sessions. Account deletion anonymizes shared text, removes owned attachment records, and queues file cleanup. Moderation records may be retained.
+
+Production recovery mail and storage cleanup require approved configuration. Google-only account deletion is still pending. Report security issues privately through the channel above.
