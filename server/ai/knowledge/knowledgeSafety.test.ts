@@ -65,6 +65,7 @@ test("retrieval rejects pre-cancellation and invalid numeric limits", async () =
   const r = retriever([evidence]);
   await assert.rejects(r.search({ text: "Library hours" }, AbortSignal.abort()), { name: "AbortError" });
   await assert.rejects(r.search({ text: "Library hours", limit: Number.NaN }), /Invalid knowledge result limit/);
+  await assert.rejects(r.search({ text: "x".repeat(2001) }), /1 to 2,000 characters/);
 });
 
 for (const text of [

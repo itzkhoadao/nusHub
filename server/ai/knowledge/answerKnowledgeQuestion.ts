@@ -144,8 +144,9 @@ export async function answerKnowledgeQuestion(
     return wrap(notVerified("I cannot verify live shuttle locations or arrival times from the approved text. Check the uNivUS app for live transport information."));
   }
   if (route.filters.sourceIds?.includes("nus_libraries") &&
-      /\b(?:live|right now|current|today)\b/i.test(input.text) &&
-      /\b(?:occupancy|available seats?|seat availability|open now)\b/i.test(input.text)) {
+      (/\bopen now\b/i.test(input.text) ||
+       (/\b(?:live|right now|current|today)\b/i.test(input.text) &&
+        /\b(?:occupancy|available seats?|seat availability)\b/i.test(input.text)))) {
     return wrap(notVerified("I cannot verify live library occupancy or opening status from the approved text. Check the official library service directly."));
   }
   // The UHC FAQ explains booking but has no live appointment inventory.
