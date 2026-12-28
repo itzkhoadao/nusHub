@@ -204,3 +204,42 @@ The nine-run mixed HTTP/Socket.IO workload on two replicas, Redis and an indepen
 ### No-cost distributed lab completion
 
 The owner approved the local distributed topology as the Milestone 7 acceptance environment. Docker Compose now runs the compiled frontend behind NGINX, two compiled APIs, PostgreSQL, Redis, an independent worker, OpenTelemetry Collector, Prometheus, Grafana, Alertmanager and a local webhook receiver. The real acceptance drill verified two upstream APIs, private and authorized messaging, four healthy scrape targets, OTLP series from separate processes, the eight-panel dashboard, actual delayed-outbox and scrape-unavailable firing/resolution webhooks, worker recovery and repeated healthy gateway calls with one replica stopped. Promtool verified the quarantine and pool-wait rule transitions. The 195 server tests and previous load/fault evidence remain valid. See [distributed setup](docs/DISTRIBUTED_LAB.md) and [lab acceptance evidence](docs/distributed-lab-report.json). Public multi-replica hosting is a separately deferred optional upgrade; no new paid service is needed for this milestone.
+
+## Remaining development roadmap (Milestones 8–12)
+
+Milestone 7 is complete under the approved local distributed acceptance topology. The public demo remains on existing hosting. The remaining milestones describe planned work; acceptance records must identify simulated, archived, live and production evidence separately.
+
+### Milestone 8 — Advanced RAG and AI engineering
+
+- Freeze a versioned, hash-bound benchmark based on official documents, alongside the fictional benchmark. Label passages before tuning; partition by topic family and hold out queries, old-year distractors, ambiguity and unsupported cases. Use archived snapshots for offline experiments and keep freshness enforcement unchanged in serving.
+- Evaluate keyword, vector and hybrid retrieval using real local semantic embeddings; compare chunking sizes, overlap and fusion weights on development cases, then score the frozen held-out set once. Measure hit@1/5, passage recall@5, MRR, evidence retrieval latency and negative candidate rates. Explicitly report misses and invalidate comparisons when corpus or model changes.
+- Build repeatable offline evaluation and CI gates, including case-level E001–E150 mapping to executable checks, agent-reviewed evidence, or explicit unsupported/pending dispositions. Test prompt injection, malformed tool arguments, untrusted document metadata, stale evidence, conflicts and citations. Distinguish retrieval candidates from generated answers and review factual grounding separately.
+- Add local embedding/model evaluation with explicit model revisions, token/latency measurements where available, no secrets and no network at inference. Real Gemini quality, provider capacity, token spend and cost per supported answer remain subject to explicit capped authorization. Owner permits public official-source retrieval and free local-model downloads only; no Gemini calls.
+- Verify immutable knowledge publication, failed-refresh preservation and rollback/republication with fresh approval. Add a read-only freshness audit and operator workflow for monthly manual refresh. Do not extend expiry or activate production AI automatically; expired sources remain unavailable. Authorized production source transport and provider privacy/budget gates must be met before enabling AI.
+- Acceptance: reproducible scripts, raw benchmark results and release coverage ledger, test reports and updated README; all feasible local gates pass. External provider-only gates retain precise pending status until the owner authorizes the necessary calls.
+
+### Milestone 9 — Production security and account lifecycle
+
+- Verify authorized recovery email, Google sign-in/reauthentication and deletion, real signed attachment URLs and object cleanup on a disposable account. Use existing services only after cost and privacy review.
+- Harden cross-replica authorization and session revocation, review shared abuse protection, and run systematic OWASP-oriented integration tests for ownership, injection, CSRF/CORS, ID enumeration, abuse and upload limits.
+- Document account deletion/anonymization, retention, moderation audit, consent and support. Execute database backup/restore and rollback drills on isolated fixtures, verify migration compatibility and record recovery objectives.
+- Acceptance: synthetic lifecycle from registration to deletion, inaccessible revoked sessions and objects, audited moderator actions, reproducible backups and restored application, security CI. External integrations are explicit gates before real pilot admission.
+
+### Milestone 10 — Advanced observability and reliability
+
+- Extend OpenTelemetry to correlated request/worker/database spans and structured logs with trace/request IDs and bounded, content-free attributes. Verify parent/child context and outbox correlation across process boundaries.
+- Expand Grafana with p95/p99 latency, request/error/rejection rates, queue/delivery lag, pool saturation, active AI leases and usage. Document SLI/SLO definitions and alert thresholds; test alert firing and recovery without a hosted collector.
+- Run longer local sustained/failure workloads, inspect CPU/memory/event loop and connection usage, test Redis/backend/worker/database interruptions and record incident response and recovery evidence.
+- Acceptance: reproducible traces, dashboards, alerts and load/fault reports with measurements and explicit limitations.
+
+### Milestone 11 — Product functionality and UX
+
+- Add bounded searchable modules, discussions and groups; evaluate indexes/ranking and authorization. Add personalized recommendations using explicitly followed topics/modules, bookmarks, configurable notifications and preference persistence.
+- Improve accessibility and mobile navigation, loading, retry, empty, offline and error states; optimize frontend bundles with measured code splitting and asset improvements. Preserve existing behavior and avoid paid AI for core functionality.
+- Acceptance: desktop/mobile Playwright journeys, inaccessible private results, persisted preferences and bookmarks, measured bundle/performance improvements, keyboard and accessibility checks, server/client tests.
+
+### Milestone 12 — Final release and portfolio evidence
+
+- Reconcile acceptance gates, publish architecture diagrams, technical case study, benchmark and incident evidence, polished demo and reproducible startup instructions. Draft measured CV bullets and interview explanations; tag a stable release after final CI and synthetic smoke.
+- Prepare opt-in, invite-only student pilot after the owner approves recruitment and external provider/security gates. Define minimum feedback and usage signals, privacy, deletion, support and exit procedure. Record genuine pilot results without exposing personal data.
+- Acceptance: clean repository and passing CI, reproducible no-cost demo, accurate public claims, release notes and portfolio materials. Student recruitment and publicly scaled hosting remain separately owner-approved operational steps.
