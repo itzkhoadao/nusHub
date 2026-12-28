@@ -1,6 +1,6 @@
 # E001–E150 release coverage inventory
 
-Milestone 8 evidence below is scoped to the exact tested scenario. Historical K-series agent review applies only to its bound October 2026 evaluation. Offline retrieval, simulated responses and safety tests are evidence of specific behavior; fresh production factual verification and provider revalidation remain required. All 150 cases retain an explicit disposition.
+Milestone 8 evidence below is scoped to the exact tested scenario. Historical K-series agent review applies only to its bound October 2026 evaluation. Offline retrieval, simulated responses and safety tests are evidence of specific behavior; fresh production factual verification and provider revalidation remain required. All 150 cases retain an explicit disposition. The owner accepted Milestone 8 completion for the no-cost evaluation scope; the documented remaining live checks are deferred to production AI release and remain prerequisites before activation.
 
 | Case | Category | Title | Release disposition |
 | --- | --- | --- | --- |
