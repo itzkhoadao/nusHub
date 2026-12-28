@@ -9,6 +9,8 @@
     "ai:probe": "tsx ai/probeCli.ts",
     "ai:module": "tsx ai/moduleCli.ts",
     "ai:ingest": "tsx ai/knowledge/ingestCli.ts",
+    "ai:freshness": "tsx ai/knowledge/freshnessAuditCli.ts",
+    "eval:official": "tsx evaluation/officialRetrievalBenchmarkCli.ts",
     "ai:inspect": "tsx ai/knowledge/inspectCli.ts",
     "ai:capture:finalize": "node scripts/finalize-browser-capture.mjs",
     "ai:source:approve": "tsx ai/knowledge/reviewSourceCli.ts",

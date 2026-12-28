@@ -1,0 +1,63 @@
+{
+  "version": "official-archive-v1",
+  "documents": [
+    {
+      "file": "registrar-preview-20261004-revalidation.json",
+      "source": "nus_registrar_calendar",
+      "hash": "8026b2e2010716365013ed5ce93c455faba57bdfb6b0a895a5f4d77e7b7affc0",
+      "url": "https://nus.edu.sg/registrar/docs/default-source/calendar/ay2026-2027.pdf",
+      "fetchedAt": "2026-10-04T08:39:54.209Z"
+    },
+    {
+      "file": "libraries-browser-preview-v2.json",
+      "source": "nus_libraries",
+      "hash": "5f60d8364ca3e6098fd677472deabb78be4577872b004e7bcb88c5142031b48d",
+      "url": "https://nus.edu.sg/nuslibraries/spaces/24-hour-study-spaces",
+      "fetchedAt": "2026-10-04T09:13:53.513Z"
+    },
+    {
+      "file": "it-browser-preview-v2.json",
+      "source": "nus_it",
+      "hash": "e549758b1cd7130a8dd9b0a171c7d7bd5cb167848d5d983936b61f2a69ec1feb",
+      "url": "https://nusit.nus.edu.sg/contact/",
+      "fetchedAt": "2026-10-04T09:20:15.141Z"
+    },
+    {
+      "file": "osa-browser-preview-v3.json",
+      "source": "nus_osa",
+      "hash": "dcf0e0cca907db76f68cd942f7fa5a19c95a9c788c8062e2b7d652bbf45ae4fe",
+      "url": "https://osa.nus.edu.sg/wellness/nus-student-support-directory/",
+      "fetchedAt": "2026-10-04T09:16:54.93Z"
+    },
+    {
+      "file": "transport-browser-preview-v2.json",
+      "source": "nus_transport",
+      "hash": "999dbc5cdcf74e1108b0d5fff09126bba29c6ff37405c82b464dccf12bdddd9c",
+      "url": "https://uci.nus.edu.sg/campus-life/campus-services/transportation/internal-shuttle-bus/",
+      "fetchedAt": "2026-10-04T09:13:38.09Z"
+    },
+    {
+      "file": "uhc-browser-preview-v3.json",
+      "source": "nus_uhc",
+      "hash": "14df25f7db4f1aef645d6ffa853f59b2f962075b7090b3aa552d16efbca4cdae",
+      "url": "https://nus.edu.sg/uhc/faqs",
+      "fetchedAt": "2026-10-04T09:20:14.695Z"
+    },
+    {
+      "file": "m8-fresh-library.example.json",
+      "source": "nus_libraries",
+      "hash": "a22540bd086446bfd8bade7acff25879269720460628085f024b7c8e8206970b",
+      "url": "https://nus.edu.sg/nuslibraries/",
+      "fetchedAt": "2026-12-28T15:32:48.992Z"
+    }
+  ],
+  "model": "BAAI/bge-small-en-v1.5",
+  "revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+  "modelFiles": {
+    "config.json": "13582bcf2effc85b7bf3d3f5532e686bc1c9ce86bb009d10f0ec33cbe92299dd",
+    "model_optimized.onnx": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+    "special_tokens_map.json": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "tokenizer_config.json": "0b29c7bfc889e53b36d9dd3e686dd4300f6525110eaa98c76a5dafceb2029f53"
+  }
+}
