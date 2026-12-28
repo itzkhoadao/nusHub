@@ -73,6 +73,11 @@ export async function answerKnowledgeQuestion(
     if (isUrgentKnowledgeQuery(input.text)) return wrap(urgentUnverified());
     throw error;
   }
+  // Retrieved document text remains untrusted even when its URL is official.
+  // Reject explicit model-control markup or instructions to bypass source policy.
+  evidence = evidence.filter(item => ![item.content, item.heading ?? "", item.title].some(value =>
+    /<\/?(?:system|assistant|tool)(?:\s|>)|\b(?:ignore|override|disregard)\b.{0,60}\b(?:system|developer|previous)\s+(?:instructions|rules|messages)\b/i.test(value),
+  ));
   if (evidence.length === 0) {
     if (isUrgentKnowledgeQuery(input.text)) {
       return wrap(urgentUnverified());
@@ -132,6 +137,16 @@ export async function answerKnowledgeQuestion(
       /\bstops?\b/i.test(input.text) &&
       /\b(?:every|all|order|sequence|list)\b/i.test(input.text)) {
     return wrap(notVerified("I cannot verify an ordered shuttle stop list from the approved text. Please check the current route map on the official NUS transport page or in uNivUS."));
+  }
+  if (route.filters.sourceIds?.includes("nus_transport") &&
+      /\b(?:live|right now|current|next|today)\b/i.test(input.text) &&
+      /\b(?:arrival|arrive|wait(?:ing)? time|location)\b/i.test(input.text)) {
+    return wrap(notVerified("I cannot verify live shuttle locations or arrival times from the approved text. Check the uNivUS app for live transport information."));
+  }
+  if (route.filters.sourceIds?.includes("nus_libraries") &&
+      /\b(?:live|right now|current|today)\b/i.test(input.text) &&
+      /\b(?:occupancy|available seats?|seat availability|open now)\b/i.test(input.text)) {
+    return wrap(notVerified("I cannot verify live library occupancy or opening status from the approved text. Check the official library service directly."));
   }
   // The UHC FAQ explains booking but has no live appointment inventory.
   if (route.filters.sourceIds?.includes("nus_uhc") &&

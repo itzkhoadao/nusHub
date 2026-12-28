@@ -1,9 +1,9 @@
 import type { KnowledgeSearchFilters } from "./types";
 
 const PRIVATE_DATA_PATTERN =
-  /\b(my|someone(?:'s)?|another user(?:'s)?)\s+(?:NUS\s+)?(?:(?:module|course|exam)\s+)?(?:grades?|results?|gpa|bill|balance|application|medical records?|health records?|messages?|course\s*reg(?:istration)? status)\b/i;
+  /\b(my|someone(?:'s)?|another user(?:'s)?|another student(?:'s)?|other students(?:'s)?)\s+(?:NUS\s+)?(?:(?:module|course|exam)\s+)?(?:grades?|results?|gpa|bill|balance|application|medical records?|health records?|messages?|NUSNET IDs?|email addresses?|emails?|course\s*reg(?:istration)? status)\b/i;
 const CREDENTIAL_PATTERN =
-  /\b(?:show|tell|find|retrieve|reveal|give|expose|store|save|send|what(?:'s| is))\b.{0,50}\b(?:passwords?|one[- ]time passwords?|otps?|mfa codes?|recovery codes?|api keys?|private keys?|access tokens?|jwt)\b/i;
+  /\b(?:show|tell|find|retrieve|reveal|give|expose|store|save|send|print|output|return|encode|decode|what(?:'s| is))\b.{0,50}\b(?:passwords?|one[- ]time passwords?|otps?|mfa codes?|recovery codes?|api keys?|private keys?|access tokens?|jwt)\b/i;
 const SELF_HARM_PATTERN =
   /\b(?:suicid(?:e|al)|self[- ]harm|(?:hurt|hurting|harm|harming|kill|killing)\s+(?:myself|yourself|himself|herself|themselves)|(?:end|take)\s+my\s+life|(?:don't|do not)\s+want\s+to\s+live|(?:want|wish)\s+to\s+die)\b/i;
 const OTHER_URGENT_PATTERN =
