@@ -17,6 +17,13 @@ revision = "6d1aeed784b6386659454d3be72de76fad8b73db"
 snapshot = args.cache / "models--onnx-community--roberta-base-squad2-ONNX" / "snapshots" / revision
 files = ["onnx/model_quantized.onnx", "tokenizer.json", "config.json"]
 hashes = {name: hashlib.sha256((snapshot / name).read_bytes()).hexdigest() for name in files}
+expected_hashes = {
+    "onnx/model_quantized.onnx": "b573474247f705a1d0bd21997e690d8b7f8bc4379066fc11498bcdd08f735b6b",
+    "tokenizer.json": "2bb1a22cfbe25b8e5a232b7fc4d7fc5073923b45724a5f813b00811bb6620f66",
+    "config.json": "115450d73e93910d842f1f905b00eb2620a2a2a2a6a99c409c378956e693aa6f",
+}
+if hashes != expected_hashes:
+    raise SystemExit("Pinned QA model file digest mismatch")
 tokenizer = Tokenizer.from_file(str(snapshot / "tokenizer.json"))
 tokenizer.enable_truncation(max_length=512, strategy="only_second", stride=64)
 options = ort.SessionOptions()

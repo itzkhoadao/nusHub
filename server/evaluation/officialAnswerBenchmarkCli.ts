@@ -11,6 +11,8 @@ async function main() {
   const lock=JSON.parse(await readFile(resolve("evaluation/official-corpus.v1.lock.json"),"utf8"));
   const retrieval=JSON.parse(await readFile(resolve("../docs/official-retrieval-report.v1.json"),"utf8"));
   assert.equal(retrieval.datasetSha256,sha256(raw.replace(/\r\n/g,"\n")));
+  const outputPath=resolve(process.argv[2]??"evaluation-results/official-answer-repeat.json");
+  const privatePath=outputPath+".private.json";
   const passages=new Map<string,string>();
   const config=retrieval.selection.config;
   for(const [index,entry] of lock.documents.entries()){
@@ -44,8 +46,8 @@ async function main() {
       return {split,positive:positive.length,negative:negative.length,answered:answers.length,answeredFromLabeledPassage:positive.filter(r=>r.answered&&r.passageLabeled).length,falseAnswers:negative.filter(r=>r.answered).length,p95Ms:times[Math.ceil(times.length*.95)-1],inputTokens:selected.reduce((sum,r)=>sum+r.inputTokens,0)};
     };
     const report={model:output.model,revision:output.revision,modelFiles:output.modelFiles,threshold:output.threshold,datasetSha256:sha256(raw.replace(/\r\n/g,"\n")),paidApiCost:0,method:"Extractive QA, threshold fixed before inference. Labeled passage is evidence provenance, not semantic correctness. Raw answers retained locally for agent review.",summary:["development","held-out"].map(summarize),results};
-    await writeFile(resolve("evaluation-results/official-answer-private.json"),JSON.stringify(output,null,2));
-    await writeFile(resolve("../docs/official-answer-report.v1.json"),JSON.stringify(report,null,2)+"\n");
+    await writeFile(privatePath,JSON.stringify(output,null,2),{flag:"wx"});
+    await writeFile(outputPath,JSON.stringify(report,null,2)+"\n",{flag:"wx"});
     console.log(report.summary);
   }finally{await rm(work,{recursive:true,force:true});}
 }

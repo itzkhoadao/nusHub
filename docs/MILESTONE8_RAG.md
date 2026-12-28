@@ -35,7 +35,7 @@ npx tsx database/knowledgeVersionIntegrationCli.ts
 npm run ai:freshness
 ```
 
-The answer CLI writes a new report and a local private output containing extracted spans. Run it in a disposable checkout or preserve the existing report and generate a new bound review if results change. The CI verifier recomputes retrieval metrics, validates dataset and corpus/model identities, checks answer totals and agent-review bindings, and covers all 150 release inventory IDs. CI also runs the fictional real-SQL ranking benchmark and the approved publication/failed-drift/fresh-reapproval rollback drill. The local official benchmark requires archive/model files that are intentionally not committed.
+The answer CLI writes a new report under evaluation-results and an adjacent private output containing extracted spans. It refuses to overwrite existing files. Provide a new output path for each repeat and generate a new bound review if publishing results. The CI verifier recomputes retrieval metrics, validates dataset and corpus/model identities, checks answer totals and agent-review bindings, and covers all 150 release inventory IDs. CI also runs the fictional real-SQL ranking benchmark and the approved publication/failed-drift/fresh-reapproval rollback drill. The local official benchmark requires archive/model files that are intentionally not committed.
 
 ## Monthly operator workflow and remaining gates
 
