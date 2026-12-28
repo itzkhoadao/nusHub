@@ -198,12 +198,17 @@ The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/m
 | 5. Account safety | Core implementation and local tests passed; external delivery and Google-only deletion remain pending |
 | 6. Deployment, observability, stress tests and student pilot | Local and production smoke, benchmark and mobile acceptance verified; real pilot deferred |
 | 7. Distributed messaging and performance | Local distributed implementation, load tests, monitoring and recovery verified |
+| 8. Advanced RAG evaluation | Local semantic retrieval and extractive QA measured; production provider and fresh-source gates pending |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
 
 ## Distributed architecture lab
 
 Run two compiled API replicas, an independent worker, PostgreSQL, Redis, NGINX, OpenTelemetry, Prometheus, Grafana and Alertmanager locally with Docker Compose. See the [distributed lab guide](docs/DISTRIBUTED_LAB.md) for setup, acceptance checks and operational instructions.
+
+## Advanced RAG evaluation
+
+A frozen official-archive benchmark compares PostgreSQL keyword, vector and hybrid retrieval using local semantic embeddings. On 45 held-out positives, vector and hybrid hit@5 were 97.8%; keyword hit@5 was 22.2%. An independent local extractive QA experiment abstained on 15/15 unsupported questions with low answerable coverage. See the [evaluation report](docs/MILESTONE8_RAG.md) for methodology, raw evidence and release boundaries.
 
 ## Reliability benchmark
 
