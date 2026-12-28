@@ -39,7 +39,7 @@ async function main(){
   assert.equal(preview.sourceId,entry.source);assert.equal(preview.documents.length,1);
   for(const doc of preview.documents){
    assert.ok(source.allowedDomains.includes(new URL(doc.canonicalUrl).hostname));
-   assert.equal(doc.canonicalUrl,entry.url);assert.equal(doc.fetchedAt,entry.fetchedAt);assert.equal(sha256(doc.content),entry.hash);assert.equal(doc.contentHash,entry.hash);
+   assert.equal(doc.canonicalUrl,entry.url);assert.equal(Date.parse(doc.fetchedAt),Date.parse(entry.fetchedAt));assert.equal(sha256(doc.content),entry.hash);assert.equal(doc.contentHash,entry.hash);
    // Archived inspection hashes bind the exact parsed bytes used by this experiment.
    documents.push({id:String(documents.length),source:source.id,title:doc.title,url:doc.canonicalUrl,content:doc.content,hash:sha256(doc.content),fetchedAt:doc.fetchedAt,year:doc.metadata.academic_year});
   }
@@ -79,7 +79,7 @@ async function main(){
   const selected=[...results].sort((a,b)=>b.mrr-a.mrr||b.recall5-a.recall5||a.config-b.config||a.weight-b.weight)[0];
   for(const weight of [0,0.55,1])results.push(await evaluate(0,weight,"held-out"));
   if(selected.config!==0||![0,0.55,1].includes(selected.weight))results.push(await evaluate(selected.config,selected.weight,"held-out"));
-  const report={version:dataset.version,datasetSha256:sha256(datasetRaw),documentCount:documents.length,passageCount:passages.length,documents:documents.map(({content:_content,...doc})=>doc),options,selection:{config:selected.config,weight:selected.weight,metric:"development MRR then recall"},model:embedded.model,revision:embedded.revision,modelFiles:embedded.modelFiles,documentEmbeddingMs:embedded.documentMs,queryEmbeddingMs:embedded.queryMs,paidApiCost:0,results};
+  const report={version:dataset.version,datasetSha256:sha256(datasetRaw.replace(/\r\n/g,"\n")),documentCount:documents.length,passageCount:passages.length,documents:documents.map(({content:_content,...doc})=>doc),options,selection:{config:selected.config,weight:selected.weight,metric:"development MRR then recall"},model:embedded.model,revision:embedded.revision,modelFiles:embedded.modelFiles,documentEmbeddingMs:embedded.documentMs,queryEmbeddingMs:embedded.queryMs,paidApiCost:0,results};
   await writeFile(resolve(process.argv[2]??"evaluation-results/official-retrieval-report.json"),JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify(results.map(({rows:_rows,...result})=>result),null,2));
  }finally{await client.query("ROLLBACK");client.release();await pool.end();await rm(work,{recursive:true,force:true});}

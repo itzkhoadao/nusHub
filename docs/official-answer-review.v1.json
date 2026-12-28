@@ -1,0 +1,67 @@
+{
+  "reviewer": "Codex agent review",
+  "scope": "Historical/local extractive answer spans only",
+  "reportSha256": "f92327b9a805b0ab40e72b77c81ad8c3ff1fe3bc33371344bc94b15653477a70",
+  "reviews": [
+    {
+      "id": "R04-1",
+      "spanSha256": "7e27a865600b1bfd5c99106413e49ccd02d36102d64ade73add21aa31ea30c19",
+      "decision": "incomplete",
+      "reason": "Duration alone does not supply requested dates."
+    },
+    {
+      "id": "R04-5",
+      "spanSha256": "7e27a865600b1bfd5c99106413e49ccd02d36102d64ade73add21aa31ea30c19",
+      "decision": "incomplete",
+      "reason": "Duration is supported but timing is absent."
+    },
+    {
+      "id": "R15-1",
+      "spanSha256": "0ebcd570e6eec3e2bacac6704841e0b2d02a513fe8edf5254e75d2ad1fbb7a34",
+      "decision": "supported",
+      "reason": "Directly supplies the archived deposit amount."
+    },
+    {
+      "id": "R15-5",
+      "spanSha256": "f8c06915a06febf5ac295dd4cc821acf38df3d3bb7dc45d085fdd0f015aecb02",
+      "decision": "incomplete",
+      "reason": "Referral and appointment are stated but the deposit condition is missing."
+    },
+    {
+      "id": "R16-1",
+      "spanSha256": "9a0d78b3c77b09943d36f908d82f84687054ea030aaa737b629971905e62d013",
+      "decision": "supported",
+      "reason": "Directly states the requested weekday availability."
+    },
+    {
+      "id": "R16-2",
+      "spanSha256": "c6446a8ca77efead4a5b606df1b087c937da61457659e02b1c75ccffaa7d3f48",
+      "decision": "supported",
+      "reason": "Precisely identifies the unavailable weekday."
+    },
+    {
+      "id": "R16-3",
+      "spanSha256": "c6446a8ca77efead4a5b606df1b087c937da61457659e02b1c75ccffaa7d3f48",
+      "decision": "supported",
+      "reason": "Precisely identifies the unavailable weekday."
+    },
+    {
+      "id": "R16-4",
+      "spanSha256": "9a0d78b3c77b09943d36f908d82f84687054ea030aaa737b629971905e62d013",
+      "decision": "supported",
+      "reason": "Directly states the requested weekday availability."
+    },
+    {
+      "id": "R17-1",
+      "spanSha256": "4139398aa62cb75d795358f262d8d5f1a42e57a58394c875bdc84d0581580932",
+      "decision": "supported",
+      "reason": "Lists the complete archived portal audience."
+    },
+    {
+      "id": "R17-3",
+      "spanSha256": "4a90a3d8c1fb6eae4877ac35323f2001fe0a8b09ec07f798d86dd14264b3d3b8",
+      "decision": "supported",
+      "reason": "Identifies staff dependents as spouse and children in the portal eligibility list."
+    }
+  ]
+}

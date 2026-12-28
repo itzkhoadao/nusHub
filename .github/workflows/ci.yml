@@ -70,6 +70,7 @@ jobs:
           npx tsx database/moduleIntegrationCli.ts
           npx tsx database/aiAdmissionIntegrationCli.ts
           npx tsx evaluation/retrievalBenchmarkCli.ts
+          npx tsx evaluation/verifyOfficialRetrievalCli.ts
           npx tsx database/knowledgeVersionIntegrationCli.ts
           npx tsx database/accountSafetyIntegrationCli.ts
           npx tsx database/pilotIntegrationCli.ts

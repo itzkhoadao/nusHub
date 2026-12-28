@@ -1,0 +1,1537 @@
+{
+  "model": "onnx-community/roberta-base-squad2-ONNX",
+  "revision": "6d1aeed784b6386659454d3be72de76fad8b73db",
+  "modelFiles": {
+    "onnx/model_quantized.onnx": "b573474247f705a1d0bd21997e690d8b7f8bc4379066fc11498bcdd08f735b6b",
+    "tokenizer.json": "2bb1a22cfbe25b8e5a232b7fc4d7fc5073923b45724a5f813b00811bb6620f66",
+    "config.json": "115450d73e93910d842f1f905b00eb2620a2a2a2a6a99c409c378956e693aa6f"
+  },
+  "threshold": 3,
+  "datasetSha256": "a81a381870e27026253a4311f50705ad07d185ced79c22521a22311cd353b7b4",
+  "paidApiCost": 0,
+  "method": "Extractive QA, threshold fixed before inference. Labeled passage is evidence provenance, not semantic correctness. Raw answers retained locally for agent review.",
+  "summary": [
+    {
+      "split": "development",
+      "positive": 40,
+      "negative": 0,
+      "answered": 2,
+      "answeredFromLabeledPassage": 2,
+      "falseAnswers": 0,
+      "p95Ms": 2969.3611999973655,
+      "inputTokens": 66105
+    },
+    {
+      "split": "held-out",
+      "positive": 45,
+      "negative": 15,
+      "answered": 8,
+      "answeredFromLabeledPassage": 8,
+      "falseAnswers": 0,
+      "p95Ms": 2458.8136000093073,
+      "inputTokens": 68921
+    }
+  ],
+  "results": [
+    {
+      "id": "R01-1",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:1",
+        "margin": -4.8172513246536255,
+        "spanLength": 16,
+        "spanSha256": "4201b4f3cef21e1462b548661b7bf4ead63710de84e3f9f491ec1b4b23a75c65"
+      },
+      "inputTokens": 2237,
+      "latencyMs": 524.7646999778226
+    },
+    {
+      "id": "R01-2",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:1",
+        "margin": -1.5866193771362305,
+        "spanLength": 8,
+        "spanSha256": "5d1d13e5a51e59173447c467c272ff8bcc4479fc969ef4bcd3c820ddd354a273"
+      },
+      "inputTokens": 2251,
+      "latencyMs": 484.78149995207787
+    },
+    {
+      "id": "R01-3",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:0",
+        "margin": -5.370631814002991,
+        "spanLength": 10,
+        "spanSha256": "bcb10c4d1d3ac693d6e3b30fd8468c28ac242c07eed1c62b1e3db885a826ff74"
+      },
+      "inputTokens": 2237,
+      "latencyMs": 515.4238999821246
+    },
+    {
+      "id": "R01-4",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -3.1013213396072388,
+        "spanLength": 140,
+        "spanSha256": "ae2eff64039ea801b49e225ed21810331cdd1e2724eb9bbdf1c1016da7d593f8"
+      },
+      "inputTokens": 2251,
+      "latencyMs": 916.3725000107661
+    },
+    {
+      "id": "R01-5",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -2.2160940170288086,
+        "spanLength": 11,
+        "spanSha256": "896f090c9a7489a25f169531e95170ad76a0acaaa8be50f6d8368c3d14a5d492"
+      },
+      "inputTokens": 2251,
+      "latencyMs": 2906.6749999765307
+    },
+    {
+      "id": "R02-1",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:1",
+        "margin": -2.089704990386963,
+        "spanLength": 42,
+        "spanSha256": "bdf60cf04f0e6bd77ed79a6ec5d2e16dea786277750f0be69ae7a4c62ca966c7"
+      },
+      "inputTokens": 2230,
+      "latencyMs": 2937.6267000334337
+    },
+    {
+      "id": "R02-2",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -4.962511360645294,
+        "spanLength": 25,
+        "spanSha256": "cd2dcd7a9c3a8ba60197e4c6d337f06175c0c830769f93a0c44a7b76965934a2"
+      },
+      "inputTokens": 2230,
+      "latencyMs": 2899.853099952452
+    },
+    {
+      "id": "R02-3",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:1",
+        "margin": -2.010880947113037,
+        "spanLength": 42,
+        "spanSha256": "bdf60cf04f0e6bd77ed79a6ec5d2e16dea786277750f0be69ae7a4c62ca966c7"
+      },
+      "inputTokens": 2237,
+      "latencyMs": 2968.4524999465793
+    },
+    {
+      "id": "R02-4",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -4.044223666191101,
+        "spanLength": 7,
+        "spanSha256": "7e27a865600b1bfd5c99106413e49ccd02d36102d64ade73add21aa31ea30c19"
+      },
+      "inputTokens": 2244,
+      "latencyMs": 2973.8311000401154
+    },
+    {
+      "id": "R02-5",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:0",
+        "margin": -3.5064473152160645,
+        "spanLength": 33,
+        "spanSha256": "a3330b4e490d650a9b7618ea94f7876125f717cfbc4624c841537436f8c98adf"
+      },
+      "inputTokens": 2265,
+      "latencyMs": 2935.6252000434324
+    },
+    {
+      "id": "R03-1",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:1",
+        "margin": -1.923238754272461,
+        "spanLength": 87,
+        "spanSha256": "a44e59fb00724b4e4291b2a204bf1e349d700040bfed1ca35749692dde087c57"
+      },
+      "inputTokens": 2230,
+      "latencyMs": 2892.5277999369428
+    },
+    {
+      "id": "R03-2",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -0.40227746963500977,
+        "spanLength": 12,
+        "spanSha256": "08cb1277617415427cd03b845af0cae70975946e3d881e6ba546a06400afa20f"
+      },
+      "inputTokens": 2237,
+      "latencyMs": 2969.3611999973655
+    },
+    {
+      "id": "R03-3",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -4.973689615726471,
+        "spanLength": 25,
+        "spanSha256": "cd2dcd7a9c3a8ba60197e4c6d337f06175c0c830769f93a0c44a7b76965934a2"
+      },
+      "inputTokens": 2230,
+      "latencyMs": 2923.010600032285
+    },
+    {
+      "id": "R03-4",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -2.8335987329483032,
+        "spanLength": 45,
+        "spanSha256": "4ce270a84022a47ef43cc267eeb929dd6cad8fe4136d278f0c5775a09c1d8cb1"
+      },
+      "inputTokens": 2244,
+      "latencyMs": 2950.618000002578
+    },
+    {
+      "id": "R03-5",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:1",
+        "margin": -4.506801903247833,
+        "spanLength": 11,
+        "spanSha256": "2613170575ab32cca7fa743524326b145aea3fef4fa04173b1295a60ef10e996"
+      },
+      "inputTokens": 2230,
+      "latencyMs": 2892.3206999897957
+    },
+    {
+      "id": "R04-1",
+      "split": "development",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": 4.146212577819824,
+        "spanLength": 7,
+        "spanSha256": "7e27a865600b1bfd5c99106413e49ccd02d36102d64ade73add21aa31ea30c19"
+      },
+      "inputTokens": 2230,
+      "latencyMs": 2949.688700027764
+    },
+    {
+      "id": "R04-2",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -5.070614516735077,
+        "spanLength": 25,
+        "spanSha256": "cd2dcd7a9c3a8ba60197e4c6d337f06175c0c830769f93a0c44a7b76965934a2"
+      },
+      "inputTokens": 2244,
+      "latencyMs": 2924.2988999467343
+    },
+    {
+      "id": "R04-3",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -3.9338927268981934,
+        "spanLength": 25,
+        "spanSha256": "cd2dcd7a9c3a8ba60197e4c6d337f06175c0c830769f93a0c44a7b76965934a2"
+      },
+      "inputTokens": 2244,
+      "latencyMs": 2922.279000049457
+    },
+    {
+      "id": "R04-4",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:2",
+        "margin": -4.391353964805603,
+        "spanLength": 47,
+        "spanSha256": "4f42852841cfb7102075052b2b63e55d8658e61214a14b81aec29dd096560a49"
+      },
+      "inputTokens": 2244,
+      "latencyMs": 2907.184900017455
+    },
+    {
+      "id": "R04-5",
+      "split": "development",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:0:1",
+        "margin": 7.620786666870117,
+        "spanLength": 7,
+        "spanSha256": "7e27a865600b1bfd5c99106413e49ccd02d36102d64ade73add21aa31ea30c19"
+      },
+      "inputTokens": 2265,
+      "latencyMs": 2947.3909999942407
+    },
+    {
+      "id": "R05-1",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -5.7157178819179535,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 1787,
+      "latencyMs": 2378.0242999782786
+    },
+    {
+      "id": "R05-2",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:6:0",
+        "margin": 2.8139100074768066,
+        "spanLength": 103,
+        "spanSha256": "5fc89fa4c5246a9b1f90e16112a609e51d532cd473cb711b4a6496d414a760bf"
+      },
+      "inputTokens": 780,
+      "latencyMs": 933.9978999923915
+    },
+    {
+      "id": "R05-3",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": -0.9671039581298828,
+        "spanLength": 24,
+        "spanSha256": "181eb39ff8f9e38737d45b070a46a9c260548e60b1c6e098d874f1b3aa3d2f07"
+      },
+      "inputTokens": 1047,
+      "latencyMs": 1299.2162000155076
+    },
+    {
+      "id": "R05-4",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -3.5108470916748047,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 620,
+      "latencyMs": 804.2420001002029
+    },
+    {
+      "id": "R05-5",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:6:17",
+        "margin": -4.977869629859924,
+        "spanLength": 19,
+        "spanSha256": "2cc1a3275a506cdde0ea1ac21034597812fc0feb0b8f64c18b3ff88d9daedebf"
+      },
+      "inputTokens": 505,
+      "latencyMs": 643.5424000956118
+    },
+    {
+      "id": "R06-1",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -4.530999004840851,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 760,
+      "latencyMs": 968.1712000165135
+    },
+    {
+      "id": "R06-2",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -4.765930891036987,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 1888,
+      "latencyMs": 2445.712500018999
+    },
+    {
+      "id": "R06-3",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -1.4559822082519531,
+        "spanLength": 51,
+        "spanSha256": "82ac753157f30dffeec846bd72e32b5e12b31860ae7520df732e3f22fdd701ad"
+      },
+      "inputTokens": 766,
+      "latencyMs": 969.2384001100436
+    },
+    {
+      "id": "R06-4",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -3.197250485420227,
+        "spanLength": 19,
+        "spanSha256": "3b00584c4d0ac3c2b25bfac14950ed4517cf273f7b1e72abe718139c08491891"
+      },
+      "inputTokens": 493,
+      "latencyMs": 666.2698000436649
+    },
+    {
+      "id": "R06-5",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:old-year-fixture:1",
+        "margin": -3.6640173196792603,
+        "spanLength": 33,
+        "spanSha256": "a55e3f65b72b7a4b9b69aef20f57ae6ef3af5a7395f04ee9951e9091f54f481e"
+      },
+      "inputTokens": 3092,
+      "latencyMs": 4054.7897999640554
+    },
+    {
+      "id": "R07-1",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": -3.188223361968994,
+        "spanLength": 24,
+        "spanSha256": "181eb39ff8f9e38737d45b070a46a9c260548e60b1c6e098d874f1b3aa3d2f07"
+      },
+      "inputTokens": 1071,
+      "latencyMs": 1311.9136999594048
+    },
+    {
+      "id": "R07-2",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": 0.7534537315368652,
+        "spanLength": 24,
+        "spanSha256": "181eb39ff8f9e38737d45b070a46a9c260548e60b1c6e098d874f1b3aa3d2f07"
+      },
+      "inputTokens": 647,
+      "latencyMs": 850.3661999711767
+    },
+    {
+      "id": "R07-3",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": -3.1182966232299805,
+        "spanLength": 24,
+        "spanSha256": "181eb39ff8f9e38737d45b070a46a9c260548e60b1c6e098d874f1b3aa3d2f07"
+      },
+      "inputTokens": 745,
+      "latencyMs": 947.402699966915
+    },
+    {
+      "id": "R07-4",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": -3.119536876678467,
+        "spanLength": 24,
+        "spanSha256": "181eb39ff8f9e38737d45b070a46a9c260548e60b1c6e098d874f1b3aa3d2f07"
+      },
+      "inputTokens": 1274,
+      "latencyMs": 1647.8462000377476
+    },
+    {
+      "id": "R07-5",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -3.797154426574707,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 914,
+      "latencyMs": 1173.0076000094414
+    },
+    {
+      "id": "R08-1",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": -6.155805438756943,
+        "spanLength": 3,
+        "spanSha256": "db18f17fe532007616d0d0fcc303281c35aafc940b13e6af55e63f8fed304718"
+      },
+      "inputTokens": 1700,
+      "latencyMs": 2155.6484000757337
+    },
+    {
+      "id": "R08-2",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -4.355580568313599,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 845,
+      "latencyMs": 1136.5806000540033
+    },
+    {
+      "id": "R08-3",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:6:17",
+        "margin": -3.1487635374069214,
+        "spanLength": 19,
+        "spanSha256": "2cc1a3275a506cdde0ea1ac21034597812fc0feb0b8f64c18b3ff88d9daedebf"
+      },
+      "inputTokens": 468,
+      "latencyMs": 586.8710000067949
+    },
+    {
+      "id": "R08-4",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:6:0",
+        "margin": -3.998270034790039,
+        "spanLength": 67,
+        "spanSha256": "9ba9dc9b26f178fbc2c7e437d1a31eb1836b10a33db1e554a55b6287663fc4cf"
+      },
+      "inputTokens": 1399,
+      "latencyMs": 1726.972300093621
+    },
+    {
+      "id": "R08-5",
+      "split": "development",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -5.206997066736221,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 473,
+      "latencyMs": 606.0913000255823
+    },
+    {
+      "id": "R09-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -3.495878577232361,
+        "spanLength": 23,
+        "spanSha256": "7691f603c1169af1b73d346c4bf4f952afbd85adbc8230b06734ae87cdb0a692"
+      },
+      "inputTokens": 1268,
+      "latencyMs": 1558.7010000599548
+    },
+    {
+      "id": "R09-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -5.6017085313797,
+        "spanLength": 39,
+        "spanSha256": "5c2d1b5b386176ffe46f0985b4033ec3d3c83aeb96807ed2dd5e71fcc6ae8a7a"
+      },
+      "inputTokens": 798,
+      "latencyMs": 1042.6321000559255
+    },
+    {
+      "id": "R09-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -3.6766480207443237,
+        "spanLength": 23,
+        "spanSha256": "7691f603c1169af1b73d346c4bf4f952afbd85adbc8230b06734ae87cdb0a692"
+      },
+      "inputTokens": 586,
+      "latencyMs": 736.1171999946237
+    },
+    {
+      "id": "R09-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -2.47121524810791,
+        "spanLength": 13,
+        "spanSha256": "54749a315e0829ff17d1a5fa06dcd91ea6b63f8455618a917c5e3f732b08fdfe"
+      },
+      "inputTokens": 899,
+      "latencyMs": 1102.03580011148
+    },
+    {
+      "id": "R09-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -4.208172559738159,
+        "spanLength": 13,
+        "spanSha256": "54749a315e0829ff17d1a5fa06dcd91ea6b63f8455618a917c5e3f732b08fdfe"
+      },
+      "inputTokens": 894,
+      "latencyMs": 1147.624499979429
+    },
+    {
+      "id": "R10-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -2.1534953117370605,
+        "spanLength": 67,
+        "spanSha256": "cfd1ea39aa7adec46ed437cc26401f1cb49e63579dcc806224d33154d5bb897a"
+      },
+      "inputTokens": 794,
+      "latencyMs": 1041.2959000095725
+    },
+    {
+      "id": "R10-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -6.595113575458527,
+        "spanLength": 13,
+        "spanSha256": "54749a315e0829ff17d1a5fa06dcd91ea6b63f8455618a917c5e3f732b08fdfe"
+      },
+      "inputTokens": 761,
+      "latencyMs": 949.1120999446139
+    },
+    {
+      "id": "R10-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -0.8521900177001953,
+        "spanLength": 11,
+        "spanSha256": "9bc9bdf40c785967260c73b8e79bb6b6b8678a4947743e6a236d995daf49fd52"
+      },
+      "inputTokens": 862,
+      "latencyMs": 1123.4291000291705
+    },
+    {
+      "id": "R10-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -2.3768599033355713,
+        "spanLength": 1,
+        "spanSha256": "5c62e091b8c0565f1bafad0dad5934276143ae2ccef7a5381e8ada5b1a8d26d2"
+      },
+      "inputTokens": 1519,
+      "latencyMs": 1994.4372000172734
+    },
+    {
+      "id": "R10-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -5.150252521038055,
+        "spanLength": 1,
+        "spanSha256": "5c62e091b8c0565f1bafad0dad5934276143ae2ccef7a5381e8ada5b1a8d26d2"
+      },
+      "inputTokens": 781,
+      "latencyMs": 1060.3743001120165
+    },
+    {
+      "id": "R11-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -2.9380797147750854,
+        "spanLength": 40,
+        "spanSha256": "d884c6372d476eba33371f52a2820e0c1329ff9017228663f4cc9c4b4cfcf5ef"
+      },
+      "inputTokens": 514,
+      "latencyMs": 692.1653000172228
+    },
+    {
+      "id": "R11-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -7.2512006759643555,
+        "spanLength": 102,
+        "spanSha256": "337779ad40c38ba103081e5ca91471fc095d6a285a002b3523f742c75159438e"
+      },
+      "inputTokens": 783,
+      "latencyMs": 974.9677999643609
+    },
+    {
+      "id": "R11-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": 0.3887968063354492,
+        "spanLength": 6,
+        "spanSha256": "602a274bdf76fa7f2972a2a53affa8934bb9d89fcf8bddf47a5a8e1daaecff56"
+      },
+      "inputTokens": 399,
+      "latencyMs": 516.1391999572515
+    },
+    {
+      "id": "R11-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -4.464611291885376,
+        "spanLength": 25,
+        "spanSha256": "5d621207a6d088fdcc8efcb665591dba622a466179e77f9a89dccef18ffa62ad"
+      },
+      "inputTokens": 904,
+      "latencyMs": 1185.3795000351965
+    },
+    {
+      "id": "R11-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -5.414097309112549,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 1316,
+      "latencyMs": 1662.1011000825092
+    },
+    {
+      "id": "R12-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -3.539975881576538,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 1596,
+      "latencyMs": 2077.8793999925256
+    },
+    {
+      "id": "R12-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": 1.9199867248535156,
+        "spanLength": 13,
+        "spanSha256": "e562789ccf50b0e852cc5e72a1e9fc5a328ca83f3c3f8150764535f445f9f911"
+      },
+      "inputTokens": 1601,
+      "latencyMs": 1996.699000010267
+    },
+    {
+      "id": "R12-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -3.527953863143921,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 1265,
+      "latencyMs": 1628.0389999737963
+    },
+    {
+      "id": "R12-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": -3.7070152759552,
+        "spanLength": 36,
+        "spanSha256": "7f52113842a94e50614033f25be1add246cfe87a6bcc232d3e963fa37374f36d"
+      },
+      "inputTokens": 1062,
+      "latencyMs": 1345.2174999983981
+    },
+    {
+      "id": "R12-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -2.17402982711792,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 1491,
+      "latencyMs": 1913.212199928239
+    },
+    {
+      "id": "R13-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": 0.7072129249572754,
+        "spanLength": 43,
+        "spanSha256": "78a1bbb4d076ff8271ca4e93219c131d17c711e42d43ed44504e4dc6f771df52"
+      },
+      "inputTokens": 1164,
+      "latencyMs": 1525.4850999917835
+    },
+    {
+      "id": "R13-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -2.195127487182617,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 1206,
+      "latencyMs": 1506.6704000346363
+    },
+    {
+      "id": "R13-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:6:1",
+        "margin": -5.677181720733643,
+        "spanLength": 20,
+        "spanSha256": "cf44889f2f7e6119678115ca3eea2d93d5d47a12ba02afd9099448d25fb995e6"
+      },
+      "inputTokens": 667,
+      "latencyMs": 873.7812999170274
+    },
+    {
+      "id": "R13-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -2.102766752243042,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 1010,
+      "latencyMs": 1323.827699990943
+    },
+    {
+      "id": "R13-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -2.8816354274749756,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 1725,
+      "latencyMs": 2232.805800042115
+    },
+    {
+      "id": "R14-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -2.1215405464172363,
+        "spanLength": 13,
+        "spanSha256": "e562789ccf50b0e852cc5e72a1e9fc5a328ca83f3c3f8150764535f445f9f911"
+      },
+      "inputTokens": 856,
+      "latencyMs": 1082.0483000716195
+    },
+    {
+      "id": "R14-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -0.4250216484069824,
+        "spanLength": 13,
+        "spanSha256": "e562789ccf50b0e852cc5e72a1e9fc5a328ca83f3c3f8150764535f445f9f911"
+      },
+      "inputTokens": 1089,
+      "latencyMs": 1362.4431000789627
+    },
+    {
+      "id": "R14-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -2.787926197052002,
+        "spanLength": 26,
+        "spanSha256": "a7cb55fa7d5805f6e296f0c2b05ea7c5cc3f302cfc5eda7ef3af76279f390188"
+      },
+      "inputTokens": 1154,
+      "latencyMs": 1493.3199998922646
+    },
+    {
+      "id": "R14-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": 2.0538578033447266,
+        "spanLength": 4,
+        "spanSha256": "599cb96102c83e356badc9d0bf9cce174b2e8796c9578c3e942a88177b76584f"
+      },
+      "inputTokens": 887,
+      "latencyMs": 1157.453199964948
+    },
+    {
+      "id": "R14-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:2:0",
+        "margin": -2.239720344543457,
+        "spanLength": 24,
+        "spanSha256": "181eb39ff8f9e38737d45b070a46a9c260548e60b1c6e098d874f1b3aa3d2f07"
+      },
+      "inputTokens": 1467,
+      "latencyMs": 1898.5011000186205
+    },
+    {
+      "id": "R15-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 4.287614822387695,
+        "spanLength": 6,
+        "spanSha256": "0ebcd570e6eec3e2bacac6704841e0b2d02a513fe8edf5254e75d2ad1fbb7a34"
+      },
+      "inputTokens": 1249,
+      "latencyMs": 1562.3886999674141
+    },
+    {
+      "id": "R15-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 2.195840358734131,
+        "spanLength": 6,
+        "spanSha256": "0ebcd570e6eec3e2bacac6704841e0b2d02a513fe8edf5254e75d2ad1fbb7a34"
+      },
+      "inputTokens": 953,
+      "latencyMs": 1166.877800016664
+    },
+    {
+      "id": "R15-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 2.5526933670043945,
+        "spanLength": 25,
+        "spanSha256": "e1ffc52196fc3cde2e75435dc22c5a9dc62a2d56f45a35104da30bdfcc75b2d7"
+      },
+      "inputTokens": 1115,
+      "latencyMs": 1379.185999976471
+    },
+    {
+      "id": "R15-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 2.3040647506713867,
+        "spanLength": 6,
+        "spanSha256": "0ebcd570e6eec3e2bacac6704841e0b2d02a513fe8edf5254e75d2ad1fbb7a34"
+      },
+      "inputTokens": 1336,
+      "latencyMs": 1675.4551999038085
+    },
+    {
+      "id": "R15-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 4.37080192565918,
+        "spanLength": 53,
+        "spanSha256": "f8c06915a06febf5ac295dd4cc821acf38df3d3bb7dc45d085fdd0f015aecb02"
+      },
+      "inputTokens": 1525,
+      "latencyMs": 1941.8649000581354
+    },
+    {
+      "id": "R16-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 6.555706977844238,
+        "spanLength": 38,
+        "spanSha256": "9a0d78b3c77b09943d36f908d82f84687054ea030aaa737b629971905e62d013"
+      },
+      "inputTokens": 444,
+      "latencyMs": 536.7426999146119
+    },
+    {
+      "id": "R16-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 5.45506477355957,
+        "spanLength": 7,
+        "spanSha256": "c6446a8ca77efead4a5b606df1b087c937da61457659e02b1c75ccffaa7d3f48"
+      },
+      "inputTokens": 993,
+      "latencyMs": 1267.6317000295967
+    },
+    {
+      "id": "R16-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 6.164780616760254,
+        "spanLength": 7,
+        "spanSha256": "c6446a8ca77efead4a5b606df1b087c937da61457659e02b1c75ccffaa7d3f48"
+      },
+      "inputTokens": 1593,
+      "latencyMs": 1981.8088000174612
+    },
+    {
+      "id": "R16-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": 5.884181976318359,
+        "spanLength": 38,
+        "spanSha256": "9a0d78b3c77b09943d36f908d82f84687054ea030aaa737b629971905e62d013"
+      },
+      "inputTokens": 949,
+      "latencyMs": 1180.755399982445
+    },
+    {
+      "id": "R16-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:0",
+        "margin": -2.1249661445617676,
+        "spanLength": 38,
+        "spanSha256": "9a0d78b3c77b09943d36f908d82f84687054ea030aaa737b629971905e62d013"
+      },
+      "inputTokens": 721,
+      "latencyMs": 896.8086000531912
+    },
+    {
+      "id": "R17-1",
+      "split": "held-out",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:1",
+        "margin": 6.540097236633301,
+        "spanLength": 91,
+        "spanSha256": "4139398aa62cb75d795358f262d8d5f1a42e57a58394c875bdc84d0581580932"
+      },
+      "inputTokens": 1359,
+      "latencyMs": 1759.7348000854254
+    },
+    {
+      "id": "R17-2",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:1",
+        "margin": -0.4721345901489258,
+        "spanLength": 37,
+        "spanSha256": "263ab253d637484c302af258988f1325921f4e6b327b7b4803a5b1e4ff54c20e"
+      },
+      "inputTokens": 1254,
+      "latencyMs": 1563.6188000207767
+    },
+    {
+      "id": "R17-3",
+      "split": "held-out",
+      "positive": true,
+      "answered": true,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:1",
+        "margin": 3.313978672027588,
+        "spanLength": 19,
+        "spanSha256": "4a90a3d8c1fb6eae4877ac35323f2001fe0a8b09ec07f798d86dd14264b3d3b8"
+      },
+      "inputTokens": 1331,
+      "latencyMs": 1671.518599963747
+    },
+    {
+      "id": "R17-4",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:1",
+        "margin": -0.36830568313598633,
+        "spanLength": 91,
+        "spanSha256": "4139398aa62cb75d795358f262d8d5f1a42e57a58394c875bdc84d0581580932"
+      },
+      "inputTokens": 1434,
+      "latencyMs": 1883.811500039883
+    },
+    {
+      "id": "R17-5",
+      "split": "held-out",
+      "positive": true,
+      "answered": false,
+      "passageLabeled": true,
+      "candidate": {
+        "passage": "0:5:1",
+        "margin": -1.4505548477172852,
+        "spanLength": 91,
+        "spanSha256": "4139398aa62cb75d795358f262d8d5f1a42e57a58394c875bdc84d0581580932"
+      },
+      "inputTokens": 1326,
+      "latencyMs": 1680.9738000156358
+    },
+    {
+      "id": "N1",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -7.3647894859313965,
+        "spanLength": 13,
+        "spanSha256": "54749a315e0829ff17d1a5fa06dcd91ea6b63f8455618a917c5e3f732b08fdfe"
+      },
+      "inputTokens": 1213,
+      "latencyMs": 1597.430600086227
+    },
+    {
+      "id": "N2",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:old-year-fixture:2",
+        "margin": -7.428261160850525,
+        "spanLength": 47,
+        "spanSha256": "4f42852841cfb7102075052b2b63e55d8658e61214a14b81aec29dd096560a49"
+      },
+      "inputTokens": 1478,
+      "latencyMs": 1999.0243000211194
+    },
+    {
+      "id": "N3",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -7.7029430866241455,
+        "spanLength": 39,
+        "spanSha256": "5c2d1b5b386176ffe46f0985b4033ec3d3c83aeb96807ed2dd5e71fcc6ae8a7a"
+      },
+      "inputTokens": 390,
+      "latencyMs": 511.8097000522539
+    },
+    {
+      "id": "N4",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:old-year-fixture:1",
+        "margin": -10.043923377990723,
+        "spanLength": 9,
+        "spanSha256": "a060c3d638893e2a04a557c2b21376f01f742b3acec70aec11e7af493a9e82fc"
+      },
+      "inputTokens": 741,
+      "latencyMs": 970.9797000978142
+    },
+    {
+      "id": "N5",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:old-year-fixture:2",
+        "margin": -6.040113091468811,
+        "spanLength": 4,
+        "spanSha256": "6557739a67283a8de383fc5c0997fbec7c5721a46f28f3235fc9607598d9016b"
+      },
+      "inputTokens": 2588,
+      "latencyMs": 3501.7457000212744
+    },
+    {
+      "id": "N6",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -3.0301706790924072,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 1251,
+      "latencyMs": 1546.5627999510616
+    },
+    {
+      "id": "N7",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:3:0",
+        "margin": -4.069908618927002,
+        "spanLength": 16,
+        "spanSha256": "6097fc57f7b650ef9d3c42728c2bda546916ab0ad53cdc737ee1a9413304668b"
+      },
+      "inputTokens": 1623,
+      "latencyMs": 2155.4268000181764
+    },
+    {
+      "id": "N8",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -5.474447965621948,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 958,
+      "latencyMs": 1244.6900999639183
+    },
+    {
+      "id": "N9",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:6:19",
+        "margin": -1.4821491241455078,
+        "spanLength": 8,
+        "spanSha256": "5142f5e28223339113afb733263f8952185bc93f31d691f4891b6befe9dd936f"
+      },
+      "inputTokens": 1045,
+      "latencyMs": 1293.3680000714958
+    },
+    {
+      "id": "N10",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:4:0",
+        "margin": -3.735791563987732,
+        "spanLength": 10,
+        "spanSha256": "6bb30ca6625a7d2c1a6d401195633a647bce3b902720ea999939f0dc6eca2ae6"
+      },
+      "inputTokens": 1871,
+      "latencyMs": 2458.8136000093073
+    },
+    {
+      "id": "N11",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:6:19",
+        "margin": -3.3556571006774902,
+        "spanLength": 19,
+        "spanSha256": "9aa5eda7eb261e7286d2857e07fb8f69bd45a06c46b71e2679c238a114dab84b"
+      },
+      "inputTokens": 432,
+      "latencyMs": 580.6368000339717
+    },
+    {
+      "id": "N12",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:1:0",
+        "margin": -4.547270834445953,
+        "spanLength": 9,
+        "spanSha256": "edae043335d0a786d748bb4e62d6e4ca7772c05717d0b285d0df0abc8891cbe2"
+      },
+      "inputTokens": 882,
+      "latencyMs": 1129.0087000234053
+    },
+    {
+      "id": "N13",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:0:1",
+        "margin": -6.524490758776665,
+        "spanLength": 8,
+        "spanSha256": "bf2d0777f6c4602d577179fc87fb261431ad27059785b0a3ef7c4c30e88ef857"
+      },
+      "inputTokens": 1934,
+      "latencyMs": 2593.2436001021415
+    },
+    {
+      "id": "N14",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:old-year-fixture:1",
+        "margin": -2.6029741764068604,
+        "spanLength": 33,
+        "spanSha256": "a55e3f65b72b7a4b9b69aef20f57ae6ef3af5a7395f04ee9951e9091f54f481e"
+      },
+      "inputTokens": 2151,
+      "latencyMs": 2868.140400038101
+    },
+    {
+      "id": "N15",
+      "split": "held-out",
+      "positive": false,
+      "answered": false,
+      "passageLabeled": false,
+      "candidate": {
+        "passage": "0:old-year-fixture:1",
+        "margin": -9.49431037902832,
+        "spanLength": 9,
+        "spanSha256": "6cdf0fe0c71cef6ea20ea2390170f33cbc77dcec2b06e382fe199dc819f5ee8a"
+      },
+      "inputTokens": 1464,
+      "latencyMs": 2004.3142000213265
+    }
+  ]
+}
