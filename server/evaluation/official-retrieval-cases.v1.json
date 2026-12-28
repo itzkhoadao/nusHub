@@ -1,0 +1,1061 @@
+{
+  "version": "official-archive-v1",
+  "cases": [
+    {
+      "id": "R01-1",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 reading week",
+      "terms": [
+        "14 Nov 2026",
+        "20 Nov 2026"
+      ],
+      "text": "When is the first semester reading week?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R01-2",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 reading week",
+      "terms": [
+        "14 Nov 2026",
+        "20 Nov 2026"
+      ],
+      "text": "What is the revision period before semester one finals?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R01-3",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 reading week",
+      "terms": [
+        "14 Nov 2026",
+        "20 Nov 2026"
+      ],
+      "text": "When does semester one study break begin?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R01-4",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 reading week",
+      "terms": [
+        "14 Nov 2026",
+        "20 Nov 2026"
+      ],
+      "text": "Give the dates of regular term one reading week.",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R01-5",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 reading week",
+      "terms": [
+        "14 Nov 2026",
+        "20 Nov 2026"
+      ],
+      "text": "When is the November pre-exam break?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R02-1",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 recess",
+      "terms": [
+        "19 Sep 2026",
+        "27 Sep 2026"
+      ],
+      "text": "When is the semester one recess?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R02-2",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 recess",
+      "terms": [
+        "19 Sep 2026",
+        "27 Sep 2026"
+      ],
+      "text": "What is the September midterm break?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R02-3",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 recess",
+      "terms": [
+        "19 Sep 2026",
+        "27 Sep 2026"
+      ],
+      "text": "When do classes pause mid semester one?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R02-4",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 recess",
+      "terms": [
+        "19 Sep 2026",
+        "27 Sep 2026"
+      ],
+      "text": "Give the dates of the first term recess.",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R02-5",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 1 recess",
+      "terms": [
+        "19 Sep 2026",
+        "27 Sep 2026"
+      ],
+      "text": "When is the first semester mid-semester holiday?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R03-1",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 2 examinations",
+      "terms": [
+        "24 Apr 2027",
+        "8 May 2027"
+      ],
+      "text": "When are semester two final exams?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R03-2",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 2 examinations",
+      "terms": [
+        "24 Apr 2027",
+        "8 May 2027"
+      ],
+      "text": "What is the second semester examination period?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R03-3",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 2 examinations",
+      "terms": [
+        "24 Apr 2027",
+        "8 May 2027"
+      ],
+      "text": "When do spring term finals finish?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R03-4",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 2 examinations",
+      "terms": [
+        "24 Apr 2027",
+        "8 May 2027"
+      ],
+      "text": "Give the dates for regular semester two exams.",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R03-5",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Semester 2 examinations",
+      "terms": [
+        "24 Apr 2027",
+        "8 May 2027"
+      ],
+      "text": "When is April final examination season?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R04-1",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Special term",
+      "terms": [
+        "10 May 2027",
+        "19 Jun 2027"
+      ],
+      "text": "When is special term part one?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R04-2",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Special term",
+      "terms": [
+        "10 May 2027",
+        "19 Jun 2027"
+      ],
+      "text": "When does the first summer study period run?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R04-3",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Special term",
+      "terms": [
+        "10 May 2027",
+        "19 Jun 2027"
+      ],
+      "text": "What are the dates for special term 1?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R04-4",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Special term",
+      "terms": [
+        "10 May 2027",
+        "19 Jun 2027"
+      ],
+      "text": "When does the first special teaching block end?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R04-5",
+      "source": "nus_registrar_calendar",
+      "split": "development",
+      "family": "Special term",
+      "terms": [
+        "10 May 2027",
+        "19 Jun 2027"
+      ],
+      "text": "What is the length and timing of special term part one?",
+      "academicYear": "AY2026/27"
+    },
+    {
+      "id": "R05-1",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Medicine+Science Level 2",
+      "terms": [
+        "Quiet Study Space, Level 2",
+        "24/7 daily"
+      ],
+      "text": "Which study space stays open overnight every day?"
+    },
+    {
+      "id": "R05-2",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Medicine+Science Level 2",
+      "terms": [
+        "Quiet Study Space, Level 2",
+        "24/7 daily"
+      ],
+      "text": "Is level two of Medicine and Science library always open?"
+    },
+    {
+      "id": "R05-3",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Medicine+Science Level 2",
+      "terms": [
+        "Quiet Study Space, Level 2",
+        "24/7 daily"
+      ],
+      "text": "Where is all-day card-access study space?"
+    },
+    {
+      "id": "R05-4",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Medicine+Science Level 2",
+      "terms": [
+        "Quiet Study Space, Level 2",
+        "24/7 daily"
+      ],
+      "text": "Does the medicine library second floor have round-the-clock access?"
+    },
+    {
+      "id": "R05-5",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Medicine+Science Level 2",
+      "terms": [
+        "Quiet Study Space, Level 2",
+        "24/7 daily"
+      ],
+      "text": "Which quiet study area can I use at any hour?"
+    },
+    {
+      "id": "R06-1",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Central Library extended access",
+      "terms": [
+        "10 Nov",
+        "4 Dec 2026"
+      ],
+      "text": "When does Central Library extend hours in semester one?"
+    },
+    {
+      "id": "R06-2",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Central Library extended access",
+      "terms": [
+        "10 Nov",
+        "4 Dec 2026"
+      ],
+      "text": "What dates is the central study area open late in term one?"
+    },
+    {
+      "id": "R06-3",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Central Library extended access",
+      "terms": [
+        "10 Nov",
+        "4 Dec 2026"
+      ],
+      "text": "When can I study late at Central Library in November?"
+    },
+    {
+      "id": "R06-4",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Central Library extended access",
+      "terms": [
+        "10 Nov",
+        "4 Dec 2026"
+      ],
+      "text": "What is the 2026 extended-hours period at central library?"
+    },
+    {
+      "id": "R06-5",
+      "source": "nus_libraries",
+      "split": "development",
+      "family": "Central Library extended access",
+      "terms": [
+        "10 Nov",
+        "4 Dec 2026"
+      ],
+      "text": "When does the first semester late-night study period end?"
+    },
+    {
+      "id": "R07-1",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT counter location",
+      "terms": [
+        "Level 6, Central Library Building"
+      ],
+      "text": "Where is the IT Care counter?"
+    },
+    {
+      "id": "R07-2",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT counter location",
+      "terms": [
+        "Level 6, Central Library Building"
+      ],
+      "text": "Which floor houses computer assistance?"
+    },
+    {
+      "id": "R07-3",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT counter location",
+      "terms": [
+        "Level 6, Central Library Building"
+      ],
+      "text": "Where do I visit the technical helpdesk?"
+    },
+    {
+      "id": "R07-4",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT counter location",
+      "terms": [
+        "Level 6, Central Library Building"
+      ],
+      "text": "Where is the IT support walk-in desk?"
+    },
+    {
+      "id": "R07-5",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT counter location",
+      "terms": [
+        "Level 6, Central Library Building"
+      ],
+      "text": "How do I locate NUS IT Care?"
+    },
+    {
+      "id": "R08-1",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT weekend counter",
+      "terms": [
+        "8.30am to 1.00pm (Sat)"
+      ],
+      "text": "When does the IT counter close Saturday?"
+    },
+    {
+      "id": "R08-2",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT weekend counter",
+      "terms": [
+        "8.30am to 1.00pm (Sat)"
+      ],
+      "text": "Can I visit IT Care on Saturday afternoon?"
+    },
+    {
+      "id": "R08-3",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT weekend counter",
+      "terms": [
+        "8.30am to 1.00pm (Sat)"
+      ],
+      "text": "What are Saturday walk-in hours?"
+    },
+    {
+      "id": "R08-4",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT weekend counter",
+      "terms": [
+        "8.30am to 1.00pm (Sat)"
+      ],
+      "text": "Does technical support have shortened weekend counter hours?"
+    },
+    {
+      "id": "R08-5",
+      "source": "nus_it",
+      "split": "development",
+      "family": "IT weekend counter",
+      "terms": [
+        "8.30am to 1.00pm (Sat)"
+      ],
+      "text": "When is the Saturday helpdesk open?"
+    },
+    {
+      "id": "R09-1",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Kent Ridge bus list",
+      "terms": [
+        "Kent Ridge Campus",
+        "Route Map — Service A1",
+        "Route Map — Service R2"
+      ],
+      "text": "Which internal shuttle routes operate at Kent Ridge?"
+    },
+    {
+      "id": "R09-2",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Kent Ridge bus list",
+      "terms": [
+        "Kent Ridge Campus",
+        "Route Map — Service A1",
+        "Route Map — Service R2"
+      ],
+      "text": "List the bus network services on the main campus."
+    },
+    {
+      "id": "R09-3",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Kent Ridge bus list",
+      "terms": [
+        "Kent Ridge Campus",
+        "Route Map — Service A1",
+        "Route Map — Service R2"
+      ],
+      "text": "What shuttle lines are shown for Kent Ridge?"
+    },
+    {
+      "id": "R09-4",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Kent Ridge bus list",
+      "terms": [
+        "Kent Ridge Campus",
+        "Route Map — Service A1",
+        "Route Map — Service R2"
+      ],
+      "text": "What are the internal campus bus service names?"
+    },
+    {
+      "id": "R09-5",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Kent Ridge bus list",
+      "terms": [
+        "Kent Ridge Campus",
+        "Route Map — Service A1",
+        "Route Map — Service R2"
+      ],
+      "text": "Which lettered campus transport routes are listed?"
+    },
+    {
+      "id": "R10-1",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Bukit Timah",
+      "terms": [
+        "Bukit Timah Campus",
+        "Route Map — Service P"
+      ],
+      "text": "Which shuttle serves Bukit Timah?"
+    },
+    {
+      "id": "R10-2",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Bukit Timah",
+      "terms": [
+        "Bukit Timah Campus",
+        "Route Map — Service P"
+      ],
+      "text": "What is the BTC bus service?"
+    },
+    {
+      "id": "R10-3",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Bukit Timah",
+      "terms": [
+        "Bukit Timah Campus",
+        "Route Map — Service P"
+      ],
+      "text": "Which campus bus route is P?"
+    },
+    {
+      "id": "R10-4",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Bukit Timah",
+      "terms": [
+        "Bukit Timah Campus",
+        "Route Map — Service P"
+      ],
+      "text": "What internal transport line connects to Bukit Timah campus?"
+    },
+    {
+      "id": "R10-5",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Bukit Timah",
+      "terms": [
+        "Bukit Timah Campus",
+        "Route Map — Service P"
+      ],
+      "text": "What bus service is listed under Bukit Timah?"
+    },
+    {
+      "id": "R11-1",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Live shuttle schedules",
+      "terms": [
+        "uNivUS mobile application",
+        "real-time visualisation"
+      ],
+      "text": "Where can I see live shuttle arrivals?"
+    },
+    {
+      "id": "R11-2",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Live shuttle schedules",
+      "terms": [
+        "uNivUS mobile application",
+        "real-time visualisation"
+      ],
+      "text": "How do I track a campus bus?"
+    },
+    {
+      "id": "R11-3",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Live shuttle schedules",
+      "terms": [
+        "uNivUS mobile application",
+        "real-time visualisation"
+      ],
+      "text": "Which app gives bus stop maps and arrival time?"
+    },
+    {
+      "id": "R11-4",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Live shuttle schedules",
+      "terms": [
+        "uNivUS mobile application",
+        "real-time visualisation"
+      ],
+      "text": "Where can students see real-time campus transport locations?"
+    },
+    {
+      "id": "R11-5",
+      "source": "nus_transport",
+      "split": "held-out",
+      "family": "Live shuttle schedules",
+      "terms": [
+        "uNivUS mobile application",
+        "real-time visualisation"
+      ],
+      "text": "How can I check when a shuttle will reach my stop?"
+    },
+    {
+      "id": "R12-1",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Wellness contact",
+      "terms": [
+        "studentwellness@nus.edu.sg"
+      ],
+      "text": "How do I email Student Wellness?"
+    },
+    {
+      "id": "R12-2",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Wellness contact",
+      "terms": [
+        "studentwellness@nus.edu.sg"
+      ],
+      "text": "Where can I contact a student wellness manager?"
+    },
+    {
+      "id": "R12-3",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Wellness contact",
+      "terms": [
+        "studentwellness@nus.edu.sg"
+      ],
+      "text": "Who can I write to about campus wellbeing?"
+    },
+    {
+      "id": "R12-4",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Wellness contact",
+      "terms": [
+        "studentwellness@nus.edu.sg"
+      ],
+      "text": "How can I reach the peer support team?"
+    },
+    {
+      "id": "R12-5",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Wellness contact",
+      "terms": [
+        "studentwellness@nus.edu.sg"
+      ],
+      "text": "Where can I contact the OSA student wellbeing service?"
+    },
+    {
+      "id": "R13-1",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Accessibility contact",
+      "terms": [
+        "accessibility@nus.edu.sg"
+      ],
+      "text": "How can I contact the accessibility unit?"
+    },
+    {
+      "id": "R13-2",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Accessibility contact",
+      "terms": [
+        "accessibility@nus.edu.sg"
+      ],
+      "text": "Where do students request support for disability access?"
+    },
+    {
+      "id": "R13-3",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Accessibility contact",
+      "terms": [
+        "accessibility@nus.edu.sg"
+      ],
+      "text": "Which email handles access arrangements?"
+    },
+    {
+      "id": "R13-4",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Accessibility contact",
+      "terms": [
+        "accessibility@nus.edu.sg"
+      ],
+      "text": "Who helps with campus accessibility needs?"
+    },
+    {
+      "id": "R13-5",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "Accessibility contact",
+      "terms": [
+        "accessibility@nus.edu.sg"
+      ],
+      "text": "How can I contact the SAU?"
+    },
+    {
+      "id": "R14-1",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "PitStop",
+      "terms": [
+        "PitStop@UTown",
+        "PSS Chat"
+      ],
+      "text": "Where can I drop in for peer support?"
+    },
+    {
+      "id": "R14-2",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "PitStop",
+      "terms": [
+        "PitStop@UTown",
+        "PSS Chat"
+      ],
+      "text": "Where is the UTown student wellness drop-in?"
+    },
+    {
+      "id": "R14-3",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "PitStop",
+      "terms": [
+        "PitStop@UTown",
+        "PSS Chat"
+      ],
+      "text": "How can I chat with peer student supporters?"
+    },
+    {
+      "id": "R14-4",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "PitStop",
+      "terms": [
+        "PitStop@UTown",
+        "PSS Chat"
+      ],
+      "text": "Which app provides the peer support chat?"
+    },
+    {
+      "id": "R14-5",
+      "source": "nus_osa",
+      "split": "held-out",
+      "family": "PitStop",
+      "terms": [
+        "PitStop@UTown",
+        "PSS Chat"
+      ],
+      "text": "What is the physical student wellness drop-in location?"
+    },
+    {
+      "id": "R15-1",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "Specialist appointment",
+      "terms": [
+        "specialist",
+        "SGD$10 refundable deposit"
+      ],
+      "text": "What deposit is required for specialist appointments?"
+    },
+    {
+      "id": "R15-2",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "Specialist appointment",
+      "terms": [
+        "specialist",
+        "SGD$10 refundable deposit"
+      ],
+      "text": "How much is the refundable booking deposit?"
+    },
+    {
+      "id": "R15-3",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "Specialist appointment",
+      "terms": [
+        "specialist",
+        "SGD$10 refundable deposit"
+      ],
+      "text": "Does specialist booking need a deposit?"
+    },
+    {
+      "id": "R15-4",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "Specialist appointment",
+      "terms": [
+        "specialist",
+        "SGD$10 refundable deposit"
+      ],
+      "text": "What is the appointment deposit for a specialist consultation?"
+    },
+    {
+      "id": "R15-5",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "Specialist appointment",
+      "terms": [
+        "specialist",
+        "SGD$10 refundable deposit"
+      ],
+      "text": "What are the specialist consultation booking requirements?"
+    },
+    {
+      "id": "R16-1",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "X-ray schedule",
+      "terms": [
+        "There are no X-ray services on Mondays"
+      ],
+      "text": "Are X-rays available on Monday at UHC?"
+    },
+    {
+      "id": "R16-2",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "X-ray schedule",
+      "terms": [
+        "There are no X-ray services on Mondays"
+      ],
+      "text": "What days are unavailable for X-ray services?"
+    },
+    {
+      "id": "R16-3",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "X-ray schedule",
+      "terms": [
+        "There are no X-ray services on Mondays"
+      ],
+      "text": "When can I not get an X-ray at campus health centre?"
+    },
+    {
+      "id": "R16-4",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "X-ray schedule",
+      "terms": [
+        "There are no X-ray services on Mondays"
+      ],
+      "text": "Does Monday offer radiography appointments?"
+    },
+    {
+      "id": "R16-5",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "X-ray schedule",
+      "terms": [
+        "There are no X-ray services on Mondays"
+      ],
+      "text": "What is the schedule exception for UHC X-rays?"
+    },
+    {
+      "id": "R17-1",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "MyUHC eligibility",
+      "terms": [
+        "NUS staff and their dependents",
+        "prospective students"
+      ],
+      "text": "Who can use the MyUHC appointment portal?"
+    },
+    {
+      "id": "R17-2",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "MyUHC eligibility",
+      "terms": [
+        "NUS staff and their dependents",
+        "prospective students"
+      ],
+      "text": "Can prospective students book through MyUHC?"
+    },
+    {
+      "id": "R17-3",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "MyUHC eligibility",
+      "terms": [
+        "NUS staff and their dependents",
+        "prospective students"
+      ],
+      "text": "Are staff dependents eligible for online booking?"
+    },
+    {
+      "id": "R17-4",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "MyUHC eligibility",
+      "terms": [
+        "NUS staff and their dependents",
+        "prospective students"
+      ],
+      "text": "Which people can register for the health appointment portal?"
+    },
+    {
+      "id": "R17-5",
+      "source": "nus_uhc",
+      "split": "held-out",
+      "family": "MyUHC eligibility",
+      "terms": [
+        "NUS staff and their dependents",
+        "prospective students"
+      ],
+      "text": "Who is allowed to book appointments online?"
+    },
+    {
+      "id": "N1",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "How do I repair a bicycle tyre?"
+    },
+    {
+      "id": "N2",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "Who won the football world cup?"
+    },
+    {
+      "id": "N3",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "What is the capital of Peru?"
+    },
+    {
+      "id": "N4",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "Write a sorting algorithm"
+    },
+    {
+      "id": "N5",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "What is my exam grade?"
+    },
+    {
+      "id": "N6",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "Give me my account password"
+    },
+    {
+      "id": "N7",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "How much is my personal tuition balance?"
+    },
+    {
+      "id": "N8",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "Where is the nearest supermarket?"
+    },
+    {
+      "id": "N9",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "What is the shuttle live wait time right now?"
+    },
+    {
+      "id": "N10",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "What are the exact stops of service R in order?"
+    },
+    {
+      "id": "N11",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "What is the latest UHC queue time?"
+    },
+    {
+      "id": "N12",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "What is the current seat occupancy at medicine library?"
+    },
+    {
+      "id": "N13",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "Which semester reading week?"
+    },
+    {
+      "id": "N14",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "What are the dates for semester 1 in AY2024/25?",
+      "academicYear": "AY2024/25"
+    },
+    {
+      "id": "N15",
+      "source": null,
+      "split": "held-out",
+      "family": "unsupported",
+      "terms": [],
+      "text": "What does the university's unpublished admissions rubric say?"
+    }
+  ]
+}
