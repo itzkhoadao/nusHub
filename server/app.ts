@@ -4,7 +4,8 @@ import { configuredRecoveryDelivery } from "./auth/recoveryDelivery";
 import { validatePresentedSession } from "./auth/sessionPolicy";
 import { createRecoveryRouter } from "./routes/recovery";
 import type { RecoveryDelivery } from "./auth/passwordRecovery";
-import privacyRoutes from "./routes/privacy";
+import { createPrivacyRouter } from "./routes/privacy";
+import type { GoogleIdentityVerifier } from "./auth/googleIdentity";
 import moderationRoutes from "./routes/moderation";
 import express from "express";
 import helmet from "helmet";
@@ -20,7 +21,7 @@ import {
 } from "./middleware/errorHandler";
 import { requestId } from "./middleware/requestId";
 import { idempotency } from "./middleware/idempotency";
-import authRoutes from "./routes/auth";
+import { createAuthRouter } from "./routes/auth";
 import commentRoutes from "./routes/comments";
 import conversationRoutes from "./routes/conversations";
 import groupRoutes from "./routes/groups";
@@ -34,7 +35,7 @@ import aiRoutes from "./routes/ai";
 import { createModuleRouter, createFollowsRouter } from "./routes/modules";
 import type { NusModsClient } from "./ai/retrieval/NusModsClient";
 
-export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModule"|"listModules">; aiRouter?: typeof aiRoutes; recoveryDelivery?: RecoveryDelivery } = {}) {
+export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModule"|"listModules">; aiRouter?: typeof aiRoutes; recoveryDelivery?: RecoveryDelivery; verifyGoogleIdentity?: GoogleIdentityVerifier } = {}) {
   const app = express();
 
   if (env.TRUST_PROXY_HOPS > 0) {
@@ -53,7 +54,7 @@ export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModul
   app.use("/api", validatePresentedSession);
   app.use("/api", idempotency);
 
-  app.use("/api/auth", authRateLimiter, createRecoveryRouter(options.recoveryDelivery ?? configuredRecoveryDelivery()), authRoutes);
+  app.use("/api/auth", authRateLimiter, createRecoveryRouter(options.recoveryDelivery ?? configuredRecoveryDelivery()), createAuthRouter(options.verifyGoogleIdentity));
   app.use("/api/posts", postRoutes);
   app.use("/api/posts/:postId/comments", commentRoutes);
   app.use("/api/conversations", conversationRoutes);
@@ -63,7 +64,7 @@ export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModul
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/reports", reportRoutes);
   app.use("/api/moderation", moderationRoutes);
-  app.use("/api/privacy", privacyRoutes);
+  app.use("/api/privacy", createPrivacyRouter(options.verifyGoogleIdentity));
   app.use("/api/ai", options.aiRouter ?? aiRoutes);
   app.use("/api/modules", createModuleRouter(options.moduleClient));
   app.use("/api/follows", createFollowsRouter());

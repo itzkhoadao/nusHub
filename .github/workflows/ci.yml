@@ -73,6 +73,7 @@ jobs:
           npx tsx evaluation/verifyOfficialRetrievalCli.ts
           npx tsx database/knowledgeVersionIntegrationCli.ts
           npx tsx database/accountSafetyIntegrationCli.ts
+          npx tsx database/googleIdentityIntegrationCli.ts
           npx tsx database/pilotIntegrationCli.ts
           npx tsx database/hotRoomBenchmarkCli.ts
           npx tsx database/outboxFailureIntegrationCli.ts

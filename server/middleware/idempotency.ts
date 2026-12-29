@@ -249,6 +249,12 @@ export function createIdempotencyMiddleware(
       return next(error);
     }
 
+    // Authentication must re-evaluate credentials every time. Generic replay would
+    // persist bearer tokens and could expose an old session after account deletion.
+    if (req.originalUrl.split("?", 1)[0].startsWith("/api/auth/")) {
+      res.set("Cache-Control", "no-store");
+      return next();
+    }
     const scope = requestScope(req);
     const requestHash = requestFingerprint(req);
 

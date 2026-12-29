@@ -1,5 +1,4 @@
-import { OAuth2Client } from "google-auth-library";
-import { env } from "../config/env";
+import { verifyGoogleIdentity, isFreshGoogleIdentity, type GoogleIdentityVerifier } from "../auth/googleIdentity";
 import bcrypt from "bcryptjs";
 import { getSocketServer } from "../socket";
 import express from "express";
@@ -8,6 +7,7 @@ import authenticate from "../middleware/authenticate";
 import { pool } from "../db";
 import { lockContactPair } from "../auth/contactPolicy";
 
+export function createPrivacyRouter(verifyIdentity: GoogleIdentityVerifier = verifyGoogleIdentity) {
 const router=express.Router();
 router.use(authenticate);
 router.get("/blocks",async(req,res,next)=>{
@@ -48,8 +48,11 @@ router.delete("/account",async(req,res,next)=>{
   const input=z.object({password:z.string().min(1).max(72).optional(),googleCredential:z.string().min(1).max(10000).optional(),confirmation:z.literal("DELETE")}).strict().refine(value=>Boolean(value.password)!==Boolean(value.googleCredential)).safeParse(req.body);
   if(!input.success){res.status(400).json({error:"Reauthentication and DELETE confirmation required"});return;}
   let googleSubject:string|undefined;
-  if(input.data.googleCredential && env.GOOGLE_CLIENT_ID){
-    try{const ticket=await new OAuth2Client(env.GOOGLE_CLIENT_ID).verifyIdToken({idToken:input.data.googleCredential,audience:env.GOOGLE_CLIENT_ID});const payload=ticket.getPayload();if(payload?.email_verified && payload.sub && typeof payload.iat==="number" && payload.iat<=Date.now()/1000 && Date.now()/1000-payload.iat<300)googleSubject=payload.sub;}catch{/* Invalid identity */}
+  if(input.data.googleCredential){
+    try {
+      const payload = await verifyIdentity(input.data.googleCredential);
+      if(isFreshGoogleIdentity(payload)) googleSubject = payload!.sub;
+    } catch {/* Invalid identity */}
   }
   const client=await pool.connect();
   try{
@@ -80,4 +83,6 @@ router.delete("/account",async(req,res,next)=>{
   }catch(error){await client.query("ROLLBACK");next(error);}
   finally{client.release();}
 });
-export default router;
+return router;
+}
+export default createPrivacyRouter();

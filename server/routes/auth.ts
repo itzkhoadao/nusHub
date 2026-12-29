@@ -1,17 +1,13 @@
 import { redeemPilotInvite } from "../auth/pilotInvites";
 import { z } from "zod";
 import express from "express";
-const router = express.Router();
 import bcrypt from "bcryptjs";
-import { OAuth2Client } from "google-auth-library";
+import { verifyGoogleIdentity, type GoogleIdentityVerifier } from "../auth/googleIdentity";
 
 import { createAccessToken } from "../auth/tokens";
 import { env } from "../config/env";
 import { pool } from "../db";
 import { respondWithCaughtError } from "../middleware/errorHandler";
-// register with Google Account option
-const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
-
 // sign up with Google => not choose a username manually
 async function createUniqueUsername(
   name: string | undefined,
@@ -45,6 +41,8 @@ async function createUniqueUsername(
   }
 }
 
+export function createAuthRouter(verifyIdentity: GoogleIdentityVerifier = verifyGoogleIdentity) {
+const router = express.Router();
 // POST /api/auth/register
 router.post("/register", async (req, res) => {
   const input=z.object({username:z.string().trim().min(3).max(50),email:z.string().email().max(254),password:z.string().min(8).max(72).refine(value=>Buffer.byteLength(value)<=72),inviteToken:z.string().optional()}).strict().safeParse(req.body);
@@ -123,20 +121,14 @@ router.post("/google", async (req, res) => {
   try {
     const { credential } = req.body;
 
-    if (typeof credential !== "string" || credential.length > 10000 || !env.GOOGLE_CLIENT_ID) {
+    if (typeof credential !== "string" || credential.length > 10000) {
       return res.status(400).json({ error: "Google credential is required" });
     }
 
-    const ticket = await googleClient.verifyIdToken({
-      idToken: credential,
-      audience: env.GOOGLE_CLIENT_ID,
-    }); // verifies the Google credential
-
-    // extracts Google user information
-    const payload = ticket.getPayload();
+    const payload = await verifyIdentity(credential);
     if(!payload?.sub || !payload.email || !payload.email_verified){res.status(401).json({error:"Google sign-in failed"});return;}
     const googleId = payload.sub;
-    const email = payload?.email;
+    const email = payload.email.toLowerCase();
     const avatarUrl = payload?.picture || null;
     let result = await pool.query(
       `SELECT id, username, email, session_version, pilot_admitted_at,
@@ -186,4 +178,6 @@ router.post("/google", async (req, res) => {
   }
 });
 
-export default router;
+return router;
+}
+export default createAuthRouter();
