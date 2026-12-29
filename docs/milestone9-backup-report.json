@@ -1,7 +1,9 @@
 {
-  "backupBytes": 550405,
-  "recoveryTimeMs": 891.1418,
-  "recoveredMigrations": 19,
+  "restoredApplicationReady": true,
+  "authenticatedAccessRestored": true,
+  "backupBytes": 101920,
+  "recoveryTimeMs": 1927.7425,
+  "recoveredMigrations": 20,
   "syntheticRecordRecovered": true,
   "pgvectorRecovered": true
 }

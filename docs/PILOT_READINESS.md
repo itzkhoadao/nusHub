@@ -4,7 +4,7 @@ The local demo is independent of the private pilot. The pilot should use a separ
 
 ## Local rehearsal
 
-1. Apply the numbered migrations through 018 using a disposable database.
+1. Apply the numbered migrations through 020 using a disposable database.
 2. Set REGISTRATION_MODE=invite_only. Issue a seven-day, email-bound single-use invitation with `npx tsx database/pilotInviteCli.ts student@example.test` from server/. Convey the printed link privately only when the recipient has agreed to participate.
 3. Register using the invitation and test group participation, messaging, reporting, account recovery and deletion.
 4. Run the desktop and mobile acceptance tests and the pilot invitation integration test.
@@ -18,8 +18,8 @@ The local demo is independent of the private pilot. The pilot should use a separ
 | Invitation-only access | Local database integration, concurrent redemption and expiry |
 | AI cost and privacy | AI remains disabled pending approval |
 | Recovery delivery | Local fake relay verified; configured production mail relay pending |
-| Object storage deletion | Local fake remover verified; approved production storage configuration pending |
-| Existing Google-only account deletion | Google subject and fresh token checks implemented; live provider verification pending |
+| Object storage deletion | Real local S3-compatible physical removal verified; approved production storage configuration pending |
+| Existing Google-only account deletion | Local RSA signature, subject, audience and fresh-token lifecycle verified; live provider verification pending |
 | Deployment | Loopback rehearsal and existing production HTTPS smoke verified |
 | Student pilot | Real recruitment deferred by owner; synthetic acceptance verified |
 
