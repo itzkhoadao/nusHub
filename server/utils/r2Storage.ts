@@ -93,7 +93,8 @@ function getR2Client() {
       accessKeyId: r2.accessKeyId,
       secretAccessKey: r2.secretAccessKey,
     },
-    endpoint: `https://${r2.accountId}.r2.cloudflarestorage.com`,
+    endpoint: env.R2_TEST_ENDPOINT ?? `https://${r2.accountId}.r2.cloudflarestorage.com`,
+    forcePathStyle: Boolean(env.R2_TEST_ENDPOINT),
     region: "auto",
   });
 
@@ -260,7 +261,7 @@ export async function createPostAttachmentUploadUrl({
   ); // uploadUrl: gives browser temp permission to upload to R2
 
   return {
-    fileUrl: getPublicFileUrl(storageKey),
+    fileUrl: "",
     storageKey,
     uploadUrl,
   };

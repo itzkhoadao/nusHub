@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "fixture",
+      "credentials": [{"accessKey":"local-fixture-access","secretKey":"local-fixture-secret-only"}],
+      "actions": ["Admin", "Read", "List", "Write", "Tagging"]
+    }
+  ]
+}

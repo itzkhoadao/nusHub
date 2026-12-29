@@ -10,7 +10,6 @@ import { addResolvedAvatarUrls } from "../utils/userAvatar";
 import {
   MAX_ATTACHMENTS_PER_MESSAGE,
   MAX_GROUP_POST_ATTACHMENT_SIZE_BYTES,
-  createDownloadUrl,
   createPostAttachmentUploadUrl,
   createSignedDownloadUrl,
   validateAttachmentMetadata,
@@ -69,10 +68,7 @@ async function addDownloadUrlsToGroupPost(post) {
       post.attachments.map(async (attachment) => ({
         ...attachment,
         file_url:
-          post.group_privacy === "private"
-            ? await createSignedDownloadUrl(attachment.storage_key)
-            : attachment.file_url ||
-              (await createDownloadUrl(attachment.storage_key)),
+          await createSignedDownloadUrl(attachment.storage_key),
       })),
     ),
   };
@@ -396,7 +392,7 @@ router.post("/:id/posts", authenticate, async (req, res) => {
             attachment.storage_key,
             attachment.mime_type,
             attachment.file_size,
-            privacy === "public" ? attachment.file_url || "" : "",
+            "",
           ],
         );
       }

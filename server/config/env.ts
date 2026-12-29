@@ -89,6 +89,7 @@ const environmentSchema = z
     R2_SECRET_ACCESS_KEY: optionalString,
     R2_BUCKET_NAME: optionalString,
     R2_PUBLIC_BASE_URL: optionalUrl,
+    R2_TEST_ENDPOINT: optionalUrl,
     AI_ENABLED: booleanFromEnvironment.default(false),
     AI_PROVIDER: z.literal("gemini").default("gemini"),
     GEMINI_API_KEY: optionalString,
@@ -137,6 +138,12 @@ const environmentSchema = z
       });
     }
 
+    if (environment.R2_TEST_ENDPOINT) {
+      const endpoint = new URL(environment.R2_TEST_ENDPOINT);
+      if (environment.NODE_ENV !== "test" || endpoint.protocol !== "http:" || endpoint.hostname !== "127.0.0.1" || endpoint.username || endpoint.password) {
+        context.addIssue({ code: "custom", message: "R2_TEST_ENDPOINT is restricted to loopback test fixtures", path: ["R2_TEST_ENDPOINT"] });
+      }
+    }
     const r2RequiredFields = [
       "R2_ACCOUNT_ID",
       "R2_ACCESS_KEY_ID",

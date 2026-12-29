@@ -1,0 +1,7 @@
+{
+  "backupBytes": 550405,
+  "recoveryTimeMs": 891.1418,
+  "recoveredMigrations": 19,
+  "syntheticRecordRecovered": true,
+  "pgvectorRecovered": true
+}

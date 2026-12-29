@@ -135,3 +135,9 @@ test("keeps retrieval limits and embedding indexes internally consistent", () =>
     /AI_KNOWLEDGE_MAX_CONTEXT_CHARS must not exceed/,
   );
 });
+
+test("S3 test endpoint permits only loopback HTTP in test mode", () => {
+  assert.throws(()=>parseEnvironment({...validEnvironment,R2_TEST_ENDPOINT:"http://127.0.0.1:5563"}),/restricted to loopback test fixtures/);
+  assert.throws(()=>parseEnvironment({...validEnvironment,NODE_ENV:"test",R2_TEST_ENDPOINT:"http://example.test"}),/restricted to loopback test fixtures/);
+  assert.equal(parseEnvironment({...validEnvironment,NODE_ENV:"test",R2_TEST_ENDPOINT:"http://127.0.0.1:5563"}).R2_TEST_ENDPOINT,"http://127.0.0.1:5563");
+});

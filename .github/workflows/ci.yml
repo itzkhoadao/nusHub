@@ -80,6 +80,19 @@ jobs:
       - name: Install browser acceptance dependencies
         working-directory: client
         run: npm ci --ignore-scripts
+      - name: Verify database backup and recovery
+        working-directory: .
+        run: node scripts/database-recovery-drill.mjs
+      - name: Start local authenticated S3 fixture
+        working-directory: .
+        run: docker compose -f infra/security/compose.yaml up -d
+      - name: Verify storage lifecycle
+        working-directory: .
+        run: node scripts/storage-security-check.mjs
+      - name: Stop local S3 fixture
+        if: always()
+        working-directory: .
+        run: docker compose -f infra/security/compose.yaml down
       - name: Verify cross-replica security
         run: node ../scripts/security-replica-check.mjs
       - name: Verify Redis outage recovery

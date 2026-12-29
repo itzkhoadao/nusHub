@@ -17,7 +17,7 @@ import {
 } from "../utils/groupPostAccess";
 import {
   MAX_ATTACHMENTS_PER_MESSAGE,
-  createDownloadUrl,
+  createSignedDownloadUrl,
   createPostAttachmentUploadUrl,
   validateAttachmentMetadata,
   verifyUploadedObject,
@@ -40,8 +40,7 @@ async function addDownloadUrlsToPost(post: any) {
     post.attachments.map(async (attachment: any) => ({
       ...attachment,
       file_url:
-        attachment.file_url ||
-        (await createDownloadUrl(attachment.storage_key)),
+        await createSignedDownloadUrl(attachment.storage_key),
     })),
   );
 
@@ -255,7 +254,7 @@ router.post("/", authenticate, async (req, res) => {
             attachment.storage_key,
             attachment.mime_type,
             attachment.file_size,
-            attachment.file_url || "",
+            "",
           ],
         );
       }
