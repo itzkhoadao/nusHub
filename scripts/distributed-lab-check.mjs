@@ -35,7 +35,7 @@ async function call(path, method = "GET", body, account) {
     method, headers: { "Content-Type": "application/json", "Idempotency-Key": randomUUID(), ...(account ? { Authorization: "Bearer " + account.token } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(10000)
   });
-  return { status: response.status, upstream: response.headers.get("x-lab-upstream"), data: await response.json().catch(() => null) };
+  return { requestId:response.headers.get("x-request-id"), status: response.status, upstream: response.headers.get("x-lab-upstream"), data: await response.json().catch(() => null) };
 }
 function expect(result, status) { assert.equal(result.status, status, JSON.stringify(result.data)); return result.data; }
 async function receiverHas(alert, status) {
@@ -69,12 +69,29 @@ try {
   }
   const notices = [];
   sockets[1].on("message:new", notice => notices.push(notice));
-  const first = expect(await call(path, "POST", { body: "synthetic distributed notice" }, a), 201);
+  const firstResponse=await call(path,"POST",{body:"synthetic distributed notice"},a);
+  const first=expect(firstResponse,201);
   await waitFor(() => notices.some(item => item.id === first.id));
   assert.deepEqual(Object.keys(notices.find(item => item.id === first.id)).sort(), ["conversation_id", "id", "sequence"]);
   assert.equal(expect(await call(path + "/" + first.id, "GET", undefined, b), 200).id, first.id);
   expect(await call(path + "/" + first.id, "GET", undefined, outsider), 404);
   report.authorizedIdentifierOnlyDelivery = true;
+  let traceEvidence;
+  await waitFor(async()=>{
+    const response=await fetch("http://127.0.0.1:5584/api/traces?service=nushub-api&lookback=1h&limit=100");
+    if(!response.ok)return false;
+    const traces=(await response.json()).data;
+    traceEvidence=traces.find(item=>item.spans.some(span=>span.tags.some(tag=>tag.key==="nushub.request_id"&&tag.value===firstResponse.requestId))&&item.spans.some(span=>span.operationName==="outbox.dispatch"));
+    return Boolean(traceEvidence);
+  },45000);
+  const root=traceEvidence.spans.find(span=>span.tags.some(tag=>tag.key==="nushub.request_id"&&tag.value===firstResponse.requestId));
+  const worker=traceEvidence.spans.find(span=>span.operationName==="outbox.dispatch");
+  assert.ok(worker.references.some(ref=>ref.spanID===root.spanID));
+  assert.equal(traceEvidence.processes[worker.processID].serviceName,"nushub-message-worker");
+  assert.ok(traceEvidence.spans.some(span=>span.operationName==="db.query"&&span.references.some(ref=>ref.spanID===root.spanID)));
+  assert.ok(traceEvidence.spans.some(span=>span.operationName==="redis.publish"&&span.references.some(ref=>ref.spanID===worker.spanID)));
+  assert.ok(!JSON.stringify(traceEvidence).includes("synthetic distributed notice"));
+  report.correlatedTrace={services:[...new Set(Object.values(traceEvidence.processes).map(p=>p.serviceName))],spanCount:traceEvidence.spans.length,requestDatabaseWorkerParentage:true,contentExcluded:true};
   await waitFor(async () => (await query('up{job=~"nushub|otel"}')).filter(item => item.value[1] === "1").length === 4);
   await waitFor(async () => (await query('http_requests_total')).length >= 2);
   report.prometheusTargets = 4;

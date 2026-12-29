@@ -1,3 +1,4 @@
+import { startTracing, stopTracing } from "./observability/tracing";
 import { startOpenTelemetry, stopOpenTelemetry } from "./observability/openTelemetry";
 import { processAccountFileCleanup } from "./database/accountFileCleanup";
 import { PostgresAiConversationStore } from "./ai/conversation/PostgresAiConversationStore";
@@ -11,6 +12,7 @@ import { configureSocketServer, configureRedisSocketAdapter } from "./socket";
 
 async function startServer() {
   startOpenTelemetry();
+  startTracing();
   await runMigrations();
 
   const connectionCheck = await pool.query("SELECT NOW()");
@@ -30,7 +32,7 @@ async function startServer() {
   const server = http.createServer(app);
   await configureRedisSocketAdapter(configureSocketServer(server));
   const stopDispatcher = env.REDIS_URL ? () => undefined : startMessageDispatcher();
-  server.on("close", () => { void stopOpenTelemetry(); clearInterval(recoveryTimer); clearInterval(cleanupTimer); stopDispatcher(); });
+  server.on("close", () => { void stopOpenTelemetry(); void stopTracing(); clearInterval(recoveryTimer); clearInterval(cleanupTimer); stopDispatcher(); });
 
   server.listen(env.PORT, () => {
     console.log("Server running on port", env.PORT);

@@ -1,3 +1,4 @@
+import { requestTracing } from "./observability/tracing";
 import { requestMetrics } from "./observability/metrics";
 import { createMetricsRouter } from "./observability/metricsRouter";
 import { configuredRecoveryDelivery } from "./auth/recoveryDelivery";
@@ -44,6 +45,7 @@ export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModul
 
   app.disable("x-powered-by");
   app.use(requestId);
+  app.use(requestTracing);
   app.use(requestMetrics);
   app.use("/internal/metrics", createMetricsRouter());
   app.use(helmet());

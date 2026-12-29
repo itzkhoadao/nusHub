@@ -1,3 +1,4 @@
+import { currentTraceparent } from "../observability/tracing";
 import { isBlocked, lockContactPair, lockDirectContact } from "../auth/contactPolicy";
 import express from "express";
 import { createHash } from "node:crypto";
@@ -703,6 +704,8 @@ router.post("/:id/messages", authenticate, async (req, res) => {
         [id, req.user.id, body, replyToMessageId, messageKey, requestHash],
       );
       messageId = result.rows[0].id;
+      const traceparent=currentTraceparent();
+      if(traceparent)await client.query("UPDATE message_outbox SET traceparent=$2 WHERE message_id=$1",[messageId,traceparent]);
 
       // insert attachment rows
       for (const attachment of attachments) {

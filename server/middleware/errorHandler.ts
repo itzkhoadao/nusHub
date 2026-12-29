@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { env } from "../config/env";
+import { logIncident, routeFamily } from "../observability/tracing";
 import { AppError } from "../errors/AppError";
 
 type SafeErrorOptions = {
@@ -66,23 +66,12 @@ function getErrorDetails(
   };
 }
 
-function logUnexpectedError(req: Request, error: unknown, statusCode: number) {
+function logUnexpectedError(req: Request, _error: unknown, statusCode: number) {
   if (statusCode < 500) {
     return;
   }
 
-  const internalMessage =
-    error instanceof Error ? error.message : "Unknown non-Error failure";
-
-  console.error("Request failed", {
-    method: req.method,
-    path: req.originalUrl,
-    requestId: req.requestId,
-    error: internalMessage,
-    ...(env.NODE_ENV === "development" && error instanceof Error
-      ? { stack: error.stack }
-      : {}),
-  }); // server logs this when there's an error
+  logIncident("request_failed", {requestId:req.requestId,route:routeFamily(req.path),status:statusCode});
 }
 
 // browser only receives this when there's an error

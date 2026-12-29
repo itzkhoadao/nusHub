@@ -1,0 +1,22 @@
+{
+  "gatewayReplicas": 2,
+  "authorizedIdentifierOnlyDelivery": true,
+  "correlatedTrace": {
+    "services": [
+      "nushub-api",
+      "nushub-message-worker"
+    ],
+    "spanCount": 31,
+    "requestDatabaseWorkerParentage": true,
+    "contentExcluded": true
+  },
+  "prometheusTargets": 4,
+  "otelApiSeries": 2,
+  "grafanaPanels": 8,
+  "alerts": [
+    "NushubOutboxDelayed firing/resolved",
+    "NushubScrapeUnavailable firing/resolved"
+  ],
+  "workerRecovery": true,
+  "gatewayFailover": true
+}

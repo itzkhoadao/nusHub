@@ -15,6 +15,8 @@ x-api: &api
     AI_ENABLED: "false"
     TRUST_PROXY_HOPS: 1
     OTEL_METRICS_URL: http://collector:4318/v1/metrics
+    OTEL_TRACES_URL: http://collector:4318/v1/traces
+    OTEL_TRACE_SAMPLE_RATE: 1
     DB_POOL_MAX: 10
   depends_on:
     postgres:
@@ -79,6 +81,12 @@ services:
     image: otel/opentelemetry-collector-contrib:0.133.0
     volumes:
       - ./collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:5584:16686"
   prometheus:
     image: prom/prometheus:v3.5.0
     volumes:
