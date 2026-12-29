@@ -6,6 +6,7 @@ import { createClient } from "redis";
 import { verifyAccessToken } from "./auth/tokens";
 import { env } from "./config/env";
 import type { AuthUser } from "./types";
+import { pool } from "./db";
 
 // stores the Socket.IO server instance, at first this server is null (not created)
 let io: Server | null = null;
@@ -61,7 +62,32 @@ export function configureSocketServer(httpServer: HttpServer) {
   };
   const presenceTimer=env.REDIS_URL?setInterval(()=>void refreshPresence(),5000):undefined;
   presenceTimer?.unref();
-  httpServer.once("close",()=>clearInterval(presenceTimer));
+  let checkingSessions = false;
+  async function reconcileSessions() {
+    if (checkingSessions) return;
+    checkingSessions = true;
+    try {
+      const sockets = [...io!.of("/").sockets.values()];
+      if (!sockets.length) return;
+      const ids = [...new Set(sockets.map(socket => (socket.data.user as AuthUser).id))];
+      const current = await pool.query<{id:string;session_version:number}>(
+        "SELECT id,session_version FROM users WHERE id=ANY($1::uuid[]) AND ($2::boolean=false OR pilot_admitted_at IS NOT NULL)",
+        [ids, env.REGISTRATION_MODE === "invite_only"],
+      );
+      const versions = new Map(current.rows.map(row => [row.id,row.session_version]));
+      for (const socket of sockets) {
+        const user = socket.data.user as AuthUser;
+        if (versions.get(user.id) !== (user.session_version ?? 0) ||
+            typeof user.exp !== "number" || user.exp <= Date.now()/1000) socket.disconnect(true);
+      }
+    } catch {
+      // Fail closed when session validity cannot be established.
+      io!.local.disconnectSockets(true);
+    } finally { checkingSessions = false; }
+  }
+  const sessionTimer = setInterval(() => void reconcileSessions(), 5000);
+  sessionTimer.unref();
+  httpServer.once("close",()=>{clearInterval(presenceTimer);clearInterval(sessionTimer);});
   // handle successful connection
   io.on("connection", (socket) => {
     const user = socket.data.user as AuthUser;

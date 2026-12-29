@@ -4,6 +4,7 @@ import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { getOptionalAuthenticatedUser } from "../auth/tokens";
 import { env } from "../config/env";
 import { AppError } from "../errors/AppError";
+import { SharedRateLimitStore } from "./sharedRateLimitStore";
 
 const allowedClientOrigin = new URL(env.CLIENT_URL).origin; // accepts browser requests from here
 
@@ -52,6 +53,7 @@ export function createApiRateLimiter(
   options: { limit?: number; windowMs?: number } = {},
 ) {
   return rateLimit({
+    ...(env.REDIS_URL ? { store: new SharedRateLimitStore("api", true) } : {}),
     handler: rateLimitHandler,
     keyGenerator: clientKey,
     legacyHeaders: false,
@@ -65,11 +67,12 @@ export const apiRateLimiter = createApiRateLimiter();
 
 // auth-related rate limiter
 export const authRateLimiter = rateLimit({
+  ...(env.REDIS_URL ? { store: new SharedRateLimitStore("auth", false) } : {}),
   handler: rateLimitHandler,
   keyGenerator: (req) => `ip:${ipKeyGenerator(req.ip ?? "unknown")}`,
   legacyHeaders: false,
   limit: env.AUTH_RATE_LIMIT_MAX,
-  skipSuccessfulRequests: true,
+  skipSuccessfulRequests: !env.REDIS_URL,
   standardHeaders: "draft-8",
   windowMs: env.API_RATE_LIMIT_WINDOW_MS,
 });

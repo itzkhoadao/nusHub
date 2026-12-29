@@ -72,7 +72,10 @@ router.post("/register", async (req, res) => {
 // POST /api/auth/login
 router.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const input = z.object({email:z.string().email().max(254),password:z.string().min(1).max(72).refine(value=>Buffer.byteLength(value)<=72)}).strict().safeParse(req.body);
+    if(!input.success){res.status(400).json({error:"Invalid login details"});return;}
+    const {password}=input.data;
+    const email=input.data.email.toLowerCase();
 
     // Check if the user is in the database
     const result = await pool.query("SELECT * FROM users WHERE email=$1", [
@@ -120,7 +123,7 @@ router.post("/google", async (req, res) => {
   try {
     const { credential } = req.body;
 
-    if (!credential) {
+    if (typeof credential !== "string" || credential.length > 10000 || !env.GOOGLE_CLIENT_ID) {
       return res.status(400).json({ error: "Google credential is required" });
     }
 
@@ -138,8 +141,8 @@ router.post("/google", async (req, res) => {
     let result = await pool.query(
       `SELECT id, username, email, session_version, pilot_admitted_at,
               (onboarding_completed_at IS NOT NULL) AS onboarding_completed
-       FROM users WHERE google_id = $1 OR (email = $2 AND google_id IS NULL)`,
-      [googleId, email],
+       FROM users WHERE google_id = $1`,
+      [googleId],
     );
 
     if (result.rows.length === 0) {
@@ -162,7 +165,7 @@ router.post("/google", async (req, res) => {
       if(env.REGISTRATION_MODE==="invite_only"&&!result.rows[0].pilot_admitted_at){res.status(403).json({error:"Pilot access requires an invitation"});return;}
       await pool.query(
         `UPDATE users
-         SET google_id = COALESCE(google_id, $1),
+         SET google_id = $1,
              avatar_url = COALESCE($2, avatar_url),
              auth_provider = CASE
                WHEN auth_provider = 'local' THEN 'google'

@@ -117,11 +117,11 @@ export function validateAttachmentMetadata(file: {
     options.maxFileSizeBytes ?? MAX_ATTACHMENT_SIZE_BYTES;
   const maxFileSizeLabel = options.maxFileSizeLabel ?? "10 MB";
 
-  if (!file.original_name.trim()) {
+  if (typeof file.original_name !== "string" || !file.original_name.trim() || file.original_name.length > 255) {
     throw new Error("File name is required");
   }
 
-  if (file.file_size > maxFileSizeBytes) {
+  if (!Number.isSafeInteger(file.file_size) || file.file_size <= 0 || file.file_size > maxFileSizeBytes) {
     throw new Error(`Each file must be ${maxFileSizeLabel} or smaller`);
   }
 
@@ -137,11 +137,11 @@ export function validateAvatarMetadata(file: {
   mime_type: string;
   original_name: string;
 }) {
-  if (!file.original_name.trim()) {
+  if (typeof file.original_name !== "string" || !file.original_name.trim() || file.original_name.length > 255) {
     throw new Error("File name is required");
   }
 
-  if (file.file_size > MAX_AVATAR_SIZE_BYTES) {
+  if (!Number.isSafeInteger(file.file_size) || file.file_size <= 0 || file.file_size > MAX_AVATAR_SIZE_BYTES) {
     throw new Error("Avatar must be 5 MB or smaller");
   }
 
@@ -155,11 +155,11 @@ export function validateCoverMetadata(file: {
   mime_type: string;
   original_name: string;
 }) {
-  if (!file.original_name.trim()) {
+  if (typeof file.original_name !== "string" || !file.original_name.trim() || file.original_name.length > 255) {
     throw new Error("File name is required");
   }
 
-  if (file.file_size > MAX_COVER_SIZE_BYTES) {
+  if (!Number.isSafeInteger(file.file_size) || file.file_size <= 0 || file.file_size > MAX_COVER_SIZE_BYTES) {
     throw new Error("Cover picture must be 8 MB or smaller");
   }
 
@@ -232,7 +232,7 @@ export async function createUploadUrl({
   ); // main signing operation, creates a URL with temporary authorization
 
   return {
-    fileUrl: getPublicFileUrl(storageKey),
+    fileUrl: "",
     storageKey,
     uploadUrl,
   };

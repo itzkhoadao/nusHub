@@ -10,6 +10,7 @@ import { getSocketServer } from "../socket";
 import {
   MAX_ATTACHMENTS_PER_MESSAGE,
   createDownloadUrl,
+  createSignedDownloadUrl,
   createUploadUrl,
   getPublicFileUrl,
   validateAttachmentMetadata,
@@ -78,14 +79,12 @@ async function addDownloadUrlsToMessage(message: any) {
     return messageWithAvatar;
   }
 
-  // if file_url exists, use it
-  // otherwise create download URL from storage_key
+  // Chat attachments are always served using short-lived signed URLs.
   const attachments = await Promise.all(
     messageWithAvatar.attachments.map(async (attachment: any) => ({
       ...attachment,
       file_url:
-        attachment.file_url ||
-        (await createDownloadUrl(attachment.storage_key || attachment.stored_name)),
+        await createSignedDownloadUrl(attachment.storage_key || attachment.stored_name),
     })),
   );
 
@@ -727,7 +726,7 @@ router.post("/:id/messages", authenticate, async (req, res) => {
             attachment.storage_key,
             attachment.mime_type,
             attachment.file_size,
-            attachment.file_url || "",
+            "",
           ],
         );
       }

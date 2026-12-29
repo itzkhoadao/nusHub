@@ -80,6 +80,8 @@ jobs:
       - name: Install browser acceptance dependencies
         working-directory: client
         run: npm ci --ignore-scripts
+      - name: Verify cross-replica security
+        run: node ../scripts/security-replica-check.mjs
       - name: Verify Redis outage recovery
         run: node ../scripts/redis-outage-drill.mjs
       - name: Install Chromium for acceptance tests

@@ -49,12 +49,12 @@ router.delete("/account",async(req,res,next)=>{
   if(!input.success){res.status(400).json({error:"Reauthentication and DELETE confirmation required"});return;}
   let googleSubject:string|undefined;
   if(input.data.googleCredential && env.GOOGLE_CLIENT_ID){
-    try{const ticket=await new OAuth2Client(env.GOOGLE_CLIENT_ID).verifyIdToken({idToken:input.data.googleCredential,audience:env.GOOGLE_CLIENT_ID});const payload=ticket.getPayload();if(payload?.email_verified && payload.sub && typeof payload.iat==="number" && Date.now()/1000-payload.iat<300)googleSubject=payload.sub;}catch{/* Invalid identity */}
+    try{const ticket=await new OAuth2Client(env.GOOGLE_CLIENT_ID).verifyIdToken({idToken:input.data.googleCredential,audience:env.GOOGLE_CLIENT_ID});const payload=ticket.getPayload();if(payload?.email_verified && payload.sub && typeof payload.iat==="number" && payload.iat<=Date.now()/1000 && Date.now()/1000-payload.iat<300)googleSubject=payload.sub;}catch{/* Invalid identity */}
   }
   const client=await pool.connect();
   try{
     await client.query("BEGIN");
-    const user=await client.query("SELECT password_hash, google_id, avatar_storage_key, cover_storage_key FROM users WHERE id=$1 FOR UPDATE",[req.user.id]);
+    const user=await client.query("SELECT password_hash, google_id, avatar_storage_key, cover_storage_key FROM users WHERE id=$1 AND session_version=$2 FOR UPDATE",[req.user.id,req.user.session_version??0]);
     const row=user.rows[0];
     const passwordValid=Boolean(row?.password_hash && input.data.password && await bcrypt.compare(input.data.password,row.password_hash));
     const googleValid=Boolean(googleSubject && row?.google_id===googleSubject);
