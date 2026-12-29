@@ -1,5 +1,7 @@
 # Milestone 9 — Production security and account lifecycle
 
+**Status: completed under the owner-approved no-cost scope.** All 202 server tests, required CI, security analysis and production smoke passed at commit 0a3ad48. Genuine Google identity, production mailbox delivery and live R2 verification are deferred to production release. No additional paid services were used.
+
 ## Verified controls
 
 - Redis coordinates API and authentication rate counters across replicas with atomic increment and expiry. Authentication fails closed during Redis failure. Ordinary API requests fall back to per-process limits to preserve availability; the shared quota resumes when Redis returns. Single-replica deployments without Redis retain local limits.
@@ -42,6 +44,6 @@ docker compose -f infra/security/compose.yaml down
 
 Run the local Google signature test from server/ with DATABASE_URL pointed at the disposable integration database. No provider keys are required. The local S3 endpoint is restricted to test mode and loopback. These tests are wired into the existing CI workflow.
 
-## External provider verification
+## Deferred production provider verification
 
-The local configuration has an existing Google client and R2 credentials, but no recovery mail relay. Real Google account consent/credential flow requires a disposable account controlled by the owner, and live R2 verification requires confirmation of the actual bucket's private configuration, Standard storage class and remaining free usage. The free-tier allowance alone does not establish the current account's billable usage. No live provider calls or paid services were used for these tests. A genuine mailbox delivery, live Google credential, and real R2 cleanup remain release gates unless separately deferred by the owner.
+The local configuration has an existing Google client and R2 credentials, but no recovery mail relay. Real Google account consent/credential flow requires a disposable account controlled by the owner, and live R2 verification requires confirmation of the actual bucket's private configuration, Standard storage class and remaining free usage. The free-tier allowance alone does not establish the current account's billable usage. No live provider calls or paid services were used for these tests. The owner deferred genuine mailbox delivery, live Google identity and real R2 object verification and cleanup for this milestone. They remain prerequisites before real student admission.

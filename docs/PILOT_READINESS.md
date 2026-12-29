@@ -12,14 +12,16 @@ The local demo is independent of the private pilot. The pilot should use a separ
 
 ## Release gate
 
+The owner closed Milestone 9 on the verified local scope. The three external provider checks below are deferred until production release and remain prerequisites for a real student pilot.
+
 | Requirement | Evidence |
 | --- | --- |
 | Desktop and mobile journey | Local Chromium acceptance |
 | Invitation-only access | Local database integration, concurrent redemption and expiry |
 | AI cost and privacy | AI remains disabled pending approval |
-| Recovery delivery | Local fake relay verified; configured production mail relay pending |
-| Object storage deletion | Real local S3-compatible physical removal verified; approved production storage configuration pending |
-| Existing Google-only account deletion | Local RSA signature, subject, audience and fresh-token lifecycle verified; live provider verification pending |
+| Recovery delivery | Local authenticated HTTP relay verified; live mailbox delivery deferred |
+| Object storage deletion | Real local S3-compatible physical removal verified; live R2 verification deferred |
+| Existing Google-only account deletion | Local RSA signature, subject, audience and fresh-token lifecycle verified; live Google authentication and deletion deferred |
 | Deployment | Loopback rehearsal and existing production HTTPS smoke verified |
 | Student pilot | Real recruitment deferred by owner; synthetic acceptance verified |
 

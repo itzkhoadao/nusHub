@@ -199,7 +199,7 @@ The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/m
 | 6. Deployment, observability, stress tests and student pilot | Local and production smoke, benchmark and mobile acceptance verified; real pilot deferred |
 | 7. Distributed messaging and performance | Local distributed implementation, load tests, monitoring and recovery verified |
 | 8. Advanced RAG evaluation | Completed under owner-approved no-cost scope; production AI release gates deferred |
-| 9. Production security and account lifecycle | Local distributed security, identity, storage and recovery verified; live provider gates pending |
+| 9. Production security and account lifecycle | Completed under owner-approved no-cost scope; live provider release gates deferred |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
 
