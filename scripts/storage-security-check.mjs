@@ -46,7 +46,14 @@ try{
  expect(await call(path+"/attachments/presign","POST",{files:[{...metadata,file_size:-1}]},owner.token),400);
  const upload=expect(await call(path+"/attachments/presign","POST",{files:[metadata]},owner.token),200).uploads[0];
  assert.equal(upload.file_url,"");
- assert.ok((await fetch(upload.upload_url,{method:"PUT",headers:{"Content-Type":metadata.mime_type},body:bytes})).ok);
+ let uploaded;
+ for(let attempt=0;attempt<30;attempt++){
+  uploaded=await fetch(upload.upload_url,{method:"PUT",headers:{"Content-Type":metadata.mime_type},body:bytes});
+  if(uploaded.ok || uploaded.status<500)break;
+  await uploaded.arrayBuffer();
+  await delay(1000);
+ }
+ assert.ok(uploaded.ok, "Signed upload failed with HTTP "+uploaded.status);
  const message=expect(await call(path+"/messages","POST",{body:"fixture",attachments:[{...metadata,storage_key:upload.storage_key,file_url:"https://example.test/ignored"}]},owner.token),201);
  const read=expect(await call(path+"/messages/"+message.id,"GET",undefined,recipient.token),200);
  const signed=read.attachments[0].file_url;

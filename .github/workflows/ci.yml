@@ -90,6 +90,10 @@ jobs:
       - name: Verify storage lifecycle
         working-directory: .
         run: node scripts/storage-security-check.mjs
+      - name: Diagnose local storage fixture on failure
+        if: failure()
+        working-directory: .
+        run: docker compose -f infra/security/compose.yaml logs --tail 80
       - name: Stop local S3 fixture
         if: always()
         working-directory: .
