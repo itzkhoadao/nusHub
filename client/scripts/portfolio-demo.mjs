@@ -89,12 +89,19 @@ try{
   console.error("Portfolio journey failed:",error);
   throw error;
 }finally{
-  await context?.close();await browser?.close();
-  if(post&&accounts[1])await call("/api/posts/"+post.id,"DELETE",undefined,accounts[1]);
-  if(group&&accounts[1])await pool.query("DELETE FROM study_groups WHERE id=$1 AND creator_id=$2",[group.id,accounts[1].user.id]);
-  if(conversationId)await pool.query("DELETE FROM conversations WHERE id=$1",[conversationId]);
-  for(const account of accounts){await call("/api/privacy/account","DELETE",{password:account.password,confirmation:"DELETE"},account,204);await call("/api/privacy/blocks","GET",undefined,account,401);}
+  const errors=[];
+  const cleanup=async operation=>{try{await operation();}catch(error){errors.push(error);}};
+  await cleanup(async()=>context?.close());
+  await cleanup(async()=>browser?.close());
+  if(post&&accounts[1])await cleanup(()=>call("/api/posts/"+post.id,"DELETE",undefined,accounts[1]));
+  if(group&&accounts[1])await cleanup(()=>pool.query("DELETE FROM study_groups WHERE id=$1 AND creator_id=$2",[group.id,accounts[1].user.id]));
+  if(conversationId)await cleanup(()=>pool.query("DELETE FROM conversations WHERE id=$1",[conversationId]));
+  for(const account of accounts)await cleanup(async()=>{
+    await call("/api/privacy/account","DELETE",{password:account.password,confirmation:"DELETE"},account,204);
+    await call("/api/privacy/blocks","GET",undefined,account,401);
+  });
   await pool.end();
+  if(errors.length) throw new AggregateError(errors,"Synthetic demo cleanup failed");
 }
 results.cleanedAccounts=accounts.length;
 await writeFile(output+"acceptance.json",JSON.stringify(results,null,2)+"\n");
