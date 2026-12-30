@@ -200,7 +200,7 @@ The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/m
 | 7. Distributed messaging and performance | Local distributed implementation, load tests, monitoring and recovery verified |
 | 8. Advanced RAG evaluation | Completed under owner-approved no-cost scope; production AI release gates deferred |
 | 9. Production security and account lifecycle | Completed under owner-approved no-cost scope; live provider release gates deferred |
-| 10. Advanced observability and reliability | Local distributed tracing, monitoring, soak and fault drills |
+| 10. Advanced observability and reliability | Completed locally; distributed tracing, monitoring, soak and fault drills verified |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
 

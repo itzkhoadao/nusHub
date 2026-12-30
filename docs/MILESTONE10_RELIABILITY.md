@@ -34,7 +34,7 @@ Across 143 samples, final heap usage was below the initial value on both APIs. T
 
 ## Fault injection
 
-The Redis restart drill recovered delivery in 2.06 seconds without restarting the worker. Authorized history remained available throughout the outage, and exactly one notification was received. See [Redis evidence](milestone10-redis-report.json). The worker-stop and API-stop drills test alert firing, alert resolution and gateway failover. Promtool fixtures also exercise availability and latency alert thresholds. See [distributed lab evidence](milestone10-lab-report.json).
+The Redis restart drill recovered delivery in 2.06 seconds without restarting the worker. Authorized history remained available throughout the outage, and exactly one notification was received. See [Redis evidence](milestone10-redis-report.json). The worker-stop and API-stop drills test alert firing, alert resolution and gateway failover. Promtool fixtures also exercise availability and latency alert thresholds. Both API replicas remained live and returned unavailable readiness during the PostgreSQL outage. Committed history recovered 1.43 seconds after the database restart, with 12.80 seconds elapsed from outage measurement. See [distributed lab evidence](milestone10-lab-report.json).
 
 ## Incident operating procedure
 
