@@ -30,3 +30,8 @@ The portfolio release is scoped to the no-cost engineering delivery and syntheti
 | Expanded hosting | Capacity planning, production backup/restore, operational monitoring and budget | Separate owner approval |
 
 All development claims are supported by repository evidence. No new paid provider or production infrastructure was provisioned. The demo and release use synthetic accounts; genuine pilot results are unavailable.
+
+
+## Final code checkpoint
+
+Commit `48ee669` passed [required CI](https://github.com/itzkhoadao/nusHub/actions/runs/52770410568), including the new automated portfolio walkthrough, local integration and browser acceptance, distributed lab and secret scan. [Security analysis](https://github.com/itzkhoadao/nusHub/actions/runs/52770410649) and [production readiness](https://github.com/itzkhoadao/nusHub/actions/runs/52770469759) passed. The separately executed [synthetic production smoke](portfolio/production-smoke.json) passed after rate-limit cooldown. The final documentation checkpoint adds the status-only evidence.

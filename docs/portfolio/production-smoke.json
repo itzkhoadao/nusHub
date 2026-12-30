@@ -1,0 +1,118 @@
+{
+  "scope": "existing production synthetic smoke",
+  "initialRegistrationStatus": 429,
+  "retryAfterCooldown": "passed",
+  "checks": [
+    {
+      "label": "synthetic registration 1",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "synthetic registration 2",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "AI disabled",
+      "status": 503,
+      "expected": 503
+    },
+    {
+      "label": "source availability",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "forum feed",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "moderation forbidden",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "label": "create synthetic post",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "discovery search",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "bookmark synthetic post",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "bookmark persistence",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "save notification preferences",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "read notification preferences",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "delete synthetic post",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "direct conversation",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "authorized history",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "label": "block synthetic account",
+      "status": 204,
+      "expected": 204
+    },
+    {
+      "label": "blocked direct send",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "label": "unblock",
+      "status": 204,
+      "expected": 204
+    },
+    {
+      "label": "synthetic account cleanup",
+      "status": 204,
+      "expected": 204
+    },
+    {
+      "label": "revoked synthetic session",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "label": "synthetic account cleanup",
+      "status": 204,
+      "expected": 204
+    },
+    {
+      "label": "revoked synthetic session",
+      "status": 401,
+      "expected": 401
+    }
+  ],
+  "cleanedAccounts": 2
+}
