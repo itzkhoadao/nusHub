@@ -7,7 +7,7 @@ import { communityRead,currentAcademicYear,followsKey,getFollows,modulePath,setF
 
 type ModuleFact={moduleCode:string;title:string;description:string;moduleCredit:string|number;department?:string;faculty?:string;
   prerequisite?:string;prerequisiteRule?:string;prereqTree?:unknown;preclusion?:string;corequisite?:string;semesters:{semester:number;examDate?:string}[]};
-type Source={url:string;fetchedAt:string;stale:boolean};
+type Source={url:string;fetchedAt:string;stale:boolean;synthetic?:boolean};
 type FactResponse={status:"found";module:ModuleFact;source:Source}|{status:"unavailable"|"not_found"};
 type ModuleList={status:"found"|"unavailable";modules:{moduleCode:string;title:string;semesters:number[]}[];total:number;source?:Source};
 type Group={id:string;name:string;description?:string;member_count:string|number;is_member:boolean};
@@ -41,7 +41,7 @@ function Directory(){
     {list.isPending&&<p role="status">Loading module catalogue…</p>}
     {(list.isError||list.data?.status==="unavailable")&&<div role="status">The NUSMods catalogue is unavailable. Enter a module code to open its community page. <button className="app-button-secondary" onClick={()=>void list.refetch()}>Retry catalogue</button></div>}
     {list.data?.status==="found"&&<section className="app-section-card space-y-3">
-      <p className="text-sm text-app-muted">Showing {list.data.modules.length} of {list.data.total} matches{list.data.source?.stale?" · cached catalogue":""}.</p>
+      <p className="text-sm text-app-muted">Showing {list.data.modules.length} of {list.data.total} matches{list.data.source?.synthetic?" · synthetic demonstration catalogue":list.data.source?.stale?" · cached catalogue":""}.</p>
       {list.data.modules.map(item=><Link key={item.moduleCode} className="block rounded-lg border p-3 hover:border-primary" to={modulePath(submitted.year,item.moduleCode)}><strong>{item.moduleCode}</strong> · {item.title}</Link>)}
     </section>}
   </div>;
@@ -66,7 +66,7 @@ function ModuleDetail({year,code}:{year:string;code:string}){
     </section>
     {(mutation.isError||follows.isError)&&<p role="alert">Could not update or load your follows. Try again.</p>}
     <section className="app-section-card space-y-3">
-      <h2 className="text-xl font-bold">Course facts from NUSMods</h2>
+      <h2 className="text-xl font-bold">{fact?.source.synthetic?"Synthetic course facts":"Course facts from NUSMods"}</h2>
       {facts.isPending&&<p role="status">Loading course facts…</p>}
       {(facts.isError||facts.data?.status==="unavailable")&&<div role="status">Course facts are currently unavailable. Community discussions and groups remain available. <button className="app-button-secondary" onClick={()=>void facts.refetch()}>Retry facts</button></div>}
       {facts.data?.status==="not_found"&&<p>This module was not found for this academic year.</p>}

@@ -77,6 +77,7 @@ export type NusModsSourceMetadata = {
   moduleCode?: string;
   sourceId: "nusmods_api";
   stale: boolean;
+  synthetic?: boolean;
   url: string;
 };
 

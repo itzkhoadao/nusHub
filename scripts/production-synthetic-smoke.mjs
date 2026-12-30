@@ -36,6 +36,14 @@ async function main(){
     expectStatus(await call("/api/moderation/reports","GET",undefined,a.token),403,"moderation forbidden");
     const post=expectStatus(await call("/api/posts","POST",{title:"Synthetic deployment check",content:"Temporary automated test record.",topic:"General"},a.token),200,"create synthetic post");
     createdPost=post.id;
+    const discovery=expectStatus(await call("/api/discovery/search?q=synthetic%20deployment%20check","GET",undefined,a.token),200,"discovery search");
+    assert.ok(discovery.posts.some(item=>item.id===createdPost));
+    expectStatus(await call("/api/discovery/bookmarks/"+createdPost,"PUT",undefined,b.token),200,"bookmark synthetic post");
+    const saved=expectStatus(await call("/api/discovery/bookmarks","GET",undefined,b.token),200,"bookmark persistence");
+    assert.ok(saved.posts.some(item=>item.id===createdPost));
+    const preferences={upvotes:false,comments:true,replies:false};
+    expectStatus(await call("/api/discovery/preferences","PUT",preferences,b.token),200,"save notification preferences");
+    assert.deepEqual(expectStatus(await call("/api/discovery/preferences","GET",undefined,b.token),200,"read notification preferences"),preferences);
     expectStatus(await call("/api/posts/"+createdPost,"DELETE",undefined,a.token),200,"delete synthetic post");
     createdPost=undefined;
     const direct=expectStatus(await call("/api/conversations/direct/"+b.id,"POST",undefined,a.token),200,"direct conversation");

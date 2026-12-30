@@ -8,13 +8,19 @@ NUSHub combines a React/TypeScript application with a modular Express backend, r
 
 This is an independent student project. The local demo supports open registration; an optional private-pilot mode requires email-bound invitations. NUS affiliation is not verified.
 
+## Portfolio release
+
+**v1.0.0** · [Technical case study and CV bullets](docs/PORTFOLIO.md) · [Recorded demo](docs/portfolio/portfolio-demo.webm) · [Release notes](RELEASE_NOTES.md) · [Acceptance and open gates](docs/RELEASE_READINESS.md)
+
+![NUSHub discovery walkthrough](docs/portfolio/01-discovery.png)
+
 ## Product features
 
 | Area | Capabilities |
 | --- | --- |
 | Community | Public discussions, search, filters, voting, threaded comments and reports |
 | Module discovery | Year-specific NUSMods catalogue, prerequisites, tagged discussions and study groups |
-| Personalization | Persistent module and topic follows, personalized feed |
+| Personalization | Persistent module and topic follows, recommendations, bookmarks and notification settings |
 | Study groups | Explicit join/leave, membership roles and group-only content |
 | Messaging | Direct and group chat, history pagination, attachments and reconnect recovery |
 | AI assistant | Streamed, cited module and campus-service answers, source availability, saved conversations and feedback |
@@ -169,7 +175,7 @@ For production, keep AI disabled until its release gates are satisfied. See [dep
 
 ## Testing
 
-From `server/` run `npm run check` for lint, 193 unit/API tests and build. From `client/` run `npm run lint`, `npm test` and `npm run build` (8 client unit tests at the latest local checkpoint).
+From `server/` run `npm run check` for lint, 204 unit/API tests and build. From `client/` run `npm run lint`, `npm test` and `npm run build` (8 client unit tests at the latest local checkpoint).
 
 With an empty isolated Compose fixture and `DATABASE_URL` set as above, `AI_ENABLED=false`, run:
 
@@ -202,6 +208,7 @@ The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/m
 | 9. Production security and account lifecycle | Completed under owner-approved no-cost scope; live provider release gates deferred |
 | 10. Advanced observability and reliability | Completed locally; distributed tracing, monitoring, soak and fault drills verified |
 | 11. Product functionality and UX | Indexed discovery, recommendations, bookmarks, notification preferences and desktop/mobile acceptance verified |
+| 12. Final release and portfolio evidence | Portfolio release, reproducible demo and evidence ledger; real pilot deferred |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
 

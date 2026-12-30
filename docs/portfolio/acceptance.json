@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "localOnly": true,
+  "checks": [
+    "synthetic catalogue",
+    "unified search",
+    "followed recommendation",
+    "bookmark persistence",
+    "notification preference persistence",
+    "module fact labeling",
+    "committed chat history",
+    "source availability",
+    "three process metrics"
+  ],
+  "cleanedAccounts": 2
+}

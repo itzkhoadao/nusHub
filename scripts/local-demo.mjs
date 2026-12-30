@@ -10,7 +10,7 @@ const children=[];
 const origin="http://127.0.0.1:5510";
 const shared={...process.env,NODE_ENV:"test",DATABASE_URL:"postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/nushub_integration_test",
   REDIS_URL:"redis://127.0.0.1:56379",JWT_SECRET:fixtureSecret,CLIENT_URL:origin,TRUST_PROXY_HOPS:"0",AI_ENABLED:"false",
-  METRICS_TOKEN:metricsToken,OTEL_METRICS_URL:process.env.LOCAL_OTEL_METRICS_URL??"",GEMINI_API_KEY:"",RECOVERY_MAIL_URL:"",RECOVERY_MAIL_TOKEN:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false",
+  METRICS_TOKEN:metricsToken,OTEL_METRICS_URL:process.env.LOCAL_OTEL_METRICS_URL??"",OTEL_TRACES_URL:"",GOOGLE_CLIENT_ID:"",REGISTRATION_MODE:"open",LOCAL_DEMO_CATALOGUE:"true",GEMINI_API_KEY:"",RECOVERY_MAIL_URL:"",RECOVERY_MAIL_TOKEN:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false",
   R2_ACCOUNT_ID:"",R2_ACCESS_KEY_ID:"",R2_SECRET_ACCESS_KEY:"",R2_BUCKET_NAME:"",R2_PUBLIC_BASE_URL:""};
 function launch(cwd,args,extra={}){
   const child=spawn(process.execPath,args,{cwd:root+cwd,env:{...shared,...extra},stdio:"inherit"});
@@ -19,7 +19,7 @@ function launch(cwd,args,extra={}){
 const apiPorts=[5511,5512];
 for(const port of apiPorts)launch("server",["--import","tsx","database/communityBrowserServer.ts"],{PORT:String(port)});
 launch("server",["--import","tsx","messageWorker.ts"],{WORKER_METRICS_PORT:"5514"});
-launch("client",["node_modules/vite/bin/vite.js","--host","127.0.0.1","--port","5513","--strictPort"],{VITE_API_URL:origin,VITE_SOCKET_WEBSOCKET_ONLY:process.env.LOCAL_SOCKET_POLLING==="true"?"false":"true"});
+launch("client",["node_modules/vite/bin/vite.js","--host","127.0.0.1","--port","5513","--strictPort"],{VITE_API_URL:origin,VITE_GOOGLE_CLIENT_ID:"",VITE_SOCKET_WEBSOCKET_ONLY:process.env.LOCAL_SOCKET_POLLING==="true"?"false":"true"});
 let cursor=0;
 const backend=()=>apiPorts[cursor++%apiPorts.length];
 const socketAffinities=new Map();
