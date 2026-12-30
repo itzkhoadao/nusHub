@@ -71,7 +71,7 @@ function logUnexpectedError(req: Request, _error: unknown, statusCode: number) {
     return;
   }
 
-  logIncident("request_failed", {requestId:req.requestId,route:routeFamily(req.path),status:statusCode});
+  logIncident("request_failed", {requestId:req.requestId,route:routeFamily(req.originalUrl.split("?")[0]),status:statusCode});
 }
 
 // browser only receives this when there's an error

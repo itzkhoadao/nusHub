@@ -39,4 +39,4 @@ export const pool = new InstrumentedPool({
 });
 
 pool.on("acquire",()=>count("db.pool.acquisitions"));
- pool.on("error",()=>{count("db.pool.idle_errors");});
+pool.on("error",()=>{count("db.pool.idle_errors");});

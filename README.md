@@ -200,18 +200,21 @@ The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/m
 | 7. Distributed messaging and performance | Local distributed implementation, load tests, monitoring and recovery verified |
 | 8. Advanced RAG evaluation | Completed under owner-approved no-cost scope; production AI release gates deferred |
 | 9. Production security and account lifecycle | Completed under owner-approved no-cost scope; live provider release gates deferred |
+| 10. Advanced observability and reliability | Local distributed tracing, monitoring, soak and fault drills |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
 
 ## Distributed architecture lab
 
-Run two compiled API replicas, an independent worker, PostgreSQL, Redis, NGINX, OpenTelemetry, Prometheus, Grafana and Alertmanager locally with Docker Compose. See the [distributed lab guide](docs/DISTRIBUTED_LAB.md) for setup, acceptance checks and operational instructions.
+Run two compiled API replicas, an independent worker, PostgreSQL, Redis, NGINX, OpenTelemetry, Jaeger, Prometheus, Grafana and Alertmanager locally with Docker Compose. See the [distributed lab guide](docs/DISTRIBUTED_LAB.md) for setup, acceptance checks and operational instructions.
 
 ## Advanced RAG evaluation
 
 A frozen official-archive benchmark compares PostgreSQL keyword, vector and hybrid retrieval using local semantic embeddings. On 45 held-out positives, vector and hybrid hit@5 were 97.8%; keyword hit@5 was 22.2%. An independent local extractive QA experiment abstained on 15/15 unsupported questions with low answerable coverage. See the [evaluation report](docs/MILESTONE8_RAG.md) for methodology, raw evidence and release boundaries.
 
 ## Reliability benchmark
+
+Milestone 10 adds cross-process HTTP, database and outbox tracing, 18 monitoring panels, SLO alert rules and a 30-minute synthetic soak. The soak processed 1,147,760 requests at 151 ms p95 and a 0.0074% HTTP failure rate. See [observability and reliability evidence](docs/MILESTONE10_RELIABILITY.md).
 
 Milestone 7 extended the local benchmark to 100 users across two API replicas. The 15-minute soak processed 615,738 requests with zero HTTP failures and combined p95 181 ms. See the [performance engineering report](docs/MILESTONE7_PERFORMANCE.md) for SQL plans, pool experiments, hot-room contention and Redis outage recovery.
 

@@ -123,24 +123,31 @@ try {
     for (let i = 0; i < 6; i++) expect(await call("/health/ready"), 200);
     report.gatewayFailover = true;
   } finally { compose("start", "api-a"); }
-  await waitFor(async()=> (await call("/health/ready")).status===200);
+  const replicaStatus = (name, probe) => Number(compose("exec", "-T", name, "node", "-e", `fetch('http://127.0.0.1:5000/health/${probe}').then(r=>console.log(r.status))`).trim());
+  const replicaReady = name => replicaStatus(name, "ready") === 200;
+  await waitFor(()=>replicaReady("api-a")&&replicaReady("api-b"),60000);
   compose("stop","postgres");
   const outageStart=performance.now();
   try{
-    await waitFor(async()=> (await call("/health/ready")).status===503);
+    await waitFor(()=>replicaStatus("api-a", "ready")===503 && replicaStatus("api-b", "ready")===503);
     report.databaseUnavailableReadiness=true;
-    assert.equal((await call("/health/live")).status,200);
+    assert.equal(replicaStatus("api-a", "live"), 200);
+    assert.equal(replicaStatus("api-b", "live"), 200);
     const failedRead=await call(path,"GET",undefined,b);
     assert.ok(failedRead.status>=500);
   }finally{compose("start","postgres");}
+  const restoredAt=performance.now();
+  await waitFor(()=>replicaReady("api-a")&&replicaReady("api-b"),60000);
   await waitFor(async()=> (await call("/health/ready")).status===200,60000);
   await waitFor(async()=> (await call(path,"GET",undefined,b)).status===200,60000);
   assert.ok(expect(await call(path,"GET",undefined,b),200).some(item=>item.id===delayed.id));
-  report.databaseRecoveryMs=performance.now()-outageStart;
+  report.databaseOutageAndRecoveryMs=performance.now()-outageStart;
+  report.databaseRecoveryAfterStartMs=performance.now()-restoredAt;
   report.committedHistoryRecovered=true;
 } finally {
   if (workerStopped) compose("start", "worker");
   for (const socket of sockets) socket.disconnect();
+  if (accounts.length) await waitFor(async () => (await call("/health/ready")).status === 200, 60000);
   for (const account of accounts) expect(await call("/api/privacy/account", "DELETE", { password: account.password, confirmation: "DELETE" }, account), 204);
 }
 if (process.argv[2]) await writeFile(process.argv[2], JSON.stringify(report, null, 2) + "\n");

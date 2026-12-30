@@ -30,7 +30,11 @@ These are local engineering objectives. Availability alerts use a five-minute wi
 | Final event-loop p95 | 31.4 ms | 31.3 ms |
 | CPU time / elapsed | 1439 / 1808 seconds | 1397 / 1808 seconds |
 
-143 samples indicate no sustained heap growth in this run. The pool waiters merit continued observation. This fixture does not establish cloud throughput or an indefinite leak-free guarantee.
+Across 143 samples, final heap usage was below the initial value on both APIs. The pool waiters merit continued observation. This fixture does not establish cloud throughput or an indefinite leak-free guarantee.
+
+## Fault injection
+
+The Redis restart drill recovered delivery in 2.06 seconds without restarting the worker. Authorized history remained available throughout the outage, and exactly one notification was received. See [Redis evidence](milestone10-redis-report.json). The worker-stop and API-stop drills test alert firing, alert resolution and gateway failover. Promtool fixtures also exercise availability and latency alert thresholds. See [distributed lab evidence](milestone10-lab-report.json).
 
 ## Incident operating procedure
 

@@ -32,10 +32,10 @@ export function snapshot(){
 }
 export const requestMetrics:RequestHandler=(req,res,next)=>{
   if(!req.path.startsWith("/api/"))return next();
+  const family=routeFamily(req.path);
   const start=performance.now();
   res.once("finish",()=>{
     // Fixed route families only; never record URLs, IDs or query strings.
-    const family=routeFamily(req.path);
     observe("http."+family,performance.now()-start);
     count("http.requests");
     if(res.statusCode===429||res.statusCode===503)count("http.rejected");

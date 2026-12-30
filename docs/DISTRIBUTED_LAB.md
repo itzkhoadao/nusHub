@@ -1,4 +1,4 @@
-# Distributed NUSHub lab (Milestone 7)
+# Distributed NUSHub lab (Milestones 7 and 10)
 
 Run the complete distributed architecture on your computer using Docker Compose. It uses synthetic local data and disables AI. The existing public deployment stays on its current hosting configuration. No paid APIs or additional hosted services are required.
 
@@ -17,6 +17,7 @@ graph TD
   B --> Collector
   Worker --> Collector
   Collector --> Prometheus
+  Collector --> Jaeger
   A --> Prometheus
   B --> Prometheus
   Worker --> Prometheus
@@ -38,10 +39,11 @@ docker compose -f infra/distributed/compose.yaml up -d --build --wait
 | http://127.0.0.1:5581 | Prometheus queries and rules |
 | http://127.0.0.1:5582 | Alertmanager |
 | http://127.0.0.1:5583 | Grafana (lab / local_fixture_only) |
+| http://127.0.0.1:5584 | Jaeger trace search |
 
-Open Grafana's provisioned NUSHub distributed lab dashboard to see request rate, queue age, pending and failed messages, database waiters, memory, scrape health and HTTP errors.
+Open Grafana's provisioned NUSHub distributed lab dashboard to see 18 panels including p95/p99 latency, errors, rejections, queue age, delivery delay, pool saturation, active AI leases, token counters, CPU, memory and event-loop delay.
 
-The gateway distributes HTTP and WebSocket requests across two API containers. The compiled frontend selects WebSocket-only transport, avoiding polling session affinity requirements. The separately tested Node demo proxy supports sticky polling. PostgreSQL stores durable messages and outbox events. Redis carries identifier-only notifications; authorized API queries retrieve message content. The worker is independently restartable. All infrastructure containers share a dedicated Docker network and only the four loopback ports above are exposed. The lab uses intentionally disposable credentials and must remain local. Public access to /internal/ is blocked by NGINX. The private metrics endpoint requires its bearer token.
+The gateway distributes HTTP and WebSocket requests across two API containers. The compiled frontend selects WebSocket-only transport, avoiding polling session affinity requirements. The separately tested Node demo proxy supports sticky polling. PostgreSQL stores durable messages and outbox events. Redis carries identifier-only notifications; authorized API queries retrieve message content. The worker is independently restartable. All infrastructure containers share a dedicated Docker network and only the five loopback ports above are exposed. The lab uses intentionally disposable credentials and must remain local. Public access to /internal/ is blocked by NGINX. The private metrics endpoint requires its bearer token.
 
 ## Verify
 
@@ -51,7 +53,7 @@ Install the client dependencies using npm --prefix client ci --ignore-scripts, a
 node scripts/distributed-lab-check.mjs
 ```
 
-The test creates three synthetic accounts, verifies both API replicas, authorized message retrieval, content-free notifications, private metrics, all four scrape targets, OTLP export and the eight-panel dashboard. It stops the worker, checks committed history during the outage, waits for actual outbox-delay and scrape-unavailable webhook alerts, restores the worker, then checks delivery and resolution webhooks. It stops one API and checks repeated successful gateway requests before restoring it. Synthetic accounts are removed afterward.
+The test creates three synthetic accounts, verifies both API replicas, authorized message retrieval, content-free notifications, private metrics, all four scrape targets, OTLP export, correlated API/database/outbox worker traces and the 18-panel dashboard. It stops the worker, checks committed history during the outage, waits for actual outbox-delay and scrape-unavailable webhook alerts, restores the worker, then checks delivery and resolution webhooks. It stops one API and checks repeated successful gateway requests before restoring it. It stops PostgreSQL, verifies both replicas stay live but become unready, restores the dependency and checks durable history. Synthetic accounts are removed afterward.
 
 Check all alert rules, including quarantine and sustained pool waiting, using Prometheus promtool:
 
@@ -61,7 +63,7 @@ docker compose -f infra/distributed/compose.yaml exec prometheus promtool check 
 
 For the rule timing fixtures, run promtool test rules alerts.test.yaml with this directory mounted at /rules in the prom/prometheus:v3.5.0 image.
 
-Independent load, contention, Redis outage, sticky polling and duration evidence is in the [performance report](MILESTONE7_PERFORMANCE.md). Those benchmarks use the isolated fixture and process-based two-replica topology; container resource limits, gateway and monitoring overhead can change throughput. The container acceptance test validates the complete packaged system and alerts.
+See the [Milestone 10 reliability report](MILESTONE10_RELIABILITY.md) for SLI/SLO targets, the longer soak and incident runbook. Independent load, contention, Redis outage, sticky polling and duration evidence is in the [performance report](MILESTONE7_PERFORMANCE.md). Those benchmarks use the isolated fixture and process-based two-replica topology; container resource limits, gateway and monitoring overhead can change throughput. The container acceptance test validates the complete packaged system and alerts.
 
 ## Operations
 
