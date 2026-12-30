@@ -59,6 +59,7 @@ router.get("/", async (req, res) => {
   // do not use authenticate => can view posts without logging in
   try {
     const { topic, sort, search } = req.query;
+    if(search !== undefined && (typeof search !== "string" || search.length > 100)) return res.status(400).json({error:"Invalid search"});
     const offset = req.query.offset === undefined ? 0 : Number(req.query.offset);
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) return res.status(400).json({ error: "Invalid feed offset" });
     const userId = getOptionalUserId(req);

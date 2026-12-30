@@ -15,6 +15,8 @@ import { getChatSocket } from "../../utils/socket";
 
 const NAV_ITEMS = [
   { label: "Forum", to: "/", icon: "home" },
+  { label: "Discover", to: "/discover", icon: "search" },
+  { label: "Saved", to: "/saved", icon: "post" },
   { label: "Modules", to: "/modules", icon: "explore" },
   { label: "Study Groups", to: "/groups", icon: "groups" },
   { label: "Chat", to: "/chat", icon: "message" },
@@ -145,6 +147,7 @@ export default function Sidebar({ onCreatePost }) {
           return (
             <Link
               key={item.label}
+              aria-current={isActive ? "page" : undefined}
               to={item.to}
               className={`app-sidebar-link relative flex items-center gap-3 px-3 py-3 text-sm font-semibold ${
                 isActive ? "is-active" : ""

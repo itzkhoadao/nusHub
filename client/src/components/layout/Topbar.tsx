@@ -192,6 +192,8 @@ export default function Topbar({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={contextualPlaceholder}
               type="text"
+              aria-label={contextualPlaceholder}
+              maxLength={100}
               value={searchValue}
             />
             {searchValue && (
@@ -218,10 +220,10 @@ export default function Topbar({
           </button>
         )}
 
+        <Link to="/discover" aria-label="Discover" className="topbar-icon-button p-2"><Icon name="search" /></Link>
         <div className="relative" ref={notificationsRef}>
           <button
             aria-expanded={notificationsOpen}
-            aria-haspopup="menu"
             aria-label="Notifications"
             className="topbar-icon-button relative p-2 text-app-muted"
             onClick={openNotifications}
@@ -266,6 +268,8 @@ export default function Topbar({
                     label="Loading notifications"
                     variant="panel"
                   />
+                ) : notificationsQuery.isError ? (
+                  <button className="app-button-secondary" onClick={()=>void notificationsQuery.refetch()}>Retry notifications</button>
                 ) : notifications.length === 0 ? (
                   <p className="px-4 py-6 text-center text-sm font-semibold text-app-muted">
                     No notifications yet.
@@ -319,7 +323,6 @@ export default function Topbar({
         <div className="relative" ref={accountMenuRef}>
           <button
             aria-expanded={accountOpen}
-            aria-haspopup="menu"
             aria-label="Open account menu"
             className="topbar-account-trigger"
             onClick={() => setAccountOpen(!accountOpen)}
@@ -345,6 +348,7 @@ export default function Topbar({
               >
                 My Profile
               </button>
+              <Link to="/saved" onClick={()=>setAccountOpen(false)} className="topbar-account-action block px-3 py-3 text-sm font-semibold">Saved and preferences</Link>
               <button
                 className="topbar-account-action is-danger flex w-full items-center justify-between px-3 py-3 text-left text-sm font-semibold text-app-danger"
                 onClick={handleSignOut}

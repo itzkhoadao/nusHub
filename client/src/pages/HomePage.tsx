@@ -34,6 +34,7 @@ export default function HomePage() {
   const [sort, setSort] = useState("recent");
   const [following,setFollowing]=useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError,setLoadError]=useState(false);
   const [recentItems, setRecentItems] = useState([]);
   const navigate = useNavigate();
 
@@ -49,6 +50,7 @@ export default function HomePage() {
   // URLSearchParams safely builds query strings
   const fetchPosts = useCallback(async (searchText = searchRef.current, offset = 0) => {
     const version = offset === 0 ? ++requestVersion.current : requestVersion.current;
+    setLoadError(false);
     if (offset === 0) { activeSearch.current = searchText; setLoading(true); setHasMore(false); }
     else setLoadingMore(true);
 
@@ -74,6 +76,7 @@ export default function HomePage() {
       setPosts(current => offset === 0 ? data : [...current, ...data.filter(post => !current.some(existing => existing.id === post.id))]);
       setNextOffset(offset + data.length); setHasMore(data.length === 50);
     } catch (err) {
+      if(version===requestVersion.current)setLoadError(true);
       console.error("Failed to fetch posts:", err);
     } finally {
       if (version === requestVersion.current) { setLoading(false); setLoadingMore(false); }
@@ -270,6 +273,8 @@ export default function HomePage() {
             rows={3}
             variant="feed"
           />
+        ) : loadError ? (
+          <section role="alert" className="app-empty-state"><p>Could not load discussions.</p><button className="app-button-primary mt-3" onClick={()=>void fetchPosts(activeSearch.current)}>Retry discussions</button></section>
         ) : posts.length === 0 ? (
           <section className="app-empty-state">
             <h2 className="text-xl font-bold text-app-text">No posts yet</h2>

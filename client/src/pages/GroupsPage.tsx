@@ -14,6 +14,8 @@ export default function GroupsPage() {
   const [search, setSearch] = useState(moduleCode);
   const [scope, setScope] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [loadError,setLoadError]=useState(false);
+  const [retryVersion,setRetryVersion]=useState(0);
   const [showCreateForm, setShowCreateForm] = useState(params.get("create")==="1");
   const [newGroup, setNewGroup] = useState({
     name: "",
@@ -33,8 +35,10 @@ export default function GroupsPage() {
       return;
     }
 
+    const controller=new AbortController();
     const fetchGroups = async () => {
       setLoading(true);
+      setLoadError(false);
 
       try {
         const params = new URLSearchParams({ scope });
@@ -42,18 +46,21 @@ export default function GroupsPage() {
         const token = getAuthToken();
         const res = await fetch(apiUrl(`/api/groups?${params}`), {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
+          signal:controller.signal,
         });
         const data = await res.json(); // extract JSON from response
-        setGroups(res.ok && Array.isArray(data) ? data : []);
+        if(!res.ok||!Array.isArray(data))throw new Error("Could not load groups");
+        if(!controller.signal.aborted)setGroups(data);
       } catch (err) {
-        console.error("Failed to fetch groups:", err);
+        if(!controller.signal.aborted){setLoadError(true);console.error("Failed to fetch groups:", err);}
       } finally {
-        setLoading(false);
+        if(!controller.signal.aborted)setLoading(false);
       }
     };
 
     fetchGroups();
-  }, [navigate, search, scope, userId]);
+    return ()=>controller.abort();
+  }, [navigate, search, scope, userId,retryVersion]);
 
   const handleCreateGroup = async () => {
     if (!newGroup.name.trim()) {
@@ -295,6 +302,8 @@ export default function GroupsPage() {
             rows={2}
             variant="feed"
           />
+        ) : loadError ? (
+          <section role="alert" className="app-empty-state"><p>Could not load study groups.</p><button className="app-button-primary mt-3" onClick={()=>setRetryVersion(value=>value+1)}>Retry groups</button></section>
         ) : groups.length === 0 ? (
           <section className="app-empty-state groups-empty-state">
             <h2 className="text-xl font-bold text-app-text">

@@ -6,6 +6,7 @@ import AiAssistantCard from "../components/ui/AiAssistantCard";
 import TopicBadge from "../components/ui/TopicBadge";
 import UserAvatar from "../components/ui/UserAvatar";
 import VoteBlock from "../components/ui/VoteBlock";
+import BookmarkButton from "../components/ui/BookmarkButton";
 import ContentActionMenu from "../components/ui/ContentActionMenu";
 import LoadingState, { LoadingLabel } from "../components/ui/LoadingState";
 import { API_URL, apiUrl, mutationFetch } from "../utils/api";
@@ -688,6 +689,7 @@ export default function PostDetailPage() {
                 <Icon name="share" className="h-4 w-4" />
                 Share
               </button>
+              <BookmarkButton postId={id}/>
               <ContentActionMenu
                 isAuthor={String(user?.id) === String(post.user_id)}
                 label="post"

@@ -12,7 +12,7 @@ async function main() {
   startOpenTelemetry();
   startTracing();
   await runMigrations();
-  const server = http.createServer(createApp());
+  const server = http.createServer(createApp({moduleClient:{getModule:async()=>{throw new Error("Fixture catalogue unavailable");},listModules:async()=>{throw new Error("Fixture catalogue unavailable");}}}));
   await configureRedisSocketAdapter(configureSocketServer(server));
   if (!env.REDIS_URL && process.env.TEST_PAUSE_DISPATCH !== "1") startMessageDispatcher();
   server.on("close",()=>void stopTracing());

@@ -1,3 +1,4 @@
+import { useEffect,useState } from "react";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -34,6 +35,8 @@ export default function AppShell({
   sidebarSize = "default",
 }: AppShellProps) {
   const navigate = useNavigate();
+  const [online,setOnline]=useState(navigator.onLine);
+  useEffect(()=>{const update=()=>setOnline(navigator.onLine);window.addEventListener("online",update);window.addEventListener("offline",update);return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};},[]);
   const currentUserQuery = useQuery({
     queryKey: currentUserKey,
     queryFn: getCurrentUserProfile,
@@ -46,6 +49,7 @@ export default function AppShell({
 
   return (
     <div className="app-page flex">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] app-button-primary">Skip to content</a>
       <Sidebar onCreatePost={() => navigate("/create-post")} />
 
       <div className="min-w-0 flex-1 pb-24 lg:pb-0">
@@ -57,7 +61,8 @@ export default function AppShell({
           searchValue={searchValue}
           user={shellUser}
         />
-        <main className="app-container py-6 lg:py-8">
+        <main id="main-content" tabIndex={-1} className="app-container py-6 lg:py-8">
+          {!online&&<p role="status" className="mb-4 rounded border border-amber-500 p-3">You are offline. Reconnect to refresh content or save changes.</p>}
           {sidebar ? (
             <div
               className={`grid gap-6 ${

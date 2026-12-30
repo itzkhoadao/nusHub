@@ -27,6 +27,10 @@ export function createModuleRouter(client: Pick<NusModsClient,"getModule"|"listM
     try {
       const result = await client.listModules(year);
       const matches = result.modules.filter(item=> /^[A-Z]{1,4}[0-9]{4}[A-Z]{0,2}$/.test(item.moduleCode) && (!search || item.moduleCode.toLowerCase().includes(search) || item.title.toLowerCase().includes(search)));
+      matches.sort((a,b)=>{
+        const rank=(item:typeof a)=>item.moduleCode.toLowerCase()===search?0:item.moduleCode.toLowerCase().startsWith(search)?1:2;
+        return rank(a)-rank(b)||a.moduleCode.localeCompare(b.moduleCode);
+      });
       res.json({status:"found",modules:matches.slice(0,50),total:matches.length,source:result.source});
     } catch {
       res.json({status:"unavailable",modules:[],total:0});

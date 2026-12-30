@@ -9,6 +9,7 @@ import { createPrivacyRouter } from "./routes/privacy";
 import type { GoogleIdentityVerifier } from "./auth/googleIdentity";
 import moderationRoutes from "./routes/moderation";
 import express from "express";
+import discoveryRoutes from "./routes/discovery";
 import helmet from "helmet";
 import { env } from "./config/env";
 import {
@@ -70,6 +71,7 @@ export function createApp(options: { moduleClient?: Pick<NusModsClient,"getModul
   app.use("/api/ai", options.aiRouter ?? aiRoutes);
   app.use("/api/modules", createModuleRouter(options.moduleClient));
   app.use("/api/follows", createFollowsRouter());
+  app.use("/api/discovery", discoveryRoutes);
 
   app.get("/", (_req, res) => {
     res.json({ message: "NUSHub API is running!" });

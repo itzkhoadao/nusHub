@@ -7,14 +7,14 @@ const ITEMS = [
   { label: "Groups", to: "/groups", icon: "groups" },
   { label: "Post", to: "/create-post", icon: "plus", isAction: true },
   { label: "AI", to: "/assistant", icon: "bot" },
-  { label: "Profile", to: "/profile", icon: "post" },
+  { label: "Chat", to: "/chat", icon: "message" },
 ];
 
 export default function MobileNav() {
   const { pathname } = useLocation();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-surface-variant bg-white px-3 pb-2 pt-2 shadow-raised lg:hidden">
+    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-surface-variant bg-white px-3 pb-2 pt-2 shadow-raised lg:hidden">
       <div className="mx-auto grid max-w-md grid-cols-6 items-end gap-1">
         {ITEMS.map((item) => {
           const isActive =
@@ -23,6 +23,8 @@ export default function MobileNav() {
           return (
             <Link
               key={item.label}
+              aria-label={item.label}
+              aria-current={isActive ? "page" : undefined}
               to={item.to}
               className={`flex flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold ${
                 item.isAction

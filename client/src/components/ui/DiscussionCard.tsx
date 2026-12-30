@@ -1,3 +1,4 @@
+import BookmarkButton from "./BookmarkButton";
 import { Link } from "react-router-dom";
 import Icon from "../Icon";
 import TopicBadge from "./TopicBadge";
@@ -202,6 +203,7 @@ export default function DiscussionCard({
             <Icon name="share" className="h-4 w-4" />
             Share
           </button>
+          {articleId && <BookmarkButton postId={post.id} className={actionClass}/> }
           <ContentActionMenu
             isAuthor={String(user?.id) === String(post.user_id)}
             label="post"

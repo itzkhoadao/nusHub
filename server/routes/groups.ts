@@ -79,6 +79,7 @@ async function addDownloadUrlsToGroupPost(post) {
 router.get("/", async (req, res) => {
   try {
     const { search, scope = "all" } = req.query;
+    if(search !== undefined && (typeof search !== "string" || search.length > 100)) return res.status(400).json({error:"Invalid search"});
     const userId = getOptionalUserId(req);
 
     if (scope !== "all" && scope !== "mine") {
@@ -144,7 +145,7 @@ router.get("/", async (req, res) => {
       ORDER BY g.created_at DESC, g.id DESC
     `;
 
-    if (req.query.module_code !== undefined) query += " LIMIT 50";
+    if (req.query.module_code !== undefined || search) query += " LIMIT 50";
     const result = await pool.query(query, params);
     res.json(result.rows);
   } catch (err) {

@@ -1,25 +1,27 @@
-import RecoveryPage from "./pages/RecoveryPage";
-import PrivacyPage from "./pages/PrivacyPage";
 import { Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import HomePage from "./pages/HomePage";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
-import CreatePostPage from "./pages/CreatePostPage";
-import PostDetailPage from "./pages/PostDetailPage";
-import ProfilePage from "./pages/ProfilePage";
-import ModulesPage from "./pages/ModulesPage";
-import GroupsPage from "./pages/GroupsPage";
-import GroupDetailPage from "./pages/GroupDetailPage";
-import ChatPage from "./pages/ChatPage";
-import OnboardingPage from "./pages/OnboardingPage";
-import ReportPage from "./pages/ReportPage";
+import { RouteErrorBoundary } from "./components/layout/RouteErrorBoundary";
+const RecoveryPage = lazy(() => import("./pages/RecoveryPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const DiscoveryPage = lazy(() => import("./pages/DiscoveryPage"));
+const HomePage = lazy(() => import("./pages/HomePage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const CreatePostPage = lazy(() => import("./pages/CreatePostPage"));
+const PostDetailPage = lazy(() => import("./pages/PostDetailPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const ModulesPage = lazy(() => import("./pages/ModulesPage"));
+const GroupsPage = lazy(() => import("./pages/GroupsPage"));
+const GroupDetailPage = lazy(() => import("./pages/GroupDetailPage"));
+const ChatPage = lazy(() => import("./pages/ChatPage"));
+const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
+const ReportPage = lazy(() => import("./pages/ReportPage"));
 const AiAssistantPage = lazy(() => import("./pages/AiAssistantPage"));
-const assistantPage = <Suspense fallback={<div className="app-container py-12" role="status">Opening NUSHub Assistant…</div>}><AiAssistantPage /></Suspense>;
+const assistantPage = <AiAssistantPage />;
 
 function App() {
   return (
-    <Routes>
+    <RouteErrorBoundary><Suspense fallback={<div role="status" className="app-container py-12">Loading page…</div>}><Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<RecoveryPage />} />
@@ -40,7 +42,9 @@ function App() {
       <Route path="/groups/:id" element={<GroupDetailPage />} />
       <Route path="/chat" element={<ChatPage />} />
       <Route path="/chat/:conversationId" element={<ChatPage />} />
-    </Routes>
+      <Route path="/discover" element={<DiscoveryPage />} />
+      <Route path="/saved" element={<DiscoveryPage saved />} />
+    </Routes></Suspense></RouteErrorBoundary>
   );
 }
 

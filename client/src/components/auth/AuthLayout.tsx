@@ -51,6 +51,7 @@ export default function AuthLayout({ children }) {
   const slide = SLIDES[activeSlide];
 
   useEffect(() => {
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const intervalId = window.setInterval(() => {
       setActiveSlide((currentSlide) => (currentSlide + 1) % SLIDES.length);
     }, 5000);
@@ -68,7 +69,9 @@ export default function AuthLayout({ children }) {
               index === activeSlide ? "scale-100 opacity-100" : "scale-105 opacity-0"
             }`}
             key={item.title}
-            src={item.image}
+            src={Math.abs(index-activeSlide)<=1 || (activeSlide===0&&index===SLIDES.length-1) ? item.image : undefined}
+            loading={index===activeSlide?"eager":"lazy"}
+            decoding="async"
           />
         ))}
 
@@ -98,6 +101,7 @@ export default function AuthLayout({ children }) {
               {SLIDES.map((item, index) => (
                 <button
                   aria-label={`Show ${item.kicker}`}
+                  aria-pressed={index===activeSlide}
                   className={`h-2.5 rounded-full transition-all ${
                     index === activeSlide ? "w-10 bg-white" : "w-2.5 bg-white/40"
                   }`}

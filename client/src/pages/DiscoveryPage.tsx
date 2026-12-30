@@ -1,0 +1,34 @@
+import { useState } from "react";
+import { Link,Navigate } from "react-router-dom";
+import { useMutation,useQuery,useQueryClient } from "@tanstack/react-query";
+import AppShell from "../components/layout/AppShell";
+import BookmarkButton from "../components/ui/BookmarkButton";
+import { getStoredUser } from "../utils/authStorage";
+import { communityRead,currentAcademicYear,modulePath } from "../utils/moduleApi";
+import { discoveryRead,discoveryWrite,type DiscoveryPost,type DiscoveryGroup,type Preferences } from "../utils/discoveryApi";
+
+type ModuleSearch={status:"found"|"unavailable";modules:{moduleCode:string;title:string}[];total:number};
+function PostResults({posts}:{posts:DiscoveryPost[]}){
+  return posts.length?<ul className="space-y-2">{posts.map(post=><li key={post.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"><div className="min-w-0 break-words"><Link className="font-semibold text-primary" to={post.path}>{post.title}</Link><p className="text-sm text-app-muted">{post.module_code||post.topic||"Discussion"}{post.reason?` · Followed ${post.reason}`:""}</p></div><BookmarkButton postId={post.id}/></li>)}</ul>:<p>No matching discussions.</p>;
+}
+function Retry({retry}:{retry:()=>void}){return <div role="alert" className="space-y-2"><p>Could not load results. Check your connection.</p><button className="app-button-secondary" onClick={retry}>Retry</button></div>;}
+function NotificationSettings({userId}:{userId:string}){
+  const client=useQueryClient();
+  const key=["notification-preferences",userId];
+  const query=useQuery({queryKey:key,queryFn:({signal})=>discoveryRead<Preferences>("preferences",signal)});
+  const mutation=useMutation({mutationFn:(value:Preferences)=>discoveryWrite<Preferences>("preferences","PUT",value),onSuccess:data=>client.setQueryData(key,data)});
+  return <section className="app-section-card space-y-3"><h2 className="text-xl font-bold">Notification preferences</h2><p className="text-sm text-app-muted">Choose which new activity generates in-app notifications.</p>{query.isPending?<p role="status">Loading preferences…</p>:query.isError?<Retry retry={()=>void query.refetch()}/>:<fieldset disabled={mutation.isPending} className="space-y-3"><legend className="sr-only">Notification types</legend>{(["upvotes","comments","replies"] as const).map(type=><label className="flex gap-3 items-center capitalize" key={type}><input type="checkbox" checked={query.data[type]} onChange={event=>mutation.mutate({...query.data,[type]:event.target.checked})}/>{type[0].toUpperCase()+type.slice(1)}</label>)}</fieldset>}{mutation.isError&&<p role="alert">Could not save preferences. Try again.</p>}{mutation.isSuccess&&<p role="status">Preferences saved.</p>}</section>;
+}
+export default function DiscoveryPage({saved=false}:{saved?:boolean}){
+  const user=getStoredUser();
+  const [text,setText]=useState("");
+  const [term,setTerm]=useState("");
+  const year=currentAcademicYear();
+  const enabled=Boolean(user?.id);
+  const results=useQuery({queryKey:["discovery",user?.id,term],queryFn:({signal})=>discoveryRead<{posts:DiscoveryPost[];groups:DiscoveryGroup[]}>(`search?q=${encodeURIComponent(term)}`,signal),enabled:enabled&&!saved&&term.length>=2,retry:false});
+  const modules=useQuery({queryKey:["discovery-modules",year,term],queryFn:({signal})=>communityRead<ModuleSearch>(`/api/modules/${year}?search=${encodeURIComponent(term)}`,signal),enabled:enabled&&!saved&&term.length>=2,retry:false});
+  const recommended=useQuery({queryKey:["recommendations",user?.id],queryFn:({signal})=>discoveryRead<{posts:DiscoveryPost[]}>("recommendations",signal),enabled:enabled&&!saved,staleTime:0});
+  const bookmarks=useQuery({queryKey:["saved",user?.id],queryFn:({signal})=>discoveryRead<{posts:DiscoveryPost[]}>("bookmarks",signal),enabled:enabled&&saved});
+  if(!enabled)return <Navigate to="/login" replace/>;
+  return <AppShell user={user}><div className="space-y-5"><section className="app-hero"><h1 className="text-3xl font-bold">{saved?"Saved and preferences":"Discover NUSHub"}</h1><p className="mt-2">{saved?"Your bookmarked discussions and notification settings.":"Search modules, discussions and study groups."}</p></section>{saved?<><section className="app-section-card space-y-3"><h2 className="text-xl font-bold">Bookmarks</h2>{bookmarks.isPending?<p role="status">Loading bookmarks…</p>:bookmarks.isError?<Retry retry={()=>void bookmarks.refetch()}/>:bookmarks.data.posts.length?<PostResults posts={bookmarks.data.posts}/>:<p>No bookmarks yet. Save a discussion to find it here.</p>}</section><NotificationSettings userId={String(user.id)}/></>:<><form className="app-section-card flex flex-wrap gap-3 items-end" onSubmit={event=>{event.preventDefault();setTerm(text.trim());}}><label className="flex flex-1 flex-col gap-1">Search all community content<input className="app-input" value={text} maxLength={100} onChange={event=>setText(event.target.value)} required minLength={2}/></label><button type="submit" className="app-button-primary" disabled={text.trim().length<2}>Search</button></form>{term&&<><section className="app-section-card space-y-3"><h2 className="text-xl font-bold">Discussions</h2>{results.isPending?<p role="status">Searching…</p>:results.isError?<Retry retry={()=>void results.refetch()}/>:<PostResults posts={results.data.posts}/>}</section><section className="app-section-card space-y-3"><h2 className="text-xl font-bold">Study groups</h2>{results.isPending?<p role="status">Searching…</p>:results.isError?<Retry retry={()=>void results.refetch()}/>:results.data.groups.length?<ul>{results.data.groups.map(group=><li key={group.id}><Link className="block p-2 font-semibold text-primary" to={`/groups/${group.id}`}>{group.name} {group.module_code}</Link></li>)}</ul>:<p>No matching groups.</p>}</section><section className="app-section-card space-y-3"><h2 className="text-xl font-bold">Modules · {year}</h2>{modules.isPending?<p role="status">Searching catalogue…</p>:modules.isError||modules.data.status==="unavailable"?<Retry retry={()=>void modules.refetch()}/>:modules.data.modules.length?<ul>{modules.data.modules.map(module=><li key={module.moduleCode}><Link className="block p-2 font-semibold text-primary" to={modulePath(year,module.moduleCode)}>{module.moduleCode} · {module.title}</Link></li>)}</ul>:<p>No matching modules.</p>}</section></>}<section className="app-section-card space-y-3"><h2 className="text-xl font-bold">Recommended for you</h2><p className="text-sm text-app-muted">Based on modules and topics you follow. <Link className="text-primary underline" to="/profile">Manage follows</Link></p>{recommended.isPending?<p role="status">Loading recommendations…</p>:recommended.isError?<Retry retry={()=>void recommended.refetch()}/>:<PostResults posts={recommended.data.posts}/>}</section></>}</div></AppShell>;
+}
