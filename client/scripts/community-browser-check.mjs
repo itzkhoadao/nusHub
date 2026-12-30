@@ -158,7 +158,7 @@ try {
   await sender.unroute(cataloguePattern);
   await sender.goto(web+"/saved");
   await sender.getByRole("link",{name:question,exact:true}).waitFor();
-  await sender.getByRole("checkbox",{name:"Upvotes",exact:true}).uncheck();
+  await sender.getByRole("checkbox",{name:"Upvotes",exact:true}).click();
   await sender.getByText("Preferences saved.").waitFor();
   await sender.reload();
   await expect(sender.getByRole("checkbox",{name:"Upvotes",exact:true})).not.toBeChecked();

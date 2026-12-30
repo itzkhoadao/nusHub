@@ -201,8 +201,13 @@ The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/m
 | 8. Advanced RAG evaluation | Completed under owner-approved no-cost scope; production AI release gates deferred |
 | 9. Production security and account lifecycle | Completed under owner-approved no-cost scope; live provider release gates deferred |
 | 10. Advanced observability and reliability | Completed locally; distributed tracing, monitoring, soak and fault drills verified |
+| 11. Product functionality and UX | Indexed discovery, recommendations, bookmarks, notification preferences and desktop/mobile acceptance verified |
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
+
+## Community discovery and personalization
+
+Signed-in users can search modules, discussion text and study groups from Discover. Recommendations use followed modules and topics, and Saved stores bookmarks and notification preferences across sessions. Private group discussion results require current membership. Route-level code splitting reduced the main JavaScript chunk by approximately 40%; see the [product and UX report](docs/MILESTONE11_PRODUCT.md) for the search index experiment, browser acceptance and bundle measurements.
 
 ## Distributed architecture lab
 
