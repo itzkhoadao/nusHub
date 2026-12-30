@@ -99,6 +99,11 @@ try {
   const dashboard = await fetch("http://127.0.0.1:5583/api/dashboards/uid/nushub-lab", { headers: { Authorization: "Basic " + Buffer.from("lab:local_fixture_only").toString("base64") } });
   assert.equal(dashboard.status, 200);
   report.grafanaPanels = (await dashboard.json()).dashboard.panels.length;
+  assert.ok(report.grafanaPanels>=18);
+  await waitFor(async()=> (await query('nushub_http_duration_seconds_count{family="chat"}')).length>0);
+  assert.ok((await query("nushub_pool_max")).length>=3);
+  assert.ok((await query("nushub_ai_active_leases")).length>=3);
+  report.prometheusHistogramAndAiGauges=true;
   compose("stop", "worker");
   workerStopped = true;
   const delayed = expect(await call(path, "POST", { body: "synthetic alert recovery" }, a), 201);
@@ -118,6 +123,21 @@ try {
     for (let i = 0; i < 6; i++) expect(await call("/health/ready"), 200);
     report.gatewayFailover = true;
   } finally { compose("start", "api-a"); }
+  await waitFor(async()=> (await call("/health/ready")).status===200);
+  compose("stop","postgres");
+  const outageStart=performance.now();
+  try{
+    await waitFor(async()=> (await call("/health/ready")).status===503);
+    report.databaseUnavailableReadiness=true;
+    assert.equal((await call("/health/live")).status,200);
+    const failedRead=await call(path,"GET",undefined,b);
+    assert.ok(failedRead.status>=500);
+  }finally{compose("start","postgres");}
+  await waitFor(async()=> (await call("/health/ready")).status===200,60000);
+  await waitFor(async()=> (await call(path,"GET",undefined,b)).status===200,60000);
+  assert.ok(expect(await call(path,"GET",undefined,b),200).some(item=>item.id===delayed.id));
+  report.databaseRecoveryMs=performance.now()-outageStart;
+  report.committedHistoryRecovered=true;
 } finally {
   if (workerStopped) compose("start", "worker");
   for (const socket of sockets) socket.disconnect();

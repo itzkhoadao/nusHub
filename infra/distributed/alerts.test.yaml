@@ -29,3 +29,20 @@ tests:
       - eval_time: 40s
         alertname: NushubPoolWaiting
         exp_alerts: []
+  - interval: 5s
+    input_series:
+      - series: 'nushub_runtime_event_loop_p95_seconds{instance="api-a:5000"}'
+        values: '0.01 0.2+0x12 0.01'
+    alert_rule_test:
+      - eval_time: 60s
+        alertname: NushubEventLoopSaturation
+        exp_alerts: []
+      - eval_time: 65s
+        alertname: NushubEventLoopSaturation
+        exp_alerts:
+          - exp_labels:
+              instance: api-a:5000
+              severity: warning
+      - eval_time: 70s
+        alertname: NushubEventLoopSaturation
+        exp_alerts: []

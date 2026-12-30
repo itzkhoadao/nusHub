@@ -20,3 +20,18 @@ groups:
         for: 10s
         labels:
           severity: warning
+      - alert: NushubAvailabilityBurn
+        expr: (sum(rate(nushub_http_errors_total[5m])) / clamp_min(sum(rate(nushub_http_requests_total[5m])),0.001)) > 0.01 and sum(increase(nushub_http_requests_total[5m])) >= 20
+        for: 30s
+        labels:
+          severity: warning
+      - alert: NushubReadLatencyHigh
+        expr: histogram_quantile(0.95,sum by(le,family)(rate(nushub_http_duration_seconds_bucket{family=~"feed|chat"}[5m]))) > 0.3
+        for: 60s
+        labels:
+          severity: warning
+      - alert: NushubEventLoopSaturation
+        expr: nushub_runtime_event_loop_p95_seconds > 0.1
+        for: 60s
+        labels:
+          severity: warning

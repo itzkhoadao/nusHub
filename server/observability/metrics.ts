@@ -1,3 +1,4 @@
+import { routeFamily } from "./tracing";
 import { otelCount, otelObserve, otelAdjust } from "./openTelemetry";
 import { performance, monitorEventLoopDelay } from "node:perf_hooks";
 import type { RequestHandler } from "express";
@@ -27,17 +28,18 @@ function quantile(metric:Histogram,q:number){
 export function snapshot(){
   const cpu=process.cpuUsage(initialCpu);
   const memory=process.memoryUsage();
-  return {runtime:{rssBytes:memory.rss,heapUsedBytes:memory.heapUsed,heapTotalBytes:memory.heapTotal,cpuTimeMs:(cpu.user+cpu.system)/1000,uptimeMs:performance.now()-initialTime,eventLoopP95Ms:eventLoopDelay.percentile(95)/1e6,eventLoopP99Ms:eventLoopDelay.percentile(99)/1e6},gauges:Object.fromEntries(gauges),counters:Object.fromEntries(counters),histograms:Object.fromEntries([...histograms].map(([name,metric])=>[name,{count:metric.count,meanMs:metric.sum/metric.count,p95Ms:quantile(metric,.95),p99Ms:quantile(metric,.99),bounds,buckets:metric.buckets}]))};
+  return {runtime:{rssBytes:memory.rss,heapUsedBytes:memory.heapUsed,heapTotalBytes:memory.heapTotal,cpuTimeMs:(cpu.user+cpu.system)/1000,uptimeMs:performance.now()-initialTime,eventLoopP95Ms:eventLoopDelay.percentile(95)/1e6,eventLoopP99Ms:eventLoopDelay.percentile(99)/1e6},gauges:Object.fromEntries(gauges),counters:Object.fromEntries(counters),histograms:Object.fromEntries([...histograms].map(([name,metric])=>[name,{count:metric.count,sumMs:metric.sum,meanMs:metric.sum/metric.count,p95Ms:quantile(metric,.95),p99Ms:quantile(metric,.99),bounds,buckets:metric.buckets}]))};
 }
 export const requestMetrics:RequestHandler=(req,res,next)=>{
+  if(!req.path.startsWith("/api/"))return next();
   const start=performance.now();
   res.once("finish",()=>{
     // Fixed route families only; never record URLs, IDs or query strings.
-    const family=req.path.startsWith("/api/ai/")?"ai":req.path.startsWith("/api/conversations")?"chat":req.path.startsWith("/api/posts")?"feed":req.path.startsWith("/api/groups")?"groups":"other";
+    const family=routeFamily(req.path);
     observe("http."+family,performance.now()-start);
     count("http.requests");
     if(res.statusCode===429||res.statusCode===503)count("http.rejected");
-    else if(res.statusCode>=500)count("http.errors");
+    if(res.statusCode>=500)count("http.errors");
   });
   next();
 };

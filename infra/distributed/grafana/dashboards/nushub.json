@@ -175,6 +175,216 @@
           "expr": "rate(nushub_http_errors_total[1m])"
         }
       ]
+    },
+    {
+      "id": 9,
+      "title": "HTTP p95 by route family",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(le,family)(rate(nushub_http_duration_seconds_bucket[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "HTTP p99 by route family",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99,sum by(le,family)(rate(nushub_http_duration_seconds_bucket[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Request error ratio",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(nushub_http_errors_total[5m])) / clamp_min(sum(rate(nushub_http_requests_total[5m])),0.001)"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Rejection rate",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(nushub_http_rejections_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Recent delivery lag (seconds)",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(nushub_outbox_recent_delivery_seconds)"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Database pool saturation",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 48.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nushub_pool_active / nushub_pool_max"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Active AI leases",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(nushub_ai_active_leases)"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "AI input/output token rate",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 56.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(nushub_ai_tokens_input_total[5m])) + sum(rate(nushub_ai_tokens_output_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "CPU utilization (cores)",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(nushub_runtime_cpu_seconds_total[1m])"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Event loop p95 (seconds)",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "nushub-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 64.0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nushub_runtime_event_loop_p95_seconds"
+        }
+      ]
     }
   ]
 }

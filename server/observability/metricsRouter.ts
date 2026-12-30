@@ -28,6 +28,9 @@ export function createMetricsRouter(){
           nushub_outbox_recent_delivery_seconds:queueStatus.recent_delivery_ms/1000,
           nushub_pool_waiting:pool.waitingCount,
           nushub_pool_total:pool.totalCount,
+          nushub_pool_active:pool.totalCount-pool.idleCount,
+          nushub_pool_max:env.DB_POOL_MAX,
+          nushub_ai_active_leases:metrics.gauges["ai.active_local_leases"]??0,
           nushub_runtime_rss_bytes:metrics.runtime.rssBytes,
           nushub_runtime_heap_bytes:metrics.runtime.heapUsedBytes,
           nushub_runtime_event_loop_p95_seconds:metrics.runtime.eventLoopP95Ms/1000,
@@ -37,8 +40,20 @@ export function createMetricsRouter(){
           nushub_http_errors_total:metrics.counters["http.errors"]??0,
           nushub_http_rejections_total:metrics.counters["http.rejected"]??0,
           nushub_runtime_cpu_seconds_total:metrics.runtime.cpuTimeMs/1000,
+          nushub_ai_tokens_input_total:metrics.counters["ai.tokens.input"]??0,
+          nushub_ai_tokens_output_total:metrics.counters["ai.tokens.output"]??0,
+          nushub_ai_admitted_total:metrics.counters["ai.admitted"]??0,
         };
-        const exposition=[...Object.entries(values).map(([name,value])=>`# TYPE ${name} gauge\n${name} ${value}`),...Object.entries(counters).map(([name,value])=>`# TYPE ${name} counter\n${name} ${value}`)].join("\n")+"\n";
+        const histogramLines:string[]=[];
+        const families=["feed","chat","ai","groups","auth","privacy","other"];
+        histogramLines.push("# TYPE nushub_http_duration_seconds histogram");
+        for(const family of families){
+          const h=metrics.histograms["http."+family];
+          if(!h)continue;
+          for(const [index,bound] of h.bounds.entries())histogramLines.push(`nushub_http_duration_seconds_bucket{family="${family}",le="${bound/1000}"} ${h.buckets[index]}`);
+          histogramLines.push(`nushub_http_duration_seconds_bucket{family="${family}",le="+Inf"} ${h.count}`,`nushub_http_duration_seconds_count{family="${family}"} ${h.count}`,`nushub_http_duration_seconds_sum{family="${family}"} ${h.sumMs/1000}`);
+        }
+        const exposition=[...Object.entries(values).map(([name,value])=>`# TYPE ${name} gauge\n${name} ${value}`),...Object.entries(counters).map(([name,value])=>`# TYPE ${name} counter\n${name} ${value}`),...histogramLines].join("\n")+"\n";
         res.set("Cache-Control","private, no-store").type("text/plain; version=0.0.4; charset=utf-8").send(exposition);return;
       }
       const alerts=[...(queueStatus.oldest_ms>10000?["outbox_oldest_over_10s"]:[]),...(queueStatus.failed>0?["outbox_quarantined_events"]:[]),...(pool.waitingCount>0?["database_pool_waiting"]:[])];
