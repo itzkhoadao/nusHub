@@ -113,6 +113,18 @@ jobs:
         env:
           MOBILE_ACCEPTANCE: "true"
         run: node scripts/community-browser-check.mjs
+      - name: Verify loopback portfolio demo
+        working-directory: .
+        shell: bash
+        run: |
+          node scripts/local-demo.mjs > "$RUNNER_TEMP/portfolio-demo.log" 2>&1 &
+          demo_pid=$!
+          trap 'kill "$demo_pid" 2>/dev/null || true; wait "$demo_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            if curl --silent --fail http://127.0.0.1:5510/health/ready >/dev/null && curl --silent --fail http://127.0.0.1:5510/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node client/scripts/portfolio-demo.mjs || { cat "$RUNNER_TEMP/portfolio-demo.log"; exit 1; }
       - name: Stop community integration database
         if: always()
         run: docker compose -p nushub-community-integration -f compose.integration.yaml down

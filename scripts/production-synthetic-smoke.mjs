@@ -10,10 +10,10 @@ let createdPost;
 async function call(path,method="GET",body,token){
   const response=await fetch(api+path,{method,headers:{Origin:web,"Content-Type":"application/json","Idempotency-Key":randomUUID(),...(token?{Authorization:"Bearer "+token}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(90000)});
   const data=await response.json().catch(()=>null);
-  return {status:response.status,data};
+  return {status:response.status,data,retryAfter:response.headers.get("retry-after")};
 }
 function expectStatus(result,status,label){
-  outcomes.push({label,status:result.status,expected:status});
+  outcomes.push({label,status:result.status,expected:status,...(result.status===429?{retryAfter:result.retryAfter}: {})});
   assert.equal(result.status,status,label);
   return result.data;
 }
@@ -34,9 +34,10 @@ async function main(){
     assert.ok(Array.isArray(sources.sources));
     expectStatus(await call("/api/posts","GET",undefined,a.token),200,"forum feed");
     expectStatus(await call("/api/moderation/reports","GET",undefined,a.token),403,"moderation forbidden");
-    const post=expectStatus(await call("/api/posts","POST",{title:"Synthetic deployment check",content:"Temporary automated test record.",topic:"General"},a.token),200,"create synthetic post");
+    const marker="Synthetic deployment check "+randomUUID().slice(0,8);
+    const post=expectStatus(await call("/api/posts","POST",{title:marker,content:"Temporary automated test record.",topic:"General"},a.token),200,"create synthetic post");
     createdPost=post.id;
-    const discovery=expectStatus(await call("/api/discovery/search?q=synthetic%20deployment%20check","GET",undefined,a.token),200,"discovery search");
+    const discovery=expectStatus(await call("/api/discovery/search?q="+encodeURIComponent(marker),"GET",undefined,a.token),200,"discovery search");
     assert.ok(discovery.posts.some(item=>item.id===createdPost));
     expectStatus(await call("/api/discovery/bookmarks/"+createdPost,"PUT",undefined,b.token),200,"bookmark synthetic post");
     const saved=expectStatus(await call("/api/discovery/bookmarks","GET",undefined,b.token),200,"bookmark persistence");

@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import { chromium, expect } from "@playwright/test";
 
 const base="http://127.0.0.1:5510";
-const output=fileURLToPath(new URL("../../docs/portfolio/",import.meta.url));
-const recordings=fileURLToPath(new URL("../../.local-tools/portfolio-recordings/",import.meta.url));
 const recording=process.env.RECORD_PORTFOLIO==="true";
+const output=fileURLToPath(new URL(recording?"../../docs/portfolio/":"../../.local-tools/portfolio/",import.meta.url));
+const recordings=fileURLToPath(new URL("../../.local-tools/portfolio-recordings/",import.meta.url));
 const accounts=[];
 const runId=randomUUID().slice(0,6);
 let browser,context,post,group,conversationId;

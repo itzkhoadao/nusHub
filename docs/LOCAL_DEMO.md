@@ -24,7 +24,7 @@ The k6-compatible HTTP script is available under `scripts/http-load.k6.js`. It r
 
 ## Portfolio walkthrough (v1.0)
 
-With the launcher running, execute `node client/scripts/portfolio-demo.mjs`. Set `RECORD_PORTFOLIO=true` to record the walkthrough. It creates two synthetic accounts, verifies search, recommendation and bookmark persistence, notification settings, module facts, chat history, source status and three-process operations metrics, then deletes the fixture accounts and records. See [the current recording](portfolio/portfolio-demo.webm), [screenshots](PORTFOLIO.md) and [acceptance report](portfolio/acceptance.json). Browser automation uses loopback requests only.
+With the launcher running, execute `node client/scripts/portfolio-demo.mjs`. Without recording, screenshots and acceptance output are written under ignored `.local-tools/portfolio/`. Set `RECORD_PORTFOLIO=true` to regenerate the published screenshots and record the walkthrough. It creates two synthetic accounts, verifies search, recommendation and bookmark persistence, notification settings, module facts, chat history, source status and three-process operations metrics, then deletes the fixture accounts and records. See [the current recording](portfolio/portfolio-demo.webm), [screenshots](PORTFOLIO.md) and [acceptance report](portfolio/acceptance.json). Browser automation uses loopback requests only.
 
 ## Earlier 90-second demo storyboard
 
