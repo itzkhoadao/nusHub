@@ -1,0 +1,12 @@
+{
+  "restoredApplicationReady": true,
+  "authenticatedAccessRestored": true,
+  "backupBytes": 107397,
+  "archiveSha256": "212313e2f872aebc87b14b6a36cbca600394999609e8f54d472bc92ced288524",
+  "integrityVerified": true,
+  "corruptionDetected": true,
+  "recoveryTimeMs": 3047.7758,
+  "recoveredMigrations": 22,
+  "syntheticRecordRecovered": true,
+  "pgvectorRecovered": true
+}

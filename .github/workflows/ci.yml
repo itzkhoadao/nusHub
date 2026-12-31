@@ -76,6 +76,8 @@ jobs:
           npx tsx database/googleIdentityIntegrationCli.ts
           npx tsx database/pilotIntegrationCli.ts
           npx tsx database/hotRoomBenchmarkCli.ts
+          API_RATE_LIMIT_MAX=2000 npx tsx database/concurrencyPropertiesCli.ts
+          npx tsx database/migrationCompatibilityCli.ts
           npx tsx database/outboxFailureIntegrationCli.ts
           node ../scripts/pilot-deployment-rehearsal.mjs
       - name: Install browser acceptance dependencies

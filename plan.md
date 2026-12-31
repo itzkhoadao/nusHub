@@ -266,3 +266,32 @@ Migration 022 adds GIN full-text indexes, personal bookmarks and notification pr
 ### Milestone 12 acceptance — portfolio release scope
 
 The final release reconciles all 12 development milestones in [release readiness](docs/RELEASE_READINESS.md), publishes [architecture diagrams, case study, CV bullets and interview explanations](docs/PORTFOLIO.md), provides a recorded offline synthetic demo with nine verified checkpoints and two revoked synthetic accounts, and documents reproducible startup and [release notes](RELEASE_NOTES.md). The [pilot protocol](docs/PILOT_READINESS.md) defines consent, minimum aggregate feedback, support, deletion and exit criteria; real recruitment and genuine evidence remain deferred until owner approval and provider gates. The final code checkpoint passed required CI, security analysis, production readiness and the authorized synthetic production smoke after one rate-limit cooldown. The final documentation checkpoint records these results for the stable v1.0.0 source tag. No additional paid services are used.
+
+
+## Post-v1.0 no-cost engineering roadmap
+
+The v1.0.0 release remains the stable baseline. Implement these improvements using local synthetic fixtures, existing dependencies and existing free CI. Production credentials, paid APIs, new external services and real student recruitment require owner approval.
+
+### Milestone 13 — Advanced testing and production engineering
+
+- Seeded generative concurrency tests for idempotent message sends, conflicting retries, outsider access, pagination/sequence invariants and atomic outbox creation. Record reproducible seeds; run in CI against real PostgreSQL. Expand failure coverage and security regression checks.
+- Rehearse upgrade from a populated older migration prefix with concurrent migrators; test transactional DDL rollback, checksum drift and older-release refusal. Document forward-only migration policy, isolated backup restoration and safe release rollback.
+- Automate local backup integrity validation, restore verification, retention and operational runbook. Prepare production automation design without reading production data or provisioning services.
+- Acceptance: deterministic seeds, real SQL invariant checks, migration upgrade/failure/rollback tests, backup restore report, CI and documented recovery tradeoffs.
+
+### Milestone 14 — Accessibility and frontend performance
+
+- Add automated keyboard, accessible-name, semantic landmark and responsive checks to Chromium journeys. Audit existing routes, repair reproducible accessibility regressions and document scope.
+- Measure cold navigation, route resource bytes, interaction and layout stability using compiled production assets and controlled local browser runs. Establish budgets and regression gates grounded in baseline measurements.
+- Acceptance: desktop and mobile evidence, accessibility audit, reproducible browser performance report and passing CI.
+
+### Milestone 15 — Offline RAG improvements and regression audit
+
+- Reuse pinned local open-source embeddings and QA artifacts. Evaluate retrieval/reranking and abstention on frozen development/held-out splits, record answer coverage and failure categories, preserve freshness and citation gates. Avoid live provider calls.
+- Review feature and security acceptance matrix across identity, private content, messaging, AI admission and data lifecycle. Add regression tests for discovered defects; document external gates and limitations.
+- Acceptance: reproducible offline benchmark, evidence-backed security/feature audit, no unsupported improvements claimed.
+
+### Milestone 16 — Dependency and release automation
+
+- Review existing Dependabot updates, grouped dependency review and CI security policy. Add local release preflight, migration ledger checks, release evidence generation and reproducible rollback instructions. Keep version bumps reviewed and preserve stable tag history.
+- Acceptance: automated no-cost checks, clear release checklist, documented dependency and rollback process, final CI and updated portfolio evidence.

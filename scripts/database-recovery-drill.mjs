@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
-import { writeFile, mkdtemp, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
@@ -28,10 +28,17 @@ try {
   await pool.query("INSERT INTO users(id,username,email,password_hash) VALUES($1,$2,$3,'synthetic fixture')",[user,user,user+"@example.test"]);
   const dump = execFileSync(docker,["exec",container,"pg_dump","-U",config.user,"-Fc",source],{timeout:120000,maxBuffer:128*1024*1024});
   assert.ok(dump.length>0);
-  await writeFile(join(directory,"fixture.dump"),dump);
+  const archive=join(directory,"fixture.dump");
+  const sha256=value=>createHash("sha256").update(value).digest("hex");
+  const checksum=sha256(dump);
+  await writeFile(archive,dump,{mode:0o600});
+  const verified=await readFile(archive);
+  assert.equal(sha256(verified),checksum,"Backup archive integrity mismatch");
+  const corrupted=Buffer.from(verified);corrupted[0]^=1;
+  assert.notEqual(sha256(corrupted),checksum,"Corrupted archive should fail integrity validation");
   const start = performance.now();
   run("createdb","-U",config.user,restored);
-  execFileSync(docker,["exec","-i",container,"pg_restore","-U",config.user,"--exit-on-error","-d",restored],{input:dump,timeout:120000});
+  execFileSync(docker,["exec","-i",container,"pg_restore","-U",config.user,"--exit-on-error","-d",restored],{input:verified,timeout:120000});
   recovery = new Pool({...config,database:restored});
   assert.equal((await recovery.query("SELECT username FROM users WHERE id=$1",[user])).rows[0].username,user);
   const original=(await pool.query("SELECT version,checksum FROM schema_migrations ORDER BY version")).rows;
@@ -41,7 +48,7 @@ try {
   assert.equal((await recovery.query("SELECT extname FROM pg_extension WHERE extname='vector'")).rowCount,1);
   const base="http://127.0.0.1:5565";
   const secret=randomUUID()+randomUUID();
-  const env={...process.env,NODE_ENV:"test",DATABASE_URL:"postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/"+restored,JWT_SECRET:secret,CLIENT_URL:base,PORT:"5565",REDIS_URL:"",AI_ENABLED:"false",GOOGLE_CLIENT_ID:"",RECOVERY_MAIL_URL:"",RECOVERY_MAIL_TOKEN:"",R2_ACCOUNT_ID:"",R2_ACCESS_KEY_ID:"",R2_SECRET_ACCESS_KEY:"",R2_BUCKET_NAME:"",R2_PUBLIC_BASE_URL:"",R2_TEST_ENDPOINT:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false"};
+  const env={...process.env,NODE_ENV:"test",DATABASE_URL:"postgresql://nushub_test:local_fixture_only@127.0.0.1:55433/"+restored,JWT_SECRET:secret,CLIENT_URL:base,PORT:"5565",REDIS_URL:"",AI_ENABLED:"false",GEMINI_API_KEY:"",OTEL_METRICS_URL:"",OTEL_TRACES_URL:"",GOOGLE_CLIENT_ID:"",RECOVERY_MAIL_URL:"",RECOVERY_MAIL_TOKEN:"",R2_ACCOUNT_ID:"",R2_ACCESS_KEY_ID:"",R2_SECRET_ACCESS_KEY:"",R2_BUCKET_NAME:"",R2_PUBLIC_BASE_URL:"",R2_TEST_ENDPOINT:"",ACCOUNT_FILE_CLEANUP_ENABLED:"false"};
   child=spawn(process.execPath,["dist/index.js"],{cwd:fileURLToPath(new URL("../server/",import.meta.url)),env,stdio:"inherit"});
   let ready=false;
   for(let i=0;i<300;i++){try{if((await fetch(base+"/health/ready")).ok){ready=true;break;}}catch{}await delay(100);}
@@ -49,7 +56,7 @@ try {
   const jwt=createRequire(new URL("../server/package.json",import.meta.url))("jsonwebtoken");
   const token=jwt.sign({id:user,token_type:"access",session_version:0},secret,{subject:user,issuer:"nushub-api",audience:"nushub-web",expiresIn:"1h"});
   assert.equal((await fetch(base+"/api/privacy/blocks",{headers:{Authorization:"Bearer "+token}})).status,200);
-  const report={restoredApplicationReady:true,authenticatedAccessRestored:true,backupBytes:dump.length,recoveryTimeMs:performance.now()-start,recoveredMigrations:recovered.length,syntheticRecordRecovered:true,pgvectorRecovered:true};
+  const report={restoredApplicationReady:true,authenticatedAccessRestored:true,backupBytes:dump.length,archiveSha256:checksum,integrityVerified:true,corruptionDetected:true,recoveryTimeMs:performance.now()-start,recoveredMigrations:recovered.length,syntheticRecordRecovered:true,pgvectorRecovered:true};
   console.log(JSON.stringify(report,null,2));
   if(process.argv[2])await writeFile(process.argv[2],JSON.stringify(report,null,2)+"\n");
 } finally {

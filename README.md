@@ -212,6 +212,10 @@ The existing [public demo](https://nushub.vercel.app) passed synthetic desktop/m
 
 The current engineering delivery plan and acceptance evidence are maintained in [plan.md](plan.md). Production readiness and real-provider benchmarks remain open.
 
+## Post-release engineering
+
+The post-v1.0 plan adds generative concurrency tests, migration compatibility and recovery automation, accessibility and browser performance auditing, offline RAG improvements and release automation. See [advanced testing and recovery evidence](docs/MILESTONE13_ENGINEERING.md) and [the roadmap](plan.md).
+
 ## Community discovery and personalization
 
 Signed-in users can search modules, discussion text and study groups from Discover. Recommendations use followed modules and topics, and Saved stores bookmarks and notification preferences across sessions. Private group discussion results require current membership. Route-level code splitting reduced the main JavaScript chunk by approximately 40%; see the [product and UX report](docs/MILESTONE11_PRODUCT.md) for the search index experiment, browser acceptance and bundle measurements.

@@ -1,0 +1,39 @@
+{
+  "seeds": [
+    {
+      "seed": 17,
+      "logicalSends": 12,
+      "attemptedCopies": 33,
+      "uniqueMessages": 12,
+      "duplicateSequences": 0,
+      "outboxEvents": 12
+    },
+    {
+      "seed": 83,
+      "logicalSends": 12,
+      "attemptedCopies": 37,
+      "uniqueMessages": 12,
+      "duplicateSequences": 0,
+      "outboxEvents": 12
+    },
+    {
+      "seed": 211,
+      "logicalSends": 12,
+      "attemptedCopies": 39,
+      "uniqueMessages": 12,
+      "duplicateSequences": 0,
+      "outboxEvents": 12
+    },
+    {
+      "seed": 409,
+      "logicalSends": 12,
+      "attemptedCopies": 36,
+      "uniqueMessages": 12,
+      "duplicateSequences": 0,
+      "outboxEvents": 12
+    }
+  ],
+  "conflictingReplaysRejected": true,
+  "outsidersDenied": true,
+  "orderedHistory": true
+}
