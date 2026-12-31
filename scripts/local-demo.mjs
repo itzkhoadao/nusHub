@@ -47,14 +47,19 @@ const proxy=http.createServer(async(req,res)=>{
       const chunks=[];upstream.on("data",chunk=>chunks.push(chunk));upstream.on("end",()=>{const body=Buffer.concat(chunks);try{const handshake=JSON.parse(body.toString().slice(1));if(handshake.sid)socketAffinities.set(handshake.sid,targetPort);if(socketAffinities.size>10000)socketAffinities.delete(socketAffinities.keys().next().value);}catch{}res.writeHead(upstream.statusCode??502,upstream.headers);res.end(body);});
     }else{res.writeHead(upstream.statusCode??502,upstream.headers);upstream.pipe(res);}
   });
+  req.on("aborted",()=>target.destroy());
   target.on("error",()=>{if(!res.headersSent)res.writeHead(502);res.end();});
   req.pipe(target);
 });
 // WebSocket upgrades reuse the Engine.IO session affinity, when present.
 proxy.on("upgrade",(req,socket,head)=>{
+  socket.on("error",()=>socket.destroy());
   const port=req.url?.startsWith("/socket.io")?socketBackend(req.url):5513;
   const target=http.request({host:"127.0.0.1",port,path:req.url,method:req.method,headers:req.headers});
   target.on("upgrade",(response,upstream,upstreamHead)=>{
+    upstream.on("error",()=>socket.destroy());
+    socket.on("close",()=>upstream.destroy());
+    upstream.on("close",()=>socket.destroy());
     socket.write("HTTP/1.1 101 Switching Protocols\r\n"+Object.entries(response.headers).map(([k,v])=>k+": "+v).join("\r\n")+"\r\n\r\n");
     if(head.length)upstream.write(head);if(upstreamHead.length)socket.write(upstreamHead);
     upstream.pipe(socket);socket.pipe(upstream);

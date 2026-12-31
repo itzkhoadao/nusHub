@@ -274,7 +274,7 @@ The v1.0.0 release remains the stable baseline. Implement these improvements usi
 
 ### Milestone 13 — Advanced testing and production engineering
 
-- Seeded generative concurrency tests for idempotent message sends, conflicting retries, outsider access, pagination/sequence invariants and atomic outbox creation. Record reproducible seeds; run in CI against real PostgreSQL. Expand failure coverage and security regression checks.
+- Seeded generative concurrency tests for idempotent message sends, conflicting retries, outsider access, pagination/sequence invariants and atomic outbox creation. Record the random generator initialization values and run the checks against real PostgreSQL in CI. Expand failure coverage and security regression checks.
 - Rehearse upgrade from a populated older migration prefix with concurrent migrators; test transactional DDL rollback, checksum drift and older-release refusal. Document forward-only migration policy, isolated backup restoration and safe release rollback.
 - Automate local backup integrity validation, restore verification, retention and operational runbook. Prepare production automation design without reading production data or provisioning services.
 - Acceptance: deterministic seeds, real SQL invariant checks, migration upgrade/failure/rollback tests, backup restore report, CI and documented recovery tradeoffs.
