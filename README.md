@@ -214,7 +214,7 @@ The current engineering delivery plan and acceptance evidence are maintained in 
 
 ## Post-release engineering
 
-The post-v1.0 plan adds generative concurrency tests, migration compatibility and recovery automation, accessibility and browser performance auditing, offline RAG improvements and release automation. See [advanced testing and recovery evidence](docs/MILESTONE13_ENGINEERING.md) and [the roadmap](plan.md).
+The post-v1.0 plan adds generative concurrency tests, migration compatibility and recovery automation, accessibility and browser performance auditing, offline RAG improvements and release automation. See [advanced testing and recovery](docs/MILESTONE13_ENGINEERING.md), [compiled-browser quality](docs/MILESTONE14_QUALITY.md), [offline reranking and regression audit](docs/MILESTONE15_OFFLINE_AUDIT.md), [release automation](docs/MILESTONE16_RELEASE_AUTOMATION.md) and [the roadmap](plan.md).
 
 ## Community discovery and personalization
 

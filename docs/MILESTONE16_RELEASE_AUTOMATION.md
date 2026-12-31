@@ -1,0 +1,7 @@
+# Milestone 16 — Release and dependency automation
+
+Dependabot already schedules weekly grouped npm patch/minor and GitHub Actions updates. Major TypeScript upgrades require coordinated tooling review. Existing CI uses locked dependency installs, dependency review where supported, npm audit policy, secret scanning and CodeQL. Review automated dependency PRs, their release notes, CI and license/security impact before merging. No automatic merge is enabled.
+
+`node scripts/release-preflight.mjs .local-tools/release-preflight.json` verifies a clean working tree, continuous migration sequence, exact normalized SQL bytes of the prior stable release prefix, and computes SHA-256 digests for all migrations and lockfiles. Set `RELEASE_BASE_TAG` for the next verified release baseline. Existing CI runs it from a full checkout. The machine-readable output is local and contains hashes, never credentials.
+
+Release procedure: run server and client suites and local browser/restore checks, check the generated preflight manifest, verify required CI and security checks on the exact candidate, review deployment readiness, archive links to evidence, and create an annotated tag only after approval of the release scope. Preserve existing stable tags. See [deployment rollback](../.github/DEPLOYMENT.md) and [recovery runbook](MILESTONE13_ENGINEERING.md) for schema-compatible rollback and isolated restore. Production hosting, backup retention and provider validation still require separately approved access and capacity.

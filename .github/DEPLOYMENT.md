@@ -109,11 +109,7 @@ does not replace the current snapshot.
 
 ## Rollback
 
-Application rollback is performed in Vercel or Render by redeploying the last
-known-good commit. Database migrations must remain forward-only: never edit or
-delete an applied migration. If a schema change needs correction, add a new
-numbered migration that is compatible with both the old and new application
-revision before rolling application code back.
+Application rollback requires checking the target revision's migration ledger first. The migration runner refuses to start an older release if the database contains a migration absent from its source tree. Redeploying a prior commit is appropriate only when the ledger is compatible. If incompatible, prefer a forward corrective migration and a compatible application release. Never edit or delete an applied migration. A database restore requires a new isolated database, validation and a controlled owner-approved cutover with reconciliation of post-backup writes and fulfilled deletion requests. See [the recovery runbook](../docs/MILESTONE13_ENGINEERING.md).
 
 After a rollback, manually run **Production verification** with the canonical
 frontend URL and confirm both smoke checks pass.

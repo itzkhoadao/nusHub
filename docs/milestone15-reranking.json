@@ -1,0 +1,99 @@
+{
+  "datasetSha256": "a81a381870e27026253a4311f50705ad07d185ced79c22521a22311cd353b7b4",
+  "model": "onnx-community/roberta-base-squad2-ONNX",
+  "revision": "6d1aeed784b6386659454d3be72de76fad8b73db",
+  "ranking": {
+    "development": [
+      {
+        "weight": 0,
+        "mrr": 0.7737499999999999,
+        "hit1": 0.65
+      },
+      {
+        "weight": 0.1,
+        "mrr": 0.7737499999999999,
+        "hit1": 0.65
+      },
+      {
+        "weight": 0.25,
+        "mrr": 0.8112499999999999,
+        "hit1": 0.725
+      },
+      {
+        "weight": 0.5,
+        "mrr": 0.8100000000000002,
+        "hit1": 0.725
+      },
+      {
+        "weight": 1,
+        "mrr": 0.7716666666666667,
+        "hit1": 0.65
+      }
+    ],
+    "selectedWeight": 0.25,
+    "heldOutBaseline": {
+      "weight": 0,
+      "mrr": 0.925925925925926,
+      "hit1": 0.8888888888888888
+    },
+    "heldOutSelected": {
+      "weight": 0.25,
+      "mrr": 0.9555555555555556,
+      "hit1": 0.9333333333333333
+    }
+  },
+  "abstention": {
+    "development": [
+      {
+        "threshold": 3,
+        "answered": 2,
+        "labeled": 2,
+        "falseAnswers": 0
+      },
+      {
+        "threshold": 2,
+        "answered": 3,
+        "labeled": 2,
+        "falseAnswers": 0
+      },
+      {
+        "threshold": 1,
+        "answered": 3,
+        "labeled": 2,
+        "falseAnswers": 0
+      },
+      {
+        "threshold": 0,
+        "answered": 4,
+        "labeled": 3,
+        "falseAnswers": 0
+      },
+      {
+        "threshold": -1,
+        "answered": 6,
+        "labeled": 3,
+        "falseAnswers": 0
+      },
+      {
+        "threshold": -2,
+        "answered": 9,
+        "labeled": 6,
+        "falseAnswers": 0
+      }
+    ],
+    "selectedThreshold": 3,
+    "heldOutBaseline": {
+      "threshold": 3,
+      "answered": 8,
+      "labeled": 8,
+      "falseAnswers": 0
+    },
+    "heldOutSelected": {
+      "threshold": 3,
+      "answered": 8,
+      "labeled": 8,
+      "falseAnswers": 0
+    },
+    "limitation": "Development contains no negative examples; threshold selection uses labeled passage precision, not correctness."
+  }
+}

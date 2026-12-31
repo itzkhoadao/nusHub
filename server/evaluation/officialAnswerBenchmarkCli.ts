@@ -38,7 +38,8 @@ async function main() {
       const row=rows.find(r=>r.id===result.id);
       const candidate=result.candidate;
       if(candidate)assert.equal(passages.get(candidate.passage)?.slice(candidate.start,candidate.end),candidate.answer);
-      return {id:result.id,split:question.split,positive:!!question.source,answered:result.answered,passageLabeled:!!candidate&&row.labels.includes(candidate.passage),candidate: candidate?{passage:candidate.passage,margin:candidate.margin,spanLength:candidate.answer.length,spanSha256:sha256(candidate.answer)}:null,inputTokens:result.inputTokens,latencyMs:result.latencyMs};
+      for(const span of result.passageCandidates??[]){if(span)assert.equal(passages.get(span.passage)?.slice(span.start,span.end),span.answer);}
+      return {id:result.id,split:question.split,positive:!!question.source,answered:result.answered,passageLabeled:!!candidate&&row.labels.includes(candidate.passage),candidate: candidate?{passage:candidate.passage,margin:candidate.margin,spanLength:candidate.answer.length,spanSha256:sha256(candidate.answer)}:null,passageCandidates:result.passageCandidates?.filter(Boolean).map(c=>({passage:c.passage,margin:c.margin,spanLength:c.answer.length,spanSha256:sha256(c.answer)})),inputTokens:result.inputTokens,latencyMs:result.latencyMs};
     });
     const summarize=(split:string)=>{
       const selected=results.filter(r=>r.split===split),positive=selected.filter(r=>r.positive),negative=selected.filter(r=>!r.positive);

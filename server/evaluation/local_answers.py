@@ -54,5 +54,5 @@ for case in data:
             if answer.strip():
                 candidates.append({"passage": passage["id"], "answer": answer, "start": left, "end": right, "margin": score-null_score})
     strongest = max(candidates, key=lambda c: c["margin"], default=None)
-    results.append({"id": case["id"], "candidate": strongest, "answered": bool(strongest and strongest["margin"] >= 3), "inputTokens": tokens, "latencyMs": (time.perf_counter()-start)*1000})
+    results.append({"id": case["id"], "candidate": strongest, "passageCandidates": [max((c for c in candidates if c["passage"]==p["id"]),key=lambda c:c["margin"],default=None) for p in case["passages"]], "answered": bool(strongest and strongest["margin"] >= 3), "inputTokens": tokens, "latencyMs": (time.perf_counter()-start)*1000})
 args.output.write_text(json.dumps({"model":"onnx-community/roberta-base-squad2-ONNX", "revision":revision, "modelFiles":hashes, "threshold":3, "results":results}), encoding="utf-8")

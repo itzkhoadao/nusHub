@@ -295,3 +295,13 @@ The v1.0.0 release remains the stable baseline. Implement these improvements usi
 
 - Review existing Dependabot updates, grouped dependency review and CI security policy. Add local release preflight, migration ledger checks, release evidence generation and reproducible rollback instructions. Keep version bumps reviewed and preserve stable tag history.
 - Acceptance: automated no-cost checks, clear release checklist, documented dependency and rollback process, final CI and updated portfolio evidence.
+
+
+### Post-v1.0 local acceptance evidence
+
+- Milestone 13: four generated schedules, 145 send copies for 48 logical sends, no duplicate sequences, 48 outbox events, pagination and conflicting replay denial; concurrent migration upgrade and rollback verified; checksum-verified 22-migration restore in 3.05 seconds. [Report](docs/MILESTONE13_ENGINEERING.md).
+- Milestone 14: 16 compiled desktop/mobile route visits, resource and layout budgets, keyboard and accessibility-tree checks, no horizontal overflow. [Report](docs/MILESTONE14_QUALITY.md).
+- Milestone 15: actual pinned-model offline QA rerun, development-selected reranking improved held-out MRR from 0.9259 to 0.9556 and hit@1 from 88.9% to 93.3%; abstention threshold retained. Feature/security regression matrix and CI-discovered proxy recovery fix. [Report](docs/MILESTONE15_OFFLINE_AUDIT.md).
+- Milestone 16: existing grouped Dependabot and required CI reviewed, exact prior-release migration and lockfile integrity preflight added, release/rollback procedure documented. [Report](docs/MILESTONE16_RELEASE_AUTOMATION.md).
+
+Production backup scheduling/storage, live provider tests and recruitment remain gated. No new external paid service was used.
