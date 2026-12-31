@@ -1,0 +1,7 @@
+# Milestone 14 — Accessibility and compiled-browser quality
+
+`client/scripts/frontend-quality.mjs` verifies eight authenticated routes in fresh Chromium contexts at 1280×800 and 390×844, using actual compiled Vite assets and a local two-replica demo. It checks one visible main landmark, accessibility-tree names for controls, first Tab skip-link focus on applicable pages, horizontal overflow and discovery search interaction. Desktop navigation now has an explicit landmark label. External browser traffic is blocked. The audit is targeted; it does not establish complete WCAG compliance.
+
+16 cold navigations measured 109,735–118,566 encoded JavaScript bytes, 144,863–156,260 encoded asset bytes, navigation duration 42.6–80.8 ms and observed layout shift below 0.02. The discovery interaction took 92.5 ms desktop and 84.3 ms mobile. The observation uses a bounded 350 ms settling window; duration and layout shift are local laboratory proxies. Resource and layout budgets are 150 kB JavaScript, 210 kB total assets and 0.1 layout shift, with no overflow or unnamed controls in the audited states. Timing is recorded without a brittle CI threshold. [Raw report](milestone14-browser.json).
+
+Reproduce by building the client with `VITE_API_URL=http://127.0.0.1:5510` and `VITE_SOCKET_WEBSOCKET_ONLY=true`, starting `LOCAL_DEMO_COMPILED=true node scripts/local-demo.mjs` with the isolated Compose fixture, and running `node client/scripts/frontend-quality.mjs`. The existing CI portfolio step runs against the compiled build.

@@ -1,0 +1,186 @@
+{
+  "budgets": {
+    "jsBytes": 150000,
+    "assetBytes": 210000,
+    "layoutShift": 0.1
+  },
+  "scope": "loopback compiled assets, cold Chromium contexts, 350ms bounded observation",
+  "results": [
+    {
+      "route": "/",
+      "width": 1280,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 56.69999998807907,
+      "assetBytes": 151627,
+      "jsBytes": 116499,
+      "layoutShift": 0
+    },
+    {
+      "route": "/discover",
+      "width": 1280,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": 92.5023000000001,
+      "navigationMs": 49,
+      "assetBytes": 145597,
+      "jsBytes": 110469,
+      "layoutShift": 0
+    },
+    {
+      "route": "/saved",
+      "width": 1280,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 45.8999999910593,
+      "assetBytes": 145597,
+      "jsBytes": 110469,
+      "layoutShift": 0
+    },
+    {
+      "route": "/modules",
+      "width": 1280,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 61.5,
+      "assetBytes": 145611,
+      "jsBytes": 110483,
+      "layoutShift": 0
+    },
+    {
+      "route": "/groups",
+      "width": 1280,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 58.1000000089407,
+      "assetBytes": 144863,
+      "jsBytes": 109735,
+      "layoutShift": 0
+    },
+    {
+      "route": "/chat",
+      "width": 1280,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 55,
+      "assetBytes": 148083,
+      "jsBytes": 112955,
+      "layoutShift": 0
+    },
+    {
+      "route": "/assistant",
+      "width": 1280,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 57.900000005960464,
+      "assetBytes": 156260,
+      "jsBytes": 116761,
+      "layoutShift": 0
+    },
+    {
+      "route": "/profile",
+      "width": 1280,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 80.79999999701977,
+      "assetBytes": 153694,
+      "jsBytes": 118566,
+      "layoutShift": 0.00636005084514618
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 69,
+      "assetBytes": 151627,
+      "jsBytes": 116499,
+      "layoutShift": 0
+    },
+    {
+      "route": "/discover",
+      "width": 390,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": 84.29420000000027,
+      "navigationMs": 61.79999999701977,
+      "assetBytes": 145597,
+      "jsBytes": 110469,
+      "layoutShift": 0
+    },
+    {
+      "route": "/saved",
+      "width": 390,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 58.30000001192093,
+      "assetBytes": 145597,
+      "jsBytes": 110469,
+      "layoutShift": 0.012398643336852271
+    },
+    {
+      "route": "/modules",
+      "width": 390,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 60,
+      "assetBytes": 145611,
+      "jsBytes": 110483,
+      "layoutShift": 0
+    },
+    {
+      "route": "/groups",
+      "width": 390,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 44.70000000298023,
+      "assetBytes": 144863,
+      "jsBytes": 109735,
+      "layoutShift": 0
+    },
+    {
+      "route": "/chat",
+      "width": 390,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 75.59999999403954,
+      "assetBytes": 148083,
+      "jsBytes": 112955,
+      "layoutShift": 0.009759496958796167
+    },
+    {
+      "route": "/assistant",
+      "width": 390,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 42.599999994039536,
+      "assetBytes": 156260,
+      "jsBytes": 116761,
+      "layoutShift": 0
+    },
+    {
+      "route": "/profile",
+      "width": 390,
+      "overflow": false,
+      "unnamedControls": [],
+      "interactionMs": null,
+      "navigationMs": 66.09999999403954,
+      "assetBytes": 153694,
+      "jsBytes": 118566,
+      "layoutShift": 0
+    }
+  ]
+}

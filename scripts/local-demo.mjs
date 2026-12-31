@@ -19,7 +19,8 @@ function launch(cwd,args,extra={}){
 const apiPorts=[5511,5512];
 for(const port of apiPorts)launch("server",["--import","tsx","database/communityBrowserServer.ts"],{PORT:String(port)});
 launch("server",["--import","tsx","messageWorker.ts"],{WORKER_METRICS_PORT:"5514"});
-launch("client",["node_modules/vite/bin/vite.js","--host","127.0.0.1","--port","5513","--strictPort"],{VITE_API_URL:origin,VITE_GOOGLE_CLIENT_ID:"",VITE_SOCKET_WEBSOCKET_ONLY:process.env.LOCAL_SOCKET_POLLING==="true"?"false":"true"});
+const clientArgs=["node_modules/vite/bin/vite.js",...(process.env.LOCAL_DEMO_COMPILED==="true"?["preview"]:[]),"--host","127.0.0.1","--port","5513","--strictPort"];
+launch("client",clientArgs,{VITE_API_URL:origin,VITE_GOOGLE_CLIENT_ID:"",VITE_SOCKET_WEBSOCKET_ONLY:process.env.LOCAL_SOCKET_POLLING==="true"?"false":"true"});
 let cursor=0;
 const backend=()=>apiPorts[cursor++%apiPorts.length];
 const socketAffinities=new Map();

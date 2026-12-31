@@ -115,11 +115,17 @@ jobs:
         env:
           MOBILE_ACCEPTANCE: "true"
         run: node scripts/community-browser-check.mjs
+      - name: Build compiled frontend for loopback audit
+        working-directory: client
+        env:
+          VITE_API_URL: http://127.0.0.1:5510
+          VITE_SOCKET_WEBSOCKET_ONLY: "true"
+        run: npm run build
       - name: Verify loopback portfolio demo
         working-directory: .
         shell: bash
         run: |
-          node scripts/local-demo.mjs > "$RUNNER_TEMP/portfolio-demo.log" 2>&1 &
+          LOCAL_DEMO_COMPILED=true node scripts/local-demo.mjs > "$RUNNER_TEMP/portfolio-demo.log" 2>&1 &
           demo_pid=$!
           trap 'kill "$demo_pid" 2>/dev/null || true; wait "$demo_pid" 2>/dev/null || true' EXIT
           for attempt in {1..60}; do
@@ -127,6 +133,7 @@ jobs:
             sleep 1
           done
           node client/scripts/portfolio-demo.mjs || { cat "$RUNNER_TEMP/portfolio-demo.log"; exit 1; }
+          node client/scripts/frontend-quality.mjs
       - name: Stop community integration database
         if: always()
         run: docker compose -p nushub-community-integration -f compose.integration.yaml down

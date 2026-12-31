@@ -136,7 +136,7 @@ export default function Sidebar({ onCreatePost }) {
         />
       </Link>
 
-      <nav className="app-sidebar-nav space-y-1">
+      <nav aria-label="Main navigation" className="app-sidebar-nav space-y-1">
         <p className="app-sidebar-eyebrow mb-3 px-3 text-xs font-bold uppercase text-app-muted">
           Navigation
         </p>
