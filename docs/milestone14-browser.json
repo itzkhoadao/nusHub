@@ -4,7 +4,7 @@
     "assetBytes": 210000,
     "layoutShift": 0.1
   },
-  "scope": "loopback compiled assets, cold Chromium contexts, 350ms bounded observation",
+  "scope": "loopback compiled assets, cold Chromium contexts, 350ms bounded observation, reproducible gzip size; wire bytes separately reported",
   "results": [
     {
       "route": "/",
@@ -12,21 +12,23 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 56.69999998807907,
-      "assetBytes": 151627,
-      "jsBytes": 116499,
-      "layoutShift": 0
+      "navigationMs": 65.1000000089407,
+      "wireAssetBytes": 151631,
+      "layoutShift": 0,
+      "jsBytes": 115552,
+      "assetBytes": 150680
     },
     {
       "route": "/discover",
       "width": 1280,
       "overflow": false,
       "unnamedControls": [],
-      "interactionMs": 92.5023000000001,
-      "navigationMs": 49,
-      "assetBytes": 145597,
-      "jsBytes": 110469,
-      "layoutShift": 0
+      "interactionMs": 135.26290000000017,
+      "navigationMs": 41.5,
+      "wireAssetBytes": 145600,
+      "layoutShift": 0,
+      "jsBytes": 109786,
+      "assetBytes": 144914
     },
     {
       "route": "/saved",
@@ -34,10 +36,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 45.8999999910593,
-      "assetBytes": 145597,
-      "jsBytes": 110469,
-      "layoutShift": 0
+      "navigationMs": 47.5,
+      "wireAssetBytes": 145600,
+      "layoutShift": 0,
+      "jsBytes": 109786,
+      "assetBytes": 144914
     },
     {
       "route": "/modules",
@@ -45,10 +48,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 61.5,
-      "assetBytes": 145611,
-      "jsBytes": 110483,
-      "layoutShift": 0
+      "navigationMs": 69.09999999403954,
+      "wireAssetBytes": 145617,
+      "layoutShift": 0,
+      "jsBytes": 109803,
+      "assetBytes": 144931
     },
     {
       "route": "/groups",
@@ -56,10 +60,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 58.1000000089407,
-      "assetBytes": 144863,
-      "jsBytes": 109735,
-      "layoutShift": 0
+      "navigationMs": 65.5,
+      "wireAssetBytes": 144872,
+      "layoutShift": 0,
+      "jsBytes": 109380,
+      "assetBytes": 144508
     },
     {
       "route": "/chat",
@@ -67,10 +72,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 55,
-      "assetBytes": 148083,
-      "jsBytes": 112955,
-      "layoutShift": 0
+      "navigationMs": 78.09999999403954,
+      "wireAssetBytes": 148091,
+      "layoutShift": 0,
+      "jsBytes": 112599,
+      "assetBytes": 147727
     },
     {
       "route": "/assistant",
@@ -78,10 +84,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 57.900000005960464,
-      "assetBytes": 156260,
-      "jsBytes": 116761,
-      "layoutShift": 0
+      "navigationMs": 63.79999999701977,
+      "wireAssetBytes": 156267,
+      "layoutShift": 0,
+      "jsBytes": 116404,
+      "assetBytes": 155903
     },
     {
       "route": "/profile",
@@ -89,10 +96,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 80.79999999701977,
-      "assetBytes": 153694,
-      "jsBytes": 118566,
-      "layoutShift": 0.00636005084514618
+      "navigationMs": 66.30000001192093,
+      "wireAssetBytes": 153704,
+      "layoutShift": 0.00636005084514618,
+      "jsBytes": 117755,
+      "assetBytes": 152883
     },
     {
       "route": "/",
@@ -100,21 +108,23 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 69,
-      "assetBytes": 151627,
-      "jsBytes": 116499,
-      "layoutShift": 0
+      "navigationMs": 76.59999999403954,
+      "wireAssetBytes": 151631,
+      "layoutShift": 0,
+      "jsBytes": 115552,
+      "assetBytes": 150680
     },
     {
       "route": "/discover",
       "width": 390,
       "overflow": false,
       "unnamedControls": [],
-      "interactionMs": 84.29420000000027,
-      "navigationMs": 61.79999999701977,
-      "assetBytes": 145597,
-      "jsBytes": 110469,
-      "layoutShift": 0
+      "interactionMs": 92.1859999999997,
+      "navigationMs": 57.5,
+      "wireAssetBytes": 145600,
+      "layoutShift": 0,
+      "jsBytes": 109786,
+      "assetBytes": 144914
     },
     {
       "route": "/saved",
@@ -122,10 +132,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 58.30000001192093,
-      "assetBytes": 145597,
-      "jsBytes": 110469,
-      "layoutShift": 0.012398643336852271
+      "navigationMs": 66.5,
+      "wireAssetBytes": 145600,
+      "layoutShift": 0.012398643336852271,
+      "jsBytes": 109786,
+      "assetBytes": 144914
     },
     {
       "route": "/modules",
@@ -133,10 +144,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 60,
-      "assetBytes": 145611,
-      "jsBytes": 110483,
-      "layoutShift": 0
+      "navigationMs": 77.1000000089407,
+      "wireAssetBytes": 145617,
+      "layoutShift": 0,
+      "jsBytes": 109803,
+      "assetBytes": 144931
     },
     {
       "route": "/groups",
@@ -144,10 +156,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 44.70000000298023,
-      "assetBytes": 144863,
-      "jsBytes": 109735,
-      "layoutShift": 0
+      "navigationMs": 73.90000000596046,
+      "wireAssetBytes": 144872,
+      "layoutShift": 0,
+      "jsBytes": 109380,
+      "assetBytes": 144508
     },
     {
       "route": "/chat",
@@ -155,10 +168,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 75.59999999403954,
-      "assetBytes": 148083,
-      "jsBytes": 112955,
-      "layoutShift": 0.009759496958796167
+      "navigationMs": 72.8999999910593,
+      "wireAssetBytes": 148091,
+      "layoutShift": 0.009759496958796167,
+      "jsBytes": 112599,
+      "assetBytes": 147727
     },
     {
       "route": "/assistant",
@@ -166,10 +180,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 42.599999994039536,
-      "assetBytes": 156260,
-      "jsBytes": 116761,
-      "layoutShift": 0
+      "navigationMs": 58.5,
+      "wireAssetBytes": 156267,
+      "layoutShift": 0,
+      "jsBytes": 116404,
+      "assetBytes": 155903
     },
     {
       "route": "/profile",
@@ -177,10 +192,11 @@
       "overflow": false,
       "unnamedControls": [],
       "interactionMs": null,
-      "navigationMs": 66.09999999403954,
-      "assetBytes": 153694,
-      "jsBytes": 118566,
-      "layoutShift": 0
+      "navigationMs": 62.5,
+      "wireAssetBytes": 153704,
+      "layoutShift": 0,
+      "jsBytes": 117755,
+      "assetBytes": 152883
     }
   ]
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
-import {writeFile} from "node:fs/promises";
+import {readFile,writeFile} from "node:fs/promises";
+import {gzipSync} from "node:zlib";
 import {chromium} from "@playwright/test";
 
 const base="http://127.0.0.1:5510";
@@ -55,9 +56,18 @@ try{
         const perf=await page.evaluate(()=>{
           const nav=performance.getEntriesByType("navigation")[0];
           const resources=performance.getEntriesByType("resource").filter(entry=>entry.name.includes("/assets/"));
-          return {navigationMs:nav.duration,assetBytes:resources.reduce((sum,entry)=>sum+entry.encodedBodySize,0),jsBytes:resources.filter(entry=>entry.name.endsWith(".js")).reduce((sum,entry)=>sum+entry.encodedBodySize,0),layoutShift:window.qualityLayoutShift};
+          return {navigationMs:nav.duration,wireAssetBytes:resources.reduce((sum,entry)=>sum+entry.encodedBodySize,0),assetPaths:[...new Set(resources.map(entry=>new URL(entry.name).pathname))],layoutShift:window.qualityLayoutShift};
         });
-        results.push({route,width:viewport.width,overflow,unnamedControls:unnamed,interactionMs,...perf});
+        const {assetPaths,...measurements}=perf;
+        let jsBytes=0,assetBytes=0;
+        for(const path of assetPaths){
+          assert.match(path,/^\/assets\/[A-Za-z0-9_.-]+$/);
+          const bytes=await readFile(new URL("../dist"+path,import.meta.url));
+          const size=gzipSync(bytes).length;
+          assetBytes+=size;
+          if(path.endsWith(".js"))jsBytes+=size;
+        }
+        results.push({route,width:viewport.width,overflow,unnamedControls:unnamed,interactionMs,...measurements,jsBytes,assetBytes});
       }finally{await context.close();}
     }
   }
@@ -67,10 +77,10 @@ const budgets={jsBytes:150000,assetBytes:210000,layoutShift:0.1};
 for(const row of results){
   assert.equal(row.overflow,false,`${row.route} at ${row.width}: horizontal overflow`);
   assert.equal(row.unnamedControls.length,0,`${row.route}: unnamed controls`);
-  assert.ok(row.jsBytes>0&&row.jsBytes<=budgets.jsBytes,`${row.route}: JavaScript budget`);
-  assert.ok(row.assetBytes<=budgets.assetBytes,`${row.route}: asset budget`);
+  assert.ok(row.jsBytes>0&&row.jsBytes<=budgets.jsBytes,`${row.route}: JavaScript budget (${row.jsBytes})`);
+  assert.ok(row.assetBytes<=budgets.assetBytes,`${row.route}: asset budget (${row.assetBytes})`);
   assert.ok(row.layoutShift<=budgets.layoutShift,`${row.route}: layout shift budget`);
 }
-const report={budgets,scope:"loopback compiled assets, cold Chromium contexts, 350ms bounded observation",results};
+const report={budgets,scope:"loopback compiled assets, cold Chromium contexts, 350ms bounded observation, reproducible gzip size; wire bytes separately reported",results};
 if(process.argv[2])await writeFile(process.argv[2],JSON.stringify(report,null,2)+"\n");
 console.log(JSON.stringify(results,null,2));
